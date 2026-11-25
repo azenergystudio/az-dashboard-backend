@@ -7,6 +7,7 @@ import { seedRoles } from './seeds/roles.seed';
 import { seedPermissions } from './seeds/permissions.seed';
 import { seedRolePermissions } from './seeds/role-permissions.seed';
 import { seedSuperAdmin } from './seeds/super-admin.seed';
+import { seedVilla } from './seeds/villa.seed';
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL!,
@@ -23,6 +24,7 @@ async function main() {
   await seedPermissions(prisma);
   await seedRolePermissions(prisma);
   await seedSuperAdmin(prisma);
+  await seedVilla(prisma);
 
   console.log('✅ All Seeders Completed');
 }

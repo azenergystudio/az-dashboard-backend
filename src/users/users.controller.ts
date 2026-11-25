@@ -18,27 +18,40 @@ import { QueryUsersDto } from './dto/query-user.dto';
 
 import { Permissions } from '../auth/decorators/permissions.decorator';
 import { PermissionsList } from 'src/auth/constants/permissions';
+import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
+import { AuthenticatedUser } from 'src/auth/interfaces/authenticated-user.interface';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Post()
-  @Permissions(PermissionsList.USERS_CREATE)
-  create(@Body() dto: CreateUserDto) {
-    return this.usersService.create(dto);
-  }
+@Post()
+create(
+  @Body() dto: CreateUserDto,
+  @CurrentUser() currentUser: AuthenticatedUser,
+) {
+  console.log('CREATE USER CONTROLLER HIT');
+  console.log('CURRENT USER:', currentUser);
+
+  return this.usersService.create(dto, currentUser);
+}
 
   @Get()
   @Permissions(PermissionsList.USERS_READ)
-  findAll(@Query() query: QueryUsersDto) {
-    return this.usersService.findAll(query);
+  findAll(
+    @Query() query: QueryUsersDto,
+    @CurrentUser() currentUser: AuthenticatedUser,
+  ) {
+    return this.usersService.findAll(query, currentUser);
   }
 
   @Get(':id')
   @Permissions(PermissionsList.USERS_READ)
-  findOne(@Param('id') id: string) {
-    return this.usersService.findOne(id);
+  findOne(
+    @Param('id') id: string,
+    @CurrentUser() currentUser: AuthenticatedUser,
+  ) {
+    return this.usersService.findOne(id, currentUser);
   }
 
   @Patch(':id')

@@ -6,7 +6,7 @@
     "esModuleInterop": true,
 
     "resolvePackageJsonExports": false,
-
+    "resolveJsonModule": true,
     "isolatedModules": false,
 
     "declaration": true,

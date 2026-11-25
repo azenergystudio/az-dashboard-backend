@@ -23,13 +23,13 @@ export class UserPermissionsController {
   ) {}
 
   @Get()
-  @Permissions(PermissionsList.USER_PERMISSIONS_READ)
+  // @Permissions(PermissionsList.USER_PERMISSIONS_READ)
   findAll() {
     return this.userPermissionsService.findAll();
   }
 
   @Get(':userId')
-  @Permissions(PermissionsList.USER_PERMISSIONS_READ)
+  // @Permissions(PermissionsList.USER_PERMISSIONS_READ)
   findByUser(@Param('userId') userId: string) {
     return this.userPermissionsService.findByUser(
       userId,

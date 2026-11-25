@@ -18,7 +18,7 @@ export class PermissionsController {
   ) {}
 
   @Get()
-  @Permissions(PermissionsList.PERMISSIONS_READ)
+  // @Permissions(PermissionsList.PERMISSIONS_READ)
   findAll(
     @Query() query: QueryPermissionsDto,
   ) {
@@ -26,7 +26,7 @@ export class PermissionsController {
   }
 
   @Get(':id')
-  @Permissions(PermissionsList.PERMISSIONS_READ)
+  // @Permissions(PermissionsList.PERMISSIONS_READ)
   findOne(@Param('id') id: string) {
     return this.permissionsService.findOne(id);
   }

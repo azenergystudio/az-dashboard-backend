@@ -9,7 +9,7 @@ export default defineConfig({
   //   path: "prisma/migrations",
   // },
     migrations: {
-    seed: 'tsx prisma/seeds/permissions.seed.ts',
+    seed: 'tsx prisma/seed.ts',
   },
   datasource: {
     url: process.env["DATABASE_URL"],

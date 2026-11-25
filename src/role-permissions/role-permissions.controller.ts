@@ -23,13 +23,13 @@ export class RolePermissionsController {
   ) {}
 
   @Get()
-  @Permissions(PermissionsList.ROLE_PERMISSIONS_READ)
+  // @Permissions(PermissionsList.ROLE_PERMISSIONS_READ)
   findAll() {
     return this.rolePermissionsService.findAll();
   }
 
   @Get(':roleId')
-  @Permissions(PermissionsList.ROLE_PERMISSIONS_READ)
+  // @Permissions(PermissionsList.ROLE_PERMISSIONS_READ)
   findByRole(@Param('roleId') roleId: string) {
     return this.rolePermissionsService.findByRole(
       roleId,
