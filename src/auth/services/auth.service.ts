@@ -14,7 +14,6 @@ import { UsersService } from 'src/users/users.service';
 import { PasswordService } from './password.service';
 import { TokenService } from './token.service';
 import { SessionsService } from 'src/sessions/sessions.service';
-import { console } from 'inspector/promises';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
@@ -29,9 +28,6 @@ export class AuthService {
   ) {}
 
   async login(loginDto: LoginDto): Promise<LoginResponse> {
-    
-    console.log('========== LOGIN START ==========');
-    console.log('Email:', loginDto.email);
     const user = await this.validateUser(loginDto);
 
     const session = await this.sessionsService.createPendingSession(
@@ -87,11 +83,9 @@ export class AuthService {
   async refresh(refreshToken: string) {
   const payload =
     await this.tokenService.verifyRefreshToken(refreshToken);
-    console.log('Refresh Token Payload:', payload);
 
   const session =
     await this.sessionsService.findSession(payload.sessionId);
-    console.log('Session Found for Refresh:', !!session);
 
   if (!session)
     throw new UnauthorizedException();
@@ -107,9 +101,8 @@ export class AuthService {
 
   const user =
     await this.usersService.findById(payload.sub);
-    console.log('User Found for Refresh:', !!user);
 
-  if (!user)
+  if (!user || !user.isActive || !user.role.isActive)
     throw new UnauthorizedException();
 
   const tokenPair =
@@ -121,7 +114,6 @@ export class AuthService {
       organizationId: user.organizationId,
       sessionId: session.id,
     });
-    console.log('Generated Token Pair:', tokenPair);
   
   await this.sessionsService.updateRefreshToken(
     session.id,
@@ -134,9 +126,7 @@ export class AuthService {
   private async validateUser(loginDto: LoginDto) {
     const user =
       await this.usersService.findByEmail(loginDto.email);
-     console.log('User Found:', !!user);
     if (!user) {
-       console.log('❌ User not found');
       throw new UnauthorizedException(
         'Invalid email or password',
       );
@@ -147,19 +137,12 @@ export class AuthService {
         loginDto.password,
         user.password,
       );
-      console.log('Password Valid:', passwordMatches);
 
     if (!passwordMatches) {
-      console.log('❌ Password mismatch');
       throw new UnauthorizedException(
         'Invalid email or password',
       );
     }
-    console.log('Role Active:', user.role.isActive);
-console.log(
-  'Organization Active:',
-  user.organization ? user.organization.isActive : 'No organization',
-);
 
     if (!user.isActive) {
       throw new ForbiddenException(

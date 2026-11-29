@@ -7,75 +7,95 @@ import {
   Patch,
   Post,
   Query,
+  StreamableFile,
 } from '@nestjs/common';
 
 import { FloorsService } from './floors.service';
-
 import { CreateFloorDto } from './dto/create-floor.dto';
 import { UpdateFloorDto } from './dto/update-floor.dto';
 import { FloorQueryDto } from './dto/floor-query.dto';
+import { UploadFloorPlanDto } from './dto/upload-floor-plan.dto';
+import { SaveRoomLayoutDto } from './dto/save-room-layout.dto';
 import { Permissions } from '../auth/decorators/permissions.decorator';
 import { PermissionsList } from 'src/auth/constants/permissions';
+import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
+import { AuthenticatedUser } from 'src/auth/interfaces/authenticated-user.interface';
 
 @Controller('floors')
 export class FloorsController {
-  constructor(
-    private readonly floorsService: FloorsService,
-  ) {}
+  constructor(private readonly floorsService: FloorsService) {}
 
   @Post()
-  @Permissions(
-    PermissionsList.FLOORS_CREATE,
-  )
-  create(
-    @Body() dto: CreateFloorDto,
-  ) {
-    return this.floorsService.create(dto);
+  @Permissions(PermissionsList.FLOORS_CREATE)
+  create(@Body() dto: CreateFloorDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.floorsService.create(dto, user);
   }
 
   @Get()
-  // @Permissions(
-  //   PermissionsList.FLOORS_READ,
-  // )
-  findAll(
-    @Query() query: FloorQueryDto,
-  ) {
-    return this.floorsService.findAll(
-      query,
-    );
+  @Permissions(PermissionsList.FLOORS_READ)
+  findAll(@Query() query: FloorQueryDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.floorsService.findAll(query, user);
   }
 
   @Get(':id')
-  // @Permissions(
-  //   PermissionsList.FLOORS_READ,
-  // )
-  findOne(
+  @Permissions(PermissionsList.FLOORS_READ)
+  findOne(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.floorsService.findOne(id, user);
+  }
+
+  /** Everything the floor-plan page needs in one call: rooms, devices, equipment, mappings. */
+  @Get(':id/layout')
+  @Permissions(PermissionsList.FLOORS_READ, PermissionsList.ROOMS_READ)
+  layout(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.floorsService.layout(id, user);
+  }
+
+  @Get(':id/plan/image')
+  @Permissions(PermissionsList.FLOORS_READ)
+  async planImage(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    const { stream, mime } = await this.floorsService.planImage(id, user);
+    return new StreamableFile(stream, { type: mime, disposition: 'inline' });
+  }
+
+  @Post(':id/plan')
+  @Permissions(PermissionsList.FLOORS_UPDATE)
+  uploadPlan(
     @Param('id') id: string,
+    @Body() dto: UploadFloorPlanDto,
+    @CurrentUser() user: AuthenticatedUser,
   ) {
-    return this.floorsService.findOne(id);
+    return this.floorsService.uploadPlan(id, dto, user);
+  }
+
+  /**
+   * Saves approved room boundaries (detected or drawn) to the Room table:
+   * updates existing rooms and creates new ones on this floor.
+   */
+  @Post(':id/rooms/layout')
+  @Permissions(PermissionsList.ROOMS_UPDATE)
+  saveLayout(
+    @Param('id') id: string,
+    @Body() dto: SaveRoomLayoutDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.floorsService.saveRoomLayout(id, dto, user);
+  }
+
+  @Delete(':id/plan')
+  @Permissions(PermissionsList.FLOORS_UPDATE)
+  removePlan(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.floorsService.removePlan(id, user);
   }
 
   @Patch(':id')
-  @Permissions(
-    PermissionsList.FLOORS_UPDATE,
-  )
-  update(
-    @Param('id') id: string,
-    @Body() dto: UpdateFloorDto,
-  ) {
-    return this.floorsService.update(
-      id,
-      dto,
-    );
+  @Permissions(PermissionsList.FLOORS_UPDATE)
+  update(@Param('id') id: string, @Body() dto: UpdateFloorDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.floorsService.update(id, dto, user);
   }
 
   @Delete(':id')
-  @Permissions(
-    PermissionsList.FLOORS_DELETE,
-  )
-  remove(
-    @Param('id') id: string,
-  ) {
-    return this.floorsService.remove(id);
+  @Permissions(PermissionsList.FLOORS_DELETE)
+  remove(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser, @Query('permanent') permanent?: string) {
+    return this.floorsService.remove(id, user, permanent === 'true');
   }
 }

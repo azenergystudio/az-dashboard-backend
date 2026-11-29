@@ -1,0 +1,61 @@
+import { Controller, Get, Query } from '@nestjs/common';
+
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
+import { Permissions } from '../auth/decorators/permissions.decorator';
+import { PermissionsList } from '../auth/constants/permissions';
+import { EnergyService } from './energy.service';
+import { AlertsService } from './alerts.service';
+
+@Controller()
+export class AnalyticsController {
+  constructor(
+    private readonly energy: EnergyService,
+    private readonly alerts: AlertsService,
+  ) {}
+
+  /**
+   * GET /energy/summary?buildingId=…&period=today|daily|weekly|monthly|yearly|cumulative
+   * Baseline vs proposed (predicted) energy, end-use breakdown, series and weather.
+   */
+  /**
+   * GET /energy/compare?buildingId&view=day|range|month|year&date=MM-DD&from=MM-DD&to=MM-DD&month=1-12&years=2026,2025&endUseId
+   * Same calendar window across several years (one series per year).
+   */
+  @Get('energy/compare')
+  @Permissions(PermissionsList.DATA_READ)
+  energyCompare(
+    @Query('buildingId') buildingId: string,
+    @Query() query: Record<string, string>,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.energy.compare(user, buildingId, query);
+  }
+
+  @Get('energy/summary')
+  @Permissions(PermissionsList.DATA_READ)
+  energySummary(
+    @Query('buildingId') buildingId: string,
+    @Query('period') period: string | undefined,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.energy.summary(user, buildingId, period);
+  }
+
+  /** GET /alerts?buildingId=…&warning=20&critical=40 */
+  @Get('alerts')
+  @Permissions(PermissionsList.DATA_READ)
+  listAlerts(
+    @Query('buildingId') buildingId: string,
+    @Query('warning') warning: string | undefined,
+    @Query('critical') critical: string | undefined,
+    @Query('limit') limit: string | undefined,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.alerts.list(user, buildingId, {
+      warning: warning ? Number(warning) : undefined,
+      critical: critical ? Number(critical) : undefined,
+      limit: limit ? Number(limit) : undefined,
+    });
+  }
+}

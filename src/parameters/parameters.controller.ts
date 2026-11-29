@@ -52,7 +52,7 @@ export class ParametersController {
 
   @Delete(':id')
   @Permissions(PermissionsList.PARAMETERS_DELETE)
-  remove(@Param('id') id: string) {
-    return this.parametersService.remove(id);
+  remove(@Param('id') id: string, @Query('permanent') permanent?: string) {
+    return this.parametersService.remove(id, permanent === 'true');
   }
 }

@@ -96,8 +96,14 @@ export class ParametersService {
     });
   }
 
-  async remove(id: string) {
+  /**
+   * Deactivate (default) or, with permanent = true, delete the record and
+   * everything that depends on it. A permanent delete cannot be undone.
+   */
+  async remove(id: string, permanent = false) {
     await this.findOne(id);
+
+    if (permanent) return this.prisma.parameter.delete({ where: { id } }).then(() => ({ id, deleted: true }));
 
     return this.prisma.parameter.update({
       where: { id },

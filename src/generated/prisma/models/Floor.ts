@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums"
-import type * as Prisma from "../internal/prismaNamespace"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Floor
@@ -33,6 +33,8 @@ export type FloorAvgAggregateOutputType = {
   width: number | null
   height: number | null
   scale: number | null
+  planImageWidth: number | null
+  planImageHeight: number | null
 }
 
 export type FloorSumAggregateOutputType = {
@@ -42,6 +44,8 @@ export type FloorSumAggregateOutputType = {
   width: number | null
   height: number | null
   scale: number | null
+  planImageWidth: number | null
+  planImageHeight: number | null
 }
 
 export type FloorMinAggregateOutputType = {
@@ -53,6 +57,10 @@ export type FloorMinAggregateOutputType = {
   width: number | null
   height: number | null
   scale: number | null
+  planImagePath: string | null
+  planImageMime: string | null
+  planImageWidth: number | null
+  planImageHeight: number | null
   buildingId: string | null
   isActive: boolean | null
   createdAt: Date | null
@@ -68,6 +76,10 @@ export type FloorMaxAggregateOutputType = {
   width: number | null
   height: number | null
   scale: number | null
+  planImagePath: string | null
+  planImageMime: string | null
+  planImageWidth: number | null
+  planImageHeight: number | null
   buildingId: string | null
   isActive: boolean | null
   createdAt: Date | null
@@ -83,6 +95,10 @@ export type FloorCountAggregateOutputType = {
   width: number
   height: number
   scale: number
+  planImagePath: number
+  planImageMime: number
+  planImageWidth: number
+  planImageHeight: number
   buildingId: number
   isActive: number
   createdAt: number
@@ -98,6 +114,8 @@ export type FloorAvgAggregateInputType = {
   width?: true
   height?: true
   scale?: true
+  planImageWidth?: true
+  planImageHeight?: true
 }
 
 export type FloorSumAggregateInputType = {
@@ -107,6 +125,8 @@ export type FloorSumAggregateInputType = {
   width?: true
   height?: true
   scale?: true
+  planImageWidth?: true
+  planImageHeight?: true
 }
 
 export type FloorMinAggregateInputType = {
@@ -118,6 +138,10 @@ export type FloorMinAggregateInputType = {
   width?: true
   height?: true
   scale?: true
+  planImagePath?: true
+  planImageMime?: true
+  planImageWidth?: true
+  planImageHeight?: true
   buildingId?: true
   isActive?: true
   createdAt?: true
@@ -133,6 +157,10 @@ export type FloorMaxAggregateInputType = {
   width?: true
   height?: true
   scale?: true
+  planImagePath?: true
+  planImageMime?: true
+  planImageWidth?: true
+  planImageHeight?: true
   buildingId?: true
   isActive?: true
   createdAt?: true
@@ -148,6 +176,10 @@ export type FloorCountAggregateInputType = {
   width?: true
   height?: true
   scale?: true
+  planImagePath?: true
+  planImageMime?: true
+  planImageWidth?: true
+  planImageHeight?: true
   buildingId?: true
   isActive?: true
   createdAt?: true
@@ -250,6 +282,10 @@ export type FloorGroupByOutputType = {
   width: number | null
   height: number | null
   scale: number | null
+  planImagePath: string | null
+  planImageMime: string | null
+  planImageWidth: number | null
+  planImageHeight: number | null
   buildingId: string
   isActive: boolean
   createdAt: Date
@@ -288,6 +324,10 @@ export type FloorWhereInput = {
   width?: Prisma.FloatNullableFilter<"Floor"> | number | null
   height?: Prisma.FloatNullableFilter<"Floor"> | number | null
   scale?: Prisma.FloatNullableFilter<"Floor"> | number | null
+  planImagePath?: Prisma.StringNullableFilter<"Floor"> | string | null
+  planImageMime?: Prisma.StringNullableFilter<"Floor"> | string | null
+  planImageWidth?: Prisma.FloatNullableFilter<"Floor"> | number | null
+  planImageHeight?: Prisma.FloatNullableFilter<"Floor"> | number | null
   buildingId?: Prisma.StringFilter<"Floor"> | string
   isActive?: Prisma.BoolFilter<"Floor"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Floor"> | Date | string
@@ -305,6 +345,10 @@ export type FloorOrderByWithRelationInput = {
   width?: Prisma.SortOrderInput | Prisma.SortOrder
   height?: Prisma.SortOrderInput | Prisma.SortOrder
   scale?: Prisma.SortOrderInput | Prisma.SortOrder
+  planImagePath?: Prisma.SortOrderInput | Prisma.SortOrder
+  planImageMime?: Prisma.SortOrderInput | Prisma.SortOrder
+  planImageWidth?: Prisma.SortOrderInput | Prisma.SortOrder
+  planImageHeight?: Prisma.SortOrderInput | Prisma.SortOrder
   buildingId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -325,6 +369,10 @@ export type FloorWhereUniqueInput = Prisma.AtLeast<{
   width?: Prisma.FloatNullableFilter<"Floor"> | number | null
   height?: Prisma.FloatNullableFilter<"Floor"> | number | null
   scale?: Prisma.FloatNullableFilter<"Floor"> | number | null
+  planImagePath?: Prisma.StringNullableFilter<"Floor"> | string | null
+  planImageMime?: Prisma.StringNullableFilter<"Floor"> | string | null
+  planImageWidth?: Prisma.FloatNullableFilter<"Floor"> | number | null
+  planImageHeight?: Prisma.FloatNullableFilter<"Floor"> | number | null
   buildingId?: Prisma.StringFilter<"Floor"> | string
   isActive?: Prisma.BoolFilter<"Floor"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Floor"> | Date | string
@@ -342,6 +390,10 @@ export type FloorOrderByWithAggregationInput = {
   width?: Prisma.SortOrderInput | Prisma.SortOrder
   height?: Prisma.SortOrderInput | Prisma.SortOrder
   scale?: Prisma.SortOrderInput | Prisma.SortOrder
+  planImagePath?: Prisma.SortOrderInput | Prisma.SortOrder
+  planImageMime?: Prisma.SortOrderInput | Prisma.SortOrder
+  planImageWidth?: Prisma.SortOrderInput | Prisma.SortOrder
+  planImageHeight?: Prisma.SortOrderInput | Prisma.SortOrder
   buildingId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -365,6 +417,10 @@ export type FloorScalarWhereWithAggregatesInput = {
   width?: Prisma.FloatNullableWithAggregatesFilter<"Floor"> | number | null
   height?: Prisma.FloatNullableWithAggregatesFilter<"Floor"> | number | null
   scale?: Prisma.FloatNullableWithAggregatesFilter<"Floor"> | number | null
+  planImagePath?: Prisma.StringNullableWithAggregatesFilter<"Floor"> | string | null
+  planImageMime?: Prisma.StringNullableWithAggregatesFilter<"Floor"> | string | null
+  planImageWidth?: Prisma.FloatNullableWithAggregatesFilter<"Floor"> | number | null
+  planImageHeight?: Prisma.FloatNullableWithAggregatesFilter<"Floor"> | number | null
   buildingId?: Prisma.StringWithAggregatesFilter<"Floor"> | string
   isActive?: Prisma.BoolWithAggregatesFilter<"Floor"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Floor"> | Date | string
@@ -380,6 +436,10 @@ export type FloorCreateInput = {
   width?: number | null
   height?: number | null
   scale?: number | null
+  planImagePath?: string | null
+  planImageMime?: string | null
+  planImageWidth?: number | null
+  planImageHeight?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -396,6 +456,10 @@ export type FloorUncheckedCreateInput = {
   width?: number | null
   height?: number | null
   scale?: number | null
+  planImagePath?: string | null
+  planImageMime?: string | null
+  planImageWidth?: number | null
+  planImageHeight?: number | null
   buildingId: string
   isActive?: boolean
   createdAt?: Date | string
@@ -412,6 +476,10 @@ export type FloorUpdateInput = {
   width?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   scale?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageWidth?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImageHeight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -428,6 +496,10 @@ export type FloorUncheckedUpdateInput = {
   width?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   scale?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageWidth?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImageHeight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   buildingId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -444,6 +516,10 @@ export type FloorCreateManyInput = {
   width?: number | null
   height?: number | null
   scale?: number | null
+  planImagePath?: string | null
+  planImageMime?: string | null
+  planImageWidth?: number | null
+  planImageHeight?: number | null
   buildingId: string
   isActive?: boolean
   createdAt?: Date | string
@@ -459,6 +535,10 @@ export type FloorUpdateManyMutationInput = {
   width?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   scale?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageWidth?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImageHeight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -473,6 +553,10 @@ export type FloorUncheckedUpdateManyInput = {
   width?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   scale?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageWidth?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImageHeight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   buildingId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -498,6 +582,10 @@ export type FloorCountOrderByAggregateInput = {
   width?: Prisma.SortOrder
   height?: Prisma.SortOrder
   scale?: Prisma.SortOrder
+  planImagePath?: Prisma.SortOrder
+  planImageMime?: Prisma.SortOrder
+  planImageWidth?: Prisma.SortOrder
+  planImageHeight?: Prisma.SortOrder
   buildingId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -511,6 +599,8 @@ export type FloorAvgOrderByAggregateInput = {
   width?: Prisma.SortOrder
   height?: Prisma.SortOrder
   scale?: Prisma.SortOrder
+  planImageWidth?: Prisma.SortOrder
+  planImageHeight?: Prisma.SortOrder
 }
 
 export type FloorMaxOrderByAggregateInput = {
@@ -522,6 +612,10 @@ export type FloorMaxOrderByAggregateInput = {
   width?: Prisma.SortOrder
   height?: Prisma.SortOrder
   scale?: Prisma.SortOrder
+  planImagePath?: Prisma.SortOrder
+  planImageMime?: Prisma.SortOrder
+  planImageWidth?: Prisma.SortOrder
+  planImageHeight?: Prisma.SortOrder
   buildingId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -537,6 +631,10 @@ export type FloorMinOrderByAggregateInput = {
   width?: Prisma.SortOrder
   height?: Prisma.SortOrder
   scale?: Prisma.SortOrder
+  planImagePath?: Prisma.SortOrder
+  planImageMime?: Prisma.SortOrder
+  planImageWidth?: Prisma.SortOrder
+  planImageHeight?: Prisma.SortOrder
   buildingId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -550,6 +648,8 @@ export type FloorSumOrderByAggregateInput = {
   width?: Prisma.SortOrder
   height?: Prisma.SortOrder
   scale?: Prisma.SortOrder
+  planImageWidth?: Prisma.SortOrder
+  planImageHeight?: Prisma.SortOrder
 }
 
 export type FloorScalarRelationFilter = {
@@ -622,6 +722,10 @@ export type FloorCreateWithoutBuildingInput = {
   width?: number | null
   height?: number | null
   scale?: number | null
+  planImagePath?: string | null
+  planImageMime?: string | null
+  planImageWidth?: number | null
+  planImageHeight?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -637,6 +741,10 @@ export type FloorUncheckedCreateWithoutBuildingInput = {
   width?: number | null
   height?: number | null
   scale?: number | null
+  planImagePath?: string | null
+  planImageMime?: string | null
+  planImageWidth?: number | null
+  planImageHeight?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -681,6 +789,10 @@ export type FloorScalarWhereInput = {
   width?: Prisma.FloatNullableFilter<"Floor"> | number | null
   height?: Prisma.FloatNullableFilter<"Floor"> | number | null
   scale?: Prisma.FloatNullableFilter<"Floor"> | number | null
+  planImagePath?: Prisma.StringNullableFilter<"Floor"> | string | null
+  planImageMime?: Prisma.StringNullableFilter<"Floor"> | string | null
+  planImageWidth?: Prisma.FloatNullableFilter<"Floor"> | number | null
+  planImageHeight?: Prisma.FloatNullableFilter<"Floor"> | number | null
   buildingId?: Prisma.StringFilter<"Floor"> | string
   isActive?: Prisma.BoolFilter<"Floor"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Floor"> | Date | string
@@ -696,6 +808,10 @@ export type FloorCreateWithoutRoomsInput = {
   width?: number | null
   height?: number | null
   scale?: number | null
+  planImagePath?: string | null
+  planImageMime?: string | null
+  planImageWidth?: number | null
+  planImageHeight?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -711,6 +827,10 @@ export type FloorUncheckedCreateWithoutRoomsInput = {
   width?: number | null
   height?: number | null
   scale?: number | null
+  planImagePath?: string | null
+  planImageMime?: string | null
+  planImageWidth?: number | null
+  planImageHeight?: number | null
   buildingId: string
   isActive?: boolean
   createdAt?: Date | string
@@ -742,6 +862,10 @@ export type FloorUpdateWithoutRoomsInput = {
   width?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   scale?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageWidth?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImageHeight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -757,6 +881,10 @@ export type FloorUncheckedUpdateWithoutRoomsInput = {
   width?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   scale?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageWidth?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImageHeight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   buildingId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -772,6 +900,10 @@ export type FloorCreateManyBuildingInput = {
   width?: number | null
   height?: number | null
   scale?: number | null
+  planImagePath?: string | null
+  planImageMime?: string | null
+  planImageWidth?: number | null
+  planImageHeight?: number | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -786,6 +918,10 @@ export type FloorUpdateWithoutBuildingInput = {
   width?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   scale?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageWidth?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImageHeight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -801,6 +937,10 @@ export type FloorUncheckedUpdateWithoutBuildingInput = {
   width?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   scale?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageWidth?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImageHeight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -816,6 +956,10 @@ export type FloorUncheckedUpdateManyWithoutBuildingInput = {
   width?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   height?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   scale?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImagePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageMime?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  planImageWidth?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  planImageHeight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -861,6 +1005,10 @@ export type FloorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   width?: boolean
   height?: boolean
   scale?: boolean
+  planImagePath?: boolean
+  planImageMime?: boolean
+  planImageWidth?: boolean
+  planImageHeight?: boolean
   buildingId?: boolean
   isActive?: boolean
   createdAt?: boolean
@@ -879,6 +1027,10 @@ export type FloorSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   width?: boolean
   height?: boolean
   scale?: boolean
+  planImagePath?: boolean
+  planImageMime?: boolean
+  planImageWidth?: boolean
+  planImageHeight?: boolean
   buildingId?: boolean
   isActive?: boolean
   createdAt?: boolean
@@ -895,6 +1047,10 @@ export type FloorSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   width?: boolean
   height?: boolean
   scale?: boolean
+  planImagePath?: boolean
+  planImageMime?: boolean
+  planImageWidth?: boolean
+  planImageHeight?: boolean
   buildingId?: boolean
   isActive?: boolean
   createdAt?: boolean
@@ -911,13 +1067,17 @@ export type FloorSelectScalar = {
   width?: boolean
   height?: boolean
   scale?: boolean
+  planImagePath?: boolean
+  planImageMime?: boolean
+  planImageWidth?: boolean
+  planImageHeight?: boolean
   buildingId?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type FloorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "name" | "floorNumber" | "grossFloorArea" | "width" | "height" | "scale" | "buildingId" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["floor"]>
+export type FloorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "name" | "floorNumber" | "grossFloorArea" | "width" | "height" | "scale" | "planImagePath" | "planImageMime" | "planImageWidth" | "planImageHeight" | "buildingId" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["floor"]>
 export type FloorInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   building?: boolean | Prisma.BuildingDefaultArgs<ExtArgs>
   rooms?: boolean | Prisma.Floor$roomsArgs<ExtArgs>
@@ -945,6 +1105,10 @@ export type $FloorPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     width: number | null
     height: number | null
     scale: number | null
+    planImagePath: string | null
+    planImageMime: string | null
+    planImageWidth: number | null
+    planImageHeight: number | null
     buildingId: string
     isActive: boolean
     createdAt: Date
@@ -1382,6 +1546,10 @@ export interface FloorFieldRefs {
   readonly width: Prisma.FieldRef<"Floor", 'Float'>
   readonly height: Prisma.FieldRef<"Floor", 'Float'>
   readonly scale: Prisma.FieldRef<"Floor", 'Float'>
+  readonly planImagePath: Prisma.FieldRef<"Floor", 'String'>
+  readonly planImageMime: Prisma.FieldRef<"Floor", 'String'>
+  readonly planImageWidth: Prisma.FieldRef<"Floor", 'Float'>
+  readonly planImageHeight: Prisma.FieldRef<"Floor", 'Float'>
   readonly buildingId: Prisma.FieldRef<"Floor", 'String'>
   readonly isActive: Prisma.FieldRef<"Floor", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Floor", 'DateTime'>

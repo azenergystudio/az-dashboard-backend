@@ -19,11 +19,14 @@ import { EquipmentTypesModule } from './equipment-types/equipment-types.module';
 import { EquipmentsModule } from './equipments/equipments.module';
 import { EquipmentDeviceMappingsModule } from './equipment-device-mappings/equipment-device-mappings.module';
 import { ParametersModule } from './parameters/parameters.module';
-import { HistoryModelsModule } from './history-models/history-models.module';
-import { TelemetryModule } from './telemetry/telemetry.module';
+import { ReadingsModule } from './readings/readings.module';
+import { ParameterTemplatesModule } from './parameter-templates/parameter-templates.module';
+import { SupportModule } from './support/support.module';
 import { ImportsModule } from './imports/imports.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { AiModule } from './ai/ai.module';
+import { AssetLinksModule } from './asset-links/asset-links.module';
+import { IngestionModule } from './ingestion/ingestion.module';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { PermissionGuard } from './auth/guards/permission.guard';
@@ -33,6 +36,14 @@ import { LightingModule } from './lighting/lighting.module';
 import { LightingInstallationsModule } from './lighting-installations/lighting-installations.module';
 import { DeploymentModule } from './deployments/deployment.module';
 import { PlatformConfigurationModule } from './platform-configuration/platform-configuration.module';
+import { TenancyModule } from './tenancy/tenancy.module';
+import { RolesModule } from './roles/roles.module';
+import { AnalyticsModule } from './analytics/analytics.module';
+import { PredictedDataModule } from './predicted-data/predicted-data.module';
+import { PermissionsModule } from './permissions/permissions.module';
+import { RolePermissionsModule } from './role-permissions/role.permissions.module';
+import { UserPermissionsModule } from './user-permission/user-permissions.module';
+import { DeviceRoomMappingsModule } from './device-room/device-room-mappings.module';
 
 @Module({
   imports: [
@@ -51,8 +62,18 @@ import { PlatformConfigurationModule } from './platform-configuration/platform-c
     }),
 
     PrismaModule,
+    SupportModule,
+    TenancyModule,
     AuthModule,
+    RolesModule,
+    AnalyticsModule,
+    PredictedDataModule,
     AuthorizationModule,
+    // These controllers existed but were never registered, so their routes answered 404.
+    PermissionsModule,
+    RolePermissionsModule,
+    UserPermissionsModule,
+    DeviceRoomMappingsModule,
     UsersModule,
     OrganizationsModule,
     BuildingsModule,
@@ -64,14 +85,16 @@ import { PlatformConfigurationModule } from './platform-configuration/platform-c
     EquipmentsModule,
     EquipmentDeviceMappingsModule,
     ParametersModule,
-    HistoryModelsModule,
-    TelemetryModule,
+    ReadingsModule,
+    ParameterTemplatesModule,
     ImportsModule,
     DashboardModule,
     LightingInstallationsModule,
     LightingModule,
     SensorsModule,
     AiModule,
+    AssetLinksModule,
+    IngestionModule,
     DeploymentModule,
     PlatformConfigurationModule,
   ],

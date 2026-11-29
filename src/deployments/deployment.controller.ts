@@ -15,7 +15,7 @@ import { CreateDeploymentDto } from './dto/create-deployment.dto';
 import { UpdateDeploymentDto } from './dto/update-deployment.dto';
 import { DeploymentQueryDto } from './dto/deployment-query.dto';
 
-import { Permissions } from '../auth/decorators/permissions.decorator';
+import { SuperAdminOnly } from '../auth/decorators/permissions.decorator';
 import { PermissionsList } from '../auth/constants/permissions';
 
 @Controller('deployments')
@@ -25,9 +25,7 @@ export class DeploymentController {
   ) {}
 
   @Post()
-  @Permissions(
-    PermissionsList.SETTINGS_UPDATE,
-  )
+  @SuperAdminOnly()
   create(
     @Body() dto: CreateDeploymentDto,
   ) {
@@ -35,9 +33,7 @@ export class DeploymentController {
   }
 
   @Get()
-  @Permissions(
-    PermissionsList.SETTINGS_READ,
-  )
+  @SuperAdminOnly()
   findAll(
     @Query() query: DeploymentQueryDto,
   ) {
@@ -45,9 +41,7 @@ export class DeploymentController {
   }
 
   @Get(':id')
-  @Permissions(
-    PermissionsList.SETTINGS_READ,
-  )
+  @SuperAdminOnly()
   findOne(
     @Param('id') id: string,
   ) {
@@ -55,9 +49,7 @@ export class DeploymentController {
   }
 
   @Patch(':id')
-  @Permissions(
-    PermissionsList.SETTINGS_UPDATE,
-  )
+  @SuperAdminOnly()
   update(
     @Param('id') id: string,
     @Body() dto: UpdateDeploymentDto,
@@ -69,9 +61,7 @@ export class DeploymentController {
   }
 
   @Delete(':id')
-  @Permissions(
-    PermissionsList.SETTINGS_UPDATE,
-  )
+  @SuperAdminOnly()
   remove(
     @Param('id') id: string,
   ) {

@@ -21,14 +21,13 @@ export const PermissionModule = {
   EQUIPMENT_TYPES: 'EQUIPMENT_TYPES',
   EQUIPMENTS: 'EQUIPMENTS',
   PARAMETERS: 'PARAMETERS',
-  HISTORY_MODELS: 'HISTORY_MODELS',
   LIGHTING: 'LIGHTING',
   LIGHTING_INSTALLATIONS: 'LIGHTING_INSTALLATIONS',
   PERMISSIONS: 'PERMISSIONS',
   ROLE_PERMISSIONS: 'ROLE_PERMISSIONS',
   USER_PERMISSIONS: 'USER_PERMISSIONS',
   SENSORS: 'SENSORS',
-  TELEMETRY: 'TELEMETRY',
+  DATA: 'DATA',
   IMPORTS: 'IMPORTS',
   REPORTS: 'REPORTS',
   AI: 'AI',
@@ -37,6 +36,14 @@ export const PermissionModule = {
 } as const
 
 export type PermissionModule = (typeof PermissionModule)[keyof typeof PermissionModule]
+
+
+export const DatabaseMode = {
+  SHARED: 'SHARED',
+  DEDICATED: 'DEDICATED'
+} as const
+
+export type DatabaseMode = (typeof DatabaseMode)[keyof typeof DatabaseMode]
 
 
 export const DataSource = {
@@ -50,9 +57,9 @@ export const DataSource = {
 export type DataSource = (typeof DataSource)[keyof typeof DataSource]
 
 
-export const HistoryEntityType = {
+export const AssetKind = {
   DEVICE: 'DEVICE',
   EQUIPMENT: 'EQUIPMENT'
 } as const
 
-export type HistoryEntityType = (typeof HistoryEntityType)[keyof typeof HistoryEntityType]
+export type AssetKind = (typeof AssetKind)[keyof typeof AssetKind]

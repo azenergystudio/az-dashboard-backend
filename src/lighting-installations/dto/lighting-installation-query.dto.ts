@@ -5,8 +5,4 @@ export class LightingInstallationQueryDto extends ListQueryDto {
   @IsOptional()
   @IsString()
   lightingId?: string;
-
-  @IsOptional()
-  @IsString()
-  roomId?: string;
 }

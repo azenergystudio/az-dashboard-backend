@@ -101,12 +101,19 @@ export class EquipmentTypesService {
         ...(dto.description !== undefined && {
           description: dto.description,
         }),
+        ...(dto.isActive !== undefined && { isActive: dto.isActive }),
       },
     });
   }
 
-  async remove(id: string) {
+  /**
+   * Deactivate (default) or, with permanent = true, delete the record and
+   * everything that depends on it. A permanent delete cannot be undone.
+   */
+  async remove(id: string, permanent = false) {
     await this.findOne(id);
+
+    if (permanent) return this.prisma.equipmentType.delete({ where: { id } }).then(() => ({ id, deleted: true }));
 
     return this.prisma.equipmentType.update({
       where: {

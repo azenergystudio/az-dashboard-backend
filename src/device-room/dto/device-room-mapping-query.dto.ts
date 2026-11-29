@@ -5,8 +5,4 @@ export class DeviceRoomMappingQueryDto extends ListQueryDto {
   @IsOptional()
   @IsString()
   deviceId?: string;
-
-  @IsOptional()
-  @IsString()
-  roomId?: string;
 }

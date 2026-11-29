@@ -17,8 +17,8 @@
 
 import * as runtime from "@prisma/client/runtime/index-browser"
 
-export type * from '../models'
-export type * from './prismaNamespace'
+export type * from '../models.ts'
+export type * from './prismaNamespace.ts'
 
 export const Decimal = runtime.Decimal
 
@@ -71,18 +71,23 @@ export const ModelName = {
   LightingInstallation: 'LightingInstallation',
   Sensor: 'Sensor',
   Parameter: 'Parameter',
-  HistoryModel: 'HistoryModel',
-  HistoryModelParameter: 'HistoryModelParameter',
+  ParameterTemplate: 'ParameterTemplate',
+  ParameterTemplateItem: 'ParameterTemplateItem',
   AuditLog: 'AuditLog',
   UserSession: 'UserSession',
   Deployment: 'Deployment',
   PlatformConfiguration: 'PlatformConfiguration',
-  TelemetryReading: 'TelemetryReading',
+  PredictedData: 'PredictedData',
+  LiveData: 'LiveData',
   WeatherStation: 'WeatherStation',
   WeatherReading: 'WeatherReading',
   EnergyEndUse: 'EnergyEndUse',
   EnergyScenario: 'EnergyScenario',
-  EnergyScenarioResult: 'EnergyScenarioResult'
+  EnergyScenarioResult: 'EnergyScenarioResult',
+  PredictedDataset: 'PredictedDataset',
+  AssetParameter: 'AssetParameter',
+  LatestValue: 'LatestValue',
+  IngestionKey: 'IngestionKey'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -111,6 +116,17 @@ export const OrganizationScalarFieldEnum = {
   phone: 'phone',
   address: 'address',
   isActive: 'isActive',
+  databaseMode: 'databaseMode',
+  databaseName: 'databaseName',
+  databaseStatus: 'databaseStatus',
+  databaseProvisionedAt: 'databaseProvisionedAt',
+  databaseSyncedAt: 'databaseSyncedAt',
+  databaseLastError: 'databaseLastError',
+  copySuperAdmins: 'copySuperAdmins',
+  supportAccessEnabled: 'supportAccessEnabled',
+  supportAccessUntil: 'supportAccessUntil',
+  supportAccessChangedAt: 'supportAccessChangedAt',
+  supportAccessChangedBy: 'supportAccessChangedBy',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -163,6 +179,7 @@ export const UserScalarFieldEnum = {
   password: 'password',
   roleId: 'roleId',
   organizationId: 'organizationId',
+  supportControl: 'supportControl',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -210,6 +227,10 @@ export const FloorScalarFieldEnum = {
   width: 'width',
   height: 'height',
   scale: 'scale',
+  planImagePath: 'planImagePath',
+  planImageMime: 'planImageMime',
+  planImageWidth: 'planImageWidth',
+  planImageHeight: 'planImageHeight',
   buildingId: 'buildingId',
   isActive: 'isActive',
   createdAt: 'createdAt',
@@ -393,7 +414,7 @@ export const ParameterScalarFieldEnum = {
 export type ParameterScalarFieldEnum = (typeof ParameterScalarFieldEnum)[keyof typeof ParameterScalarFieldEnum]
 
 
-export const HistoryModelScalarFieldEnum = {
+export const ParameterTemplateScalarFieldEnum = {
   id: 'id',
   seqNo: 'seqNo',
   name: 'name',
@@ -404,18 +425,18 @@ export const HistoryModelScalarFieldEnum = {
   updatedAt: 'updatedAt'
 } as const
 
-export type HistoryModelScalarFieldEnum = (typeof HistoryModelScalarFieldEnum)[keyof typeof HistoryModelScalarFieldEnum]
+export type ParameterTemplateScalarFieldEnum = (typeof ParameterTemplateScalarFieldEnum)[keyof typeof ParameterTemplateScalarFieldEnum]
 
 
-export const HistoryModelParameterScalarFieldEnum = {
+export const ParameterTemplateItemScalarFieldEnum = {
   id: 'id',
-  historyModelId: 'historyModelId',
+  templateId: 'templateId',
   parameterId: 'parameterId',
   displayOrder: 'displayOrder',
   createdAt: 'createdAt'
 } as const
 
-export type HistoryModelParameterScalarFieldEnum = (typeof HistoryModelParameterScalarFieldEnum)[keyof typeof HistoryModelParameterScalarFieldEnum]
+export type ParameterTemplateItemScalarFieldEnum = (typeof ParameterTemplateItemScalarFieldEnum)[keyof typeof ParameterTemplateItemScalarFieldEnum]
 
 
 export const AuditLogScalarFieldEnum = {
@@ -437,6 +458,11 @@ export const AuditLogScalarFieldEnum = {
   userAgent: 'userAgent',
   success: 'success',
   executionTime: 'executionTime',
+  actorEmail: 'actorEmail',
+  actorName: 'actorName',
+  actorRole: 'actorRole',
+  resource: 'resource',
+  targetId: 'targetId',
   createdAt: 'createdAt'
 } as const
 
@@ -492,10 +518,28 @@ export const PlatformConfigurationScalarFieldEnum = {
 export type PlatformConfigurationScalarFieldEnum = (typeof PlatformConfigurationScalarFieldEnum)[keyof typeof PlatformConfigurationScalarFieldEnum]
 
 
-export const TelemetryReadingScalarFieldEnum = {
+export const PredictedDataScalarFieldEnum = {
   id: 'id',
-  seqNo: 'seqNo',
+  buildingId: 'buildingId',
   entityType: 'entityType',
+  entityId: 'entityId',
+  deviceId: 'deviceId',
+  equipmentId: 'equipmentId',
+  parameterId: 'parameterId',
+  recordedAt: 'recordedAt',
+  value: 'value',
+  source: 'source',
+  createdAt: 'createdAt'
+} as const
+
+export type PredictedDataScalarFieldEnum = (typeof PredictedDataScalarFieldEnum)[keyof typeof PredictedDataScalarFieldEnum]
+
+
+export const LiveDataScalarFieldEnum = {
+  id: 'id',
+  buildingId: 'buildingId',
+  entityType: 'entityType',
+  entityId: 'entityId',
   deviceId: 'deviceId',
   equipmentId: 'equipmentId',
   parameterId: 'parameterId',
@@ -506,7 +550,7 @@ export const TelemetryReadingScalarFieldEnum = {
   createdAt: 'createdAt'
 } as const
 
-export type TelemetryReadingScalarFieldEnum = (typeof TelemetryReadingScalarFieldEnum)[keyof typeof TelemetryReadingScalarFieldEnum]
+export type LiveDataScalarFieldEnum = (typeof LiveDataScalarFieldEnum)[keyof typeof LiveDataScalarFieldEnum]
 
 
 export const WeatherStationScalarFieldEnum = {
@@ -587,6 +631,86 @@ export const EnergyScenarioResultScalarFieldEnum = {
 } as const
 
 export type EnergyScenarioResultScalarFieldEnum = (typeof EnergyScenarioResultScalarFieldEnum)[keyof typeof EnergyScenarioResultScalarFieldEnum]
+
+
+export const PredictedDatasetScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  buildingId: 'buildingId',
+  kind: 'kind',
+  scenarioType: 'scenarioType',
+  mode: 'mode',
+  fileName: 'fileName',
+  sheetName: 'sheetName',
+  columnCount: 'columnCount',
+  timestampCount: 'timestampCount',
+  valueCount: 'valueCount',
+  deletedCount: 'deletedCount',
+  fromAt: 'fromAt',
+  toAt: 'toAt',
+  summary: 'summary',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type PredictedDatasetScalarFieldEnum = (typeof PredictedDatasetScalarFieldEnum)[keyof typeof PredictedDatasetScalarFieldEnum]
+
+
+export const AssetParameterScalarFieldEnum = {
+  id: 'id',
+  seqNo: 'seqNo',
+  entityType: 'entityType',
+  deviceId: 'deviceId',
+  equipmentId: 'equipmentId',
+  parameterId: 'parameterId',
+  endUseId: 'endUseId',
+  isEnergyMeter: 'isEnergyMeter',
+  pointName: 'pointName',
+  displayOrder: 'displayOrder',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssetParameterScalarFieldEnum = (typeof AssetParameterScalarFieldEnum)[keyof typeof AssetParameterScalarFieldEnum]
+
+
+export const LatestValueScalarFieldEnum = {
+  id: 'id',
+  buildingId: 'buildingId',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  deviceId: 'deviceId',
+  equipmentId: 'equipmentId',
+  parameterId: 'parameterId',
+  kind: 'kind',
+  value: 'value',
+  quality: 'quality',
+  source: 'source',
+  recordedAt: 'recordedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LatestValueScalarFieldEnum = (typeof LatestValueScalarFieldEnum)[keyof typeof LatestValueScalarFieldEnum]
+
+
+export const IngestionKeyScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  organizationId: 'organizationId',
+  buildingId: 'buildingId',
+  prefix: 'prefix',
+  keyHash: 'keyHash',
+  isActive: 'isActive',
+  lastUsedAt: 'lastUsedAt',
+  lastIp: 'lastIp',
+  totalReadings: 'totalReadings',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  revokedAt: 'revokedAt'
+} as const
+
+export type IngestionKeyScalarFieldEnum = (typeof IngestionKeyScalarFieldEnum)[keyof typeof IngestionKeyScalarFieldEnum]
 
 
 export const SortOrder = {

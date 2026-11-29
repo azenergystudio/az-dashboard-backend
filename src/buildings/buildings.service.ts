@@ -1,166 +1,99 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { CreateBuildingDto } from './dtos/create-building.dto';
+
 import { PrismaService } from 'src/prisma/prisma.service';
 import { getNextSeqNo } from 'src/common/utils/sequence.util';
-import { BuildingQueryDto } from './dtos/building-query.dto';
-import { UpdateBuildingDto } from './dtos/update-building.dto';
 import { buildPrismaQuery } from 'src/common/utils/prisma-query.util';
 import { prismaPaginate } from 'src/common/utils/prisma-pagination';
+import { AuthenticatedUser } from 'src/auth/interfaces/authenticated-user.interface';
+import { TenancyService, isSuperAdmin } from 'src/tenancy/tenancy.service';
+import { CreateBuildingDto } from './dtos/create-building.dto';
+import { BuildingQueryDto } from './dtos/building-query.dto';
+import { UpdateBuildingDto } from './dtos/update-building.dto';
+
+const buildingInclude = {
+  organization: { select: { id: true, name: true } },
+  _count: { select: { floors: true } },
+} as const;
 
 @Injectable()
 export class BuildingsService {
-constructor( 
-    private readonly prisma: PrismaService
-){}
-    async create(dto: CreateBuildingDto) {
-  const organization =
-    await this.prisma.organization.findUnique({
-      where: {
-        id: dto.organizationId,
-      },
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly tenancy: TenancyService,
+  ) {}
+
+  async create(dto: CreateBuildingDto, user: AuthenticatedUser) {
+    const organizationId = await this.tenancy.requireOrganizationId(user, dto.organizationId);
+    const name = dto.name.trim();
+
+    const exists = await this.prisma.building.findFirst({ where: { organizationId, name } });
+    if (exists) throw new ConflictException('A building with this name already exists in the organization.');
+
+    const seqNo = await getNextSeqNo(this.prisma, 'building');
+    return this.prisma.building.create({
+      data: { ...dto, name, organizationId, seqNo },
+      include: buildingInclude,
     });
-
-  if (!organization) {
-    throw new NotFoundException(
-      'Organization not found',
-    );
   }
 
-  const exists =
-    await this.prisma.building.findFirst({
-      where: {
-        organizationId: dto.organizationId,
-        name: dto.name,
-      },
-    });
+  async findAll(query: BuildingQueryDto, user: AuthenticatedUser) {
+    const prismaQuery = buildPrismaQuery(query, ['name', 'description', 'buildingType']);
+    const where: Record<string, any> = {
+      ...prismaQuery.where,
+      ...this.tenancy.buildingWhere(user, query.organizationId),
+    };
+    if (query.isActive !== undefined) where.isActive = query.isActive;
 
-  if (exists) {
-    throw new ConflictException(
-      'Building already exists',
-    );
-  }
-
-  const seqNo = await getNextSeqNo(
-    this.prisma,
-    'building',
-  );
-  
-
-  return this.prisma.building.create({
-    data: {
-      seqNo,
-      ...dto,
-      
-    },
-  });
-}
-
-async findAll(query: BuildingQueryDto) {
-  console.log('query', query);
-  const prismaQuery =
-    buildPrismaQuery(query, [
-      'name',
-      'description',
-    ]);
-
-  const where =
-    prismaQuery.where;
-
-  if (query.organizationId) {
-    where.organizationId =
-      query.organizationId;
-  }
-
-  if (query.isActive !== undefined) {
-    where.isActive =
-      query.isActive;
-  }
-
-  return prismaPaginate(
-    this.prisma,
-    this.prisma.building,
-    {
+    return prismaPaginate(this.prisma, this.prisma.building, {
       ...prismaQuery,
-
       where,
-
-      include: {
-        organization: {
-          select: {
-            id: true,
-            name: true,
-          },
-        },
-      },
-    },
-  );
-}
-
-async findOne(id: string) {
-console.log('id', id);
-  const building =
-    await this.prisma.building.findUnique({
-      where: {
-        id,
-      },
-      include: {
-        organization: true,
-      },
+      include: buildingInclude,
     });
-
-  if (!building) {
-    throw new NotFoundException(
-      'Building not found',
-    );
   }
 
-  return building;
-}
+  async findOne(id: string, user: AuthenticatedUser) {
+    const building = await this.prisma.building.findFirst({
+      where: { id, ...this.tenancy.buildingWhere(user) },
+      include: buildingInclude,
+    });
+    if (!building) throw new NotFoundException('Building not found');
+    return building;
+  }
 
-async update(
-  id: string,
-  dto: UpdateBuildingDto,
-) {
-  await this.findOne(id);
+  async update(id: string, dto: UpdateBuildingDto, user: AuthenticatedUser) {
+    const current = await this.findOne(id, user);
 
-  if (dto.name) {
-    const exists =
-      await this.prisma.building.findFirst({
-        where: {
-          organizationId:
-            dto.organizationId,
-          name: dto.name,
-          NOT: {
-            id,
-          },
-        },
-      });
-
-    if (exists) {
-      throw new ConflictException(
-        'Building already exists',
-      );
+    // Only a super admin may move a building to another organization.
+    const organizationId =
+      isSuperAdmin(user) && dto.organizationId ? dto.organizationId : current.organizationId;
+    if (organizationId !== current.organizationId) {
+      await this.tenancy.requireOrganizationId(user, organizationId);
     }
+
+    const name = dto.name?.trim();
+    if (name || organizationId !== current.organizationId) {
+      const exists = await this.prisma.building.findFirst({
+        where: { organizationId, name: name ?? current.name, NOT: { id } },
+      });
+      if (exists) throw new ConflictException('A building with this name already exists in the organization.');
+    }
+
+    const { organizationId: _ignored, ...rest } = dto;
+    return this.prisma.building.update({
+      where: { id },
+      data: { ...rest, ...(name ? { name } : {}), organizationId },
+      include: buildingInclude,
+    });
   }
 
-  return this.prisma.building.update({
-    where: {
-      id,
-    },
-    data: dto,
-  });
-}
-
-async remove(id: string) {
-  await this.findOne(id);
-
-  return this.prisma.building.update({
-    where: {
-      id,
-    },
-    data: {
-      isActive: false,
-    },
-  });
-}
+  /**
+   * Deactivate (default) or, with permanent = true, delete the record and
+   * everything that depends on it. A permanent delete cannot be undone.
+   */
+  async remove(id: string, user: AuthenticatedUser, permanent = false) {
+    await this.findOne(id, user);
+    if (permanent) await this.tenancy.assertMayDeletePermanently(user, { buildingId: id });
+    if (permanent) return this.prisma.building.delete({ where: { id } }).then(() => ({ id, deleted: true }));
+    return this.prisma.building.update({ where: { id }, data: { isActive: false } });
+  }
 }

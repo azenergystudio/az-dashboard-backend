@@ -13,10 +13,10 @@
  * 🟢 You can import this file directly.
  */
 
-import * as Prisma from './internal/prismaNamespaceBrowser'
+import * as Prisma from './internal/prismaNamespaceBrowser.ts'
 export { Prisma }
-export * as $Enums from './enums'
-export * from './enums';
+export * as $Enums from './enums.ts'
+export * from './enums.ts';
 /**
  * Model Organization
  * 
@@ -118,18 +118,20 @@ export type Sensor = Prisma.SensorModel
  */
 export type Parameter = Prisma.ParameterModel
 /**
- * Model HistoryModel
+ * Model ParameterTemplate
  * 
  */
-export type HistoryModel = Prisma.HistoryModelModel
+export type ParameterTemplate = Prisma.ParameterTemplateModel
 /**
- * Model HistoryModelParameter
+ * Model ParameterTemplateItem
  * 
  */
-export type HistoryModelParameter = Prisma.HistoryModelParameterModel
+export type ParameterTemplateItem = Prisma.ParameterTemplateItemModel
 /**
  * Model AuditLog
- * 
+ * Every change made through the app (create / update / delete / upload /
+ * login), plus every failed request: who, when, what was sent and what the
+ * server answered. Shown to super admins on Support → Activity log.
  */
 export type AuditLog = Prisma.AuditLogModel
 /**
@@ -148,10 +150,19 @@ export type Deployment = Prisma.DeploymentModel
  */
 export type PlatformConfiguration = Prisma.PlatformConfigurationModel
 /**
- * Model TelemetryReading
- * 
+ * Model PredictedData
+ * Predicted (model) values: uploaded by a super admin from CSV / Excel
+ * (Predicted Data page) or entered manually. One row per item, parameter
+ * and timestamp. Never mixed with live values.
  */
-export type TelemetryReading = Prisma.TelemetryReadingModel
+export type PredictedData = Prisma.PredictedDataModel
+/**
+ * Model LiveData
+ * Live (measured) values from the BMS gateway or Digital Twin. Arrives every
+ * minute and is kept for years, so it has its own table and indexes that
+ * serve "newest first" and date-range queries.
+ */
+export type LiveData = Prisma.LiveDataModel
 /**
  * Model WeatherStation
  * 
@@ -177,3 +188,31 @@ export type EnergyScenario = Prisma.EnergyScenarioModel
  * 
  */
 export type EnergyScenarioResult = Prisma.EnergyScenarioResultModel
+/**
+ * Model PredictedDataset
+ * One upload of predicted (Digital Delivery) time-series data.
+ * Readings themselves live in PredictedData / EnergyScenarioResult /
+ * WeatherReading; this table is the upload history shown to administrators.
+ */
+export type PredictedDataset = Prisma.PredictedDatasetModel
+/**
+ * Model AssetParameter
+ * Parameters measured by a device or equipment (its "points").
+ * Links the item to the shared Parameter catalog, tags the energy end use
+ * it belongs to, and records the point name the live feed (BMS / IoT
+ * gateway) uses, so incoming readings land on the right item + parameter.
+ */
+export type AssetParameter = Prisma.AssetParameterModel
+/**
+ * Model LatestValue
+ * Newest value per item + parameter + kind (LIVE / PREDICTED), updated on
+ * every upload / ingest. Dashboards read "current" values from here instead
+ * of scanning the (very large) PredictedData / LiveData tables.
+ */
+export type LatestValue = Prisma.LatestValueModel
+/**
+ * Model IngestionKey
+ * API key for a live-data gateway (BMS connector, IoT hub, Digital Twin).
+ * Only a SHA-256 hash is stored; the key is shown once when created.
+ */
+export type IngestionKey = Prisma.IngestionKeyModel

@@ -89,14 +89,14 @@ export const PermissionsList = {
   USER_PERMISSIONS_READ: 'user-permissions.read',
   USER_PERMISSIONS_UPDATE: 'user-permissions.update',
 
-  // History Models
-  HISTORY_MODELS_READ: 'history-models.read',
-  HISTORY_MODELS_CREATE: 'history-models.create',
-  HISTORY_MODELS_UPDATE: 'history-models.update',
-  HISTORY_MODELS_DELETE: 'history-models.delete',
+  // Parameter templates (named parameter lists for a kind of device / equipment)
+  PARAMETER_TEMPLATES_READ: 'parameter-templates.read',
+  PARAMETER_TEMPLATES_CREATE: 'parameter-templates.create',
+  PARAMETER_TEMPLATES_UPDATE: 'parameter-templates.update',
+  PARAMETER_TEMPLATES_DELETE: 'parameter-templates.delete',
 
-  // Telemetry
-  TELEMETRY_READ: 'telemetry.read',
+  // Live and predicted data (charts, digital twin, energy pages)
+  DATA_READ: 'data.read',
 
   // Imports
   IMPORTS_EXECUTE: 'imports.execute',

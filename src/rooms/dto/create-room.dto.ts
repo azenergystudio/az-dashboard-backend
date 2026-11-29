@@ -1,10 +1,12 @@
-import { IsInt, IsNumber, IsOptional, IsString } from "class-validator";
+import { IsArray, IsInt, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateRoomDto {
   @IsString()
+  @IsNotEmpty()
   name!: string;
 
   @IsString()
+  @IsNotEmpty()
   roomNumber!: string;
 
   @IsString()
@@ -14,14 +16,16 @@ export class CreateRoomDto {
   @IsInt()
   modelId?: number;
 
+  /** Polygon in floor-plan image pixels: [{ x, y }, ...]. Send null to clear. */
   @IsOptional()
-  polygon?: any;
+  @IsArray()
+  polygon?: { x: number; y: number }[] | null;
 
   @IsOptional()
   @IsNumber()
-  centerX?: number;
+  centerX?: number | null;
 
   @IsOptional()
   @IsNumber()
-  centerY?: number;
+  centerY?: number | null;
 }

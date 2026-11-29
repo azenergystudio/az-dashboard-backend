@@ -227,6 +227,26 @@ const permissions = [
     },
     {
         module: PermissionModule.PARAMETERS,
+        name: PermissionsList.PARAMETER_TEMPLATES_READ,
+        description: 'View parameter templates',
+    },
+    {
+        module: PermissionModule.PARAMETERS,
+        name: PermissionsList.PARAMETER_TEMPLATES_CREATE,
+        description: 'Create parameter templates',
+    },
+    {
+        module: PermissionModule.PARAMETERS,
+        name: PermissionsList.PARAMETER_TEMPLATES_UPDATE,
+        description: 'Edit parameter templates',
+    },
+    {
+        module: PermissionModule.PARAMETERS,
+        name: PermissionsList.PARAMETER_TEMPLATES_DELETE,
+        description: 'Delete parameter templates',
+    },
+    {
+        module: PermissionModule.PARAMETERS,
         name: PermissionsList.PARAMETERS_UPDATE,
         description: 'Update parameters',
     },
@@ -234,27 +254,6 @@ const permissions = [
         module: PermissionModule.PARAMETERS,
         name: PermissionsList.PARAMETERS_DELETE,
         description: 'Delete parameters',
-    },
-    // ------------ HISTORY MODELS ----------------
-    {
-        module: PermissionModule.HISTORY_MODELS,
-        name: PermissionsList.HISTORY_MODELS_READ,
-        description: 'View history models',
-    },
-    {
-        module: PermissionModule.HISTORY_MODELS,
-        name: PermissionsList.HISTORY_MODELS_CREATE,
-        description: 'Create history models',
-    },
-    {
-        module: PermissionModule.HISTORY_MODELS,
-        name: PermissionsList.HISTORY_MODELS_UPDATE,
-        description: 'Update history models',
-    },
-    {
-        module: PermissionModule.HISTORY_MODELS,
-        name: PermissionsList.HISTORY_MODELS_DELETE,
-        description: 'Delete history models',
     },
     // ------------- LIGHTING INSTALLATIONS ----------------
     {
@@ -361,11 +360,11 @@ const permissions = [
         name: PermissionsList.SENSORS_DELETE,
         description: 'Delete sensors',
     },
-    //  ------------ TELEMETRY ----------------
+    //  ------------ LIVE & PREDICTED DATA ----------------
     {
-        module: PermissionModule.TELEMETRY,
-        name: PermissionsList.TELEMETRY_READ,
-        description: 'View telemetry data',
+        module: PermissionModule.DATA,
+        name: PermissionsList.DATA_READ,
+        description: 'View live and predicted data',
     },
     // ------------ IMPORTS ----------------
     {

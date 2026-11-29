@@ -14,6 +14,8 @@ import { UpdateLightingInstallationDto } from './dto/update-lighting-installatio
 import { LightingInstallationQueryDto } from './dto/lighting-installation-query.dto';
 import { Permissions } from '../auth/decorators/permissions.decorator';
 import { PermissionsList } from '../auth/constants/permissions';
+import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
+import { AuthenticatedUser } from 'src/auth/interfaces/authenticated-user.interface';
 
 @Controller('lighting-installations')
 export class LightingInstallationsController {
@@ -23,20 +25,20 @@ export class LightingInstallationsController {
 
   @Post()
   @Permissions(PermissionsList.LIGHTING_INSTALLATIONS_CREATE)
-  create(@Body() dto: CreateLightingInstallationDto) {
-    return this.lightingInstallationsService.create(dto);
+  create(@Body() dto: CreateLightingInstallationDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.lightingInstallationsService.create(dto, user);
   }
 
   @Get()
   @Permissions(PermissionsList.LIGHTING_INSTALLATIONS_READ)
-  findAll(@Query() query: LightingInstallationQueryDto) {
-    return this.lightingInstallationsService.findAll(query);
+  findAll(@Query() query: LightingInstallationQueryDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.lightingInstallationsService.findAll(query, user);
   }
 
   @Get(':id')
   @Permissions(PermissionsList.LIGHTING_INSTALLATIONS_READ)
-  findOne(@Param('id') id: string) {
-    return this.lightingInstallationsService.findOne(id);
+  findOne(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.lightingInstallationsService.findOne(id, user);
   }
 
   @Patch(':id')
@@ -44,13 +46,14 @@ export class LightingInstallationsController {
   update(
     @Param('id') id: string,
     @Body() dto: UpdateLightingInstallationDto,
+    @CurrentUser() user: AuthenticatedUser,
   ) {
-    return this.lightingInstallationsService.update(id, dto);
+    return this.lightingInstallationsService.update(id, dto, user);
   }
 
   @Delete(':id')
   @Permissions(PermissionsList.LIGHTING_INSTALLATIONS_DELETE)
-  remove(@Param('id') id: string) {
-    return this.lightingInstallationsService.remove(id);
+  remove(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.lightingInstallationsService.remove(id, user);
   }
 }

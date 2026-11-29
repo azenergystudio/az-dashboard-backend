@@ -13,7 +13,7 @@ import { RolePermissionsService } from './role-permissions.service';
 import { AddRolePermissionDto } from './dto/add-role-permissions.dto';
 import { UpdateRolePermissionsDto } from './dto/update-role-permissions.dto';
 
-import { Permissions } from '../auth/decorators/permissions.decorator';
+import { SuperAdminOnly } from '../auth/decorators/permissions.decorator';
 import { PermissionsList } from 'src/auth/constants/permissions';
 
 @Controller('role-permissions')
@@ -23,13 +23,15 @@ export class RolePermissionsController {
   ) {}
 
   @Get()
-  // @Permissions(PermissionsList.ROLE_PERMISSIONS_READ)
+
+  @SuperAdminOnly()
   findAll() {
     return this.rolePermissionsService.findAll();
   }
 
   @Get(':roleId')
-  // @Permissions(PermissionsList.ROLE_PERMISSIONS_READ)
+
+  @SuperAdminOnly()
   findByRole(@Param('roleId') roleId: string) {
     return this.rolePermissionsService.findByRole(
       roleId,
@@ -37,7 +39,7 @@ export class RolePermissionsController {
   }
 
   @Post(':roleId')
-  @Permissions(PermissionsList.ROLE_PERMISSIONS_UPDATE)
+  @SuperAdminOnly()
   addPermission(
     @Param('roleId') roleId: string,
     @Body() dto: AddRolePermissionDto,
@@ -49,7 +51,7 @@ export class RolePermissionsController {
   }
 
   @Put(':roleId')
-  @Permissions(PermissionsList.ROLE_PERMISSIONS_UPDATE)
+  @SuperAdminOnly()
   replacePermissions(
     @Param('roleId') roleId: string,
     @Body() dto: UpdateRolePermissionsDto,
@@ -61,7 +63,7 @@ export class RolePermissionsController {
   }
 
   @Delete(':roleId/:permissionId')
-  @Permissions(PermissionsList.ROLE_PERMISSIONS_UPDATE)
+  @SuperAdminOnly()
   removePermission(
     @Param('roleId') roleId: string,
     @Param('permissionId') permissionId: string,

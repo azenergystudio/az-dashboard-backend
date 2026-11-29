@@ -115,12 +115,19 @@ export class LightingService {
         wattage: dto.wattage,
         manufacturer: dto.manufacturer,
         model: dto.model,
+        isActive: dto.isActive,
       },
     });
   }
 
-  async remove(id: string) {
+  /**
+   * Deactivate (default) or, with permanent = true, delete the record and
+   * everything that depends on it. A permanent delete cannot be undone.
+   */
+  async remove(id: string, permanent = false) {
     await this.ensureExists(id);
+
+    if (permanent) return this.prisma.lighting.delete({ where: { id } }).then(() => ({ id, deleted: true }));
 
     return this.prisma.lighting.update({
       where: { id },

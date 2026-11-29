@@ -19,19 +19,27 @@ enum PermissionModule {
   EQUIPMENT_TYPES
   EQUIPMENTS
   PARAMETERS
-  HISTORY_MODELS
   LIGHTING
   LIGHTING_INSTALLATIONS
   PERMISSIONS
   ROLE_PERMISSIONS
   USER_PERMISSIONS
   SENSORS
-  TELEMETRY
+  DATA
   IMPORTS
   REPORTS
   AI
   AUDIT
   SETTINGS
+}
+
+// How an organization's data is stored.
+// SHARED    -> lives in the platform database, isolated by organizationId.
+// DEDICATED -> a separate PostgreSQL database is provisioned for the client
+//              (used when the dashboard is deployed on the client's own server).
+enum DatabaseMode {
+  SHARED
+  DEDICATED
 }
 
 enum DataSource {
@@ -62,6 +70,25 @@ model Organization {
 
   isActive Boolean @default(true)
 
+  // Storage strategy chosen by the super admin when the organization is created.
+  databaseMode        DatabaseMode @default(SHARED)
+  databaseName        String?      @unique
+  databaseStatus      String?      // NOT_PROVISIONED | PROVISIONED | SYNCED | FAILED
+  databaseProvisionedAt DateTime?
+  databaseSyncedAt    DateTime?
+  databaseLastError   String?
+  /// DEDICATED only: also copy platform super-admin accounts into the client database.
+  copySuperAdmins     Boolean      @default(true)
+
+  /// Support access, switched by an organization admin who holds support control
+  /// (User.supportControl). While it is off, super admins cannot open this
+  /// organization's data. Has no effect when no admin holds support control.
+  supportAccessEnabled   Boolean   @default(false)
+  /// Optional end of the support window (null = until switched off).
+  supportAccessUntil     DateTime?
+  supportAccessChangedAt DateTime?
+  supportAccessChangedBy String?
+
   users     User[]
   buildings Building[]
 
@@ -71,6 +98,8 @@ model Organization {
   deployments     Deployment[]
   weatherStations WeatherStation[]
   energyScenarios EnergyScenario[]
+
+  ingestionKeys IngestionKey[]
 
   @@index([name])
   @@index([isActive])
@@ -170,6 +199,10 @@ model User {
   organizationId String?
   organization   Organization? @relation(fields: [organizationId], references: [id])
 
+  /// Organization admins only: this person decides when super admins (support)
+  /// may access the organization. Set by a super admin.
+  supportControl Boolean @default(false)
+
   auditLogs   AuditLog[]
   sessions    UserSession[]
   permissions UserPermission[]
@@ -253,6 +286,11 @@ model Building {
   updatedAt       DateTime         @updatedAt
   weatherStations WeatherStation[]
   energyScenarios EnergyScenario[]
+  predictedDatasets PredictedDataset[]
+
+  ingestionKeys IngestionKey[]
+  predictedData PredictedData[]
+  liveData      LiveData[]
 
   @@unique([organizationId, name])
   @@index([organizationId])
@@ -276,6 +314,13 @@ model Floor {
   width  Float?
   height Float?
   scale  Float?
+
+  // Uploaded floor-plan image. Room polygons are stored in the image's pixel
+  // coordinate space (planImageWidth x planImageHeight).
+  planImagePath   String?
+  planImageMime   String?
+  planImageWidth  Float?
+  planImageHeight Float?
 
   buildingId String
   building   Building @relation(fields: [buildingId], references: [id])
@@ -408,7 +453,11 @@ model Device {
 
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
-  telemetryReadings TelemetryReading[]
+  predictedData PredictedData[]
+  liveData      LiveData[]
+
+  parameters     AssetParameter[]
+  latestValues   LatestValue[]
 
   @@index([deviceTypeId])
   @@index([roomId])
@@ -494,7 +543,11 @@ model Equipment {
 
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
-  telemetryReadings TelemetryReading[]
+  predictedData PredictedData[]
+  liveData      LiveData[]
+
+  parameters     AssetParameter[]
+  latestValues   LatestValue[]
 
   @@index([equipmentTypeId])
   @@index([roomId])
@@ -638,14 +691,17 @@ model Parameter {
   unit        String?
   description String?
 
-  historyModels HistoryModelParameter[]
-
   isActive Boolean @default(true)
 
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
-  telemetryReadings TelemetryReading[]
-  weatherReadings   WeatherReading[]
+  predictedData   PredictedData[]
+  liveData        LiveData[]
+  weatherReadings WeatherReading[]
+
+  assetParameters AssetParameter[]
+  latestValues    LatestValue[]
+  templateItems   ParameterTemplateItem[]
 
   @@index([isActive])
 }
@@ -654,40 +710,33 @@ model Parameter {
 // HISTORY ENTITY TYPE
 // ======================================================
 
-enum HistoryEntityType {
+/// Whether a row belongs to a device or an equipment item.
+enum AssetKind {
   DEVICE
   EQUIPMENT
 }
 
 // ======================================================
-// HISTORY MODEL
+// PARAMETER TEMPLATE (formerly "History model")
 //
-// Defines a history-data structure.
-//
-// Example:
-//
-// Flow Meter History
-//
-// Parameters:
-//   Flow Rate
-//   Velocity
-//   Temperature
-//   Pressure
-//
-// We are defining the MODEL here.
-// Actual telemetry storage comes in the next phase.
+// A named, reusable list of parameters for a kind of
+// device or equipment, e.g. "FCU parameters" = supply fan
+// power, supply air temperature, … Used to set up the
+// parameters of a new device / equipment in one click.
+// It holds no readings: values are in PredictedData /
+// LiveData.
 // ======================================================
 
-model HistoryModel {
+model ParameterTemplate {
   id    String @id @default(cuid())
   seqNo Int    @unique
 
   name        String  @unique
   description String?
 
-  entityType HistoryEntityType
+  entityType AssetKind
 
-  parameters HistoryModelParameter[]
+  parameters ParameterTemplateItem[]
 
   isActive Boolean @default(true)
 
@@ -698,42 +747,30 @@ model HistoryModel {
   @@index([isActive])
 }
 
-// ======================================================
-// HISTORY MODEL PARAMETER
-//
-// Connects parameters to a HistoryModel.
-//
-// Example:
-//
-// Flow Meter History
-//
-// Flow Rate
-// Pressure
-// Temperature
-// Velocity
-// ======================================================
-
-model HistoryModelParameter {
+model ParameterTemplateItem {
   id String @id @default(cuid())
 
-  historyModelId String
-  parameterId    String
+  templateId  String
+  parameterId String
 
   displayOrder Int?
 
-  historyModel HistoryModel @relation(fields: [historyModelId], references: [id], onDelete: Cascade)
-  parameter    Parameter    @relation(fields: [parameterId], references: [id])
+  template  ParameterTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  parameter Parameter         @relation(fields: [parameterId], references: [id])
 
   createdAt DateTime @default(now())
 
-  @@unique([historyModelId, parameterId])
-  @@index([historyModelId])
+  @@unique([templateId, parameterId])
+  @@index([templateId])
   @@index([parameterId])
 }
 
+/// Every change made through the app (create / update / delete / upload /
+/// login), plus every failed request: who, when, what was sent and what the
+/// server answered. Shown to super admins on Support → Activity log.
 model AuditLog {
   id    String @id @default(cuid())
-  seqNo Int    @unique
+  seqNo Int    @unique @default(autoincrement())
 
   userId String?
   user   User?   @relation(fields: [userId], references: [id])
@@ -763,11 +800,21 @@ model AuditLog {
 
   executionTime Int? // milliseconds
 
+  /// Snapshot of who acted (kept even if the user is deleted later).
+  actorEmail String?
+  actorName  String?
+  actorRole  String?
+  /// First path segment, e.g. "devices", and the record id when there is one.
+  resource String?
+  targetId String?
+
   createdAt DateTime @default(now())
 
   @@index([userId])
   @@index([organizationId])
   @@index([createdAt])
+  @@index([resource, createdAt])
+  @@index([success, createdAt])
 }
 
 model UserSession {
@@ -843,27 +890,61 @@ model PlatformConfiguration {
 // TEST / HISTORICAL DATA EXTENSIONS
 // ======================================================
 
-model TelemetryReading {
-  id          String            @id @default(cuid())
-  seqNo       Int               @unique
-  entityType  HistoryEntityType
+/// Predicted (model) values: uploaded by a super admin from CSV / Excel
+/// (Predicted Data page) or entered manually. One row per item, parameter
+/// and timestamp. Never mixed with live values.
+model PredictedData {
+  id          BigInt     @id @default(autoincrement())
+  buildingId  String
+  entityType  AssetKind
+  /// deviceId or equipmentId — one column so the unique key and lookups are simple.
+  entityId    String
   deviceId    String?
   equipmentId String?
   parameterId String
   recordedAt  DateTime
   value       Float
-  quality     String?           @default("GOOD")
-  source      DataSource        @default(IMPORT)
-  createdAt   DateTime          @default(now())
+  /// IMPORT (file upload), MANUAL or DIGITAL_DELIVERY
+  source      DataSource @default(IMPORT)
+  createdAt   DateTime   @default(now())
 
+  building  Building   @relation(fields: [buildingId], references: [id], onDelete: Cascade)
   device    Device?    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
   equipment Equipment? @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
   parameter Parameter  @relation(fields: [parameterId], references: [id])
 
-  @@unique([entityType, deviceId, equipmentId, parameterId, recordedAt])
-  @@index([entityType, recordedAt])
-  @@index([deviceId, parameterId, recordedAt])
-  @@index([equipmentId, parameterId, recordedAt])
+  @@unique([entityId, parameterId, recordedAt])
+  @@index([buildingId, recordedAt])
+  @@index([entityId, recordedAt])
+}
+
+/// Live (measured) values from the BMS gateway or Digital Twin. Arrives every
+/// minute and is kept for years, so it has its own table and indexes that
+/// serve "newest first" and date-range queries.
+model LiveData {
+  id          BigInt     @id @default(autoincrement())
+  buildingId  String
+  entityType  AssetKind
+  entityId    String
+  deviceId    String?
+  equipmentId String?
+  parameterId String
+  recordedAt  DateTime
+  value       Float
+  /// GOOD, or the BMS status (FAULT, OVERRIDDEN, OUT_OF_SERVICE …)
+  quality     String?    @default("GOOD")
+  /// API (gateway) or DIGITAL_TWIN
+  source      DataSource @default(API)
+  createdAt   DateTime   @default(now())
+
+  building  Building   @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  device    Device?    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  equipment Equipment? @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  parameter Parameter  @relation(fields: [parameterId], references: [id])
+
+  @@unique([entityId, parameterId, recordedAt])
+  @@index([buildingId, recordedAt])
+  @@index([entityId, recordedAt])
 }
 
 model WeatherStation {
@@ -917,6 +998,7 @@ model EnergyEndUse {
   updatedAt   DateTime @updatedAt
 
   results EnergyScenarioResult[]
+  assetParameters AssetParameter[]
 }
 
 model EnergyScenario {
@@ -960,4 +1042,125 @@ model EnergyScenarioResult {
   @@unique([scenarioId, endUseId, recordedAt, periodType])
   @@index([scenarioId, recordedAt])
   @@index([endUseId, recordedAt])
+}
+
+
+/// One upload of predicted (Digital Delivery) time-series data.
+/// Readings themselves live in PredictedData / EnergyScenarioResult /
+/// WeatherReading; this table is the upload history shown to administrators.
+model PredictedDataset {
+  id             String    @id @default(cuid())
+  organizationId String
+  buildingId     String
+  /// TELEMETRY | ENERGY | WEATHER
+  kind           String
+  /// BASELINE | PROPOSED (ENERGY only)
+  scenarioType   String?
+  /// NEW | UPDATE | REPLACE
+  mode           String
+  fileName       String?
+  sheetName      String?
+  columnCount    Int       @default(0)
+  timestampCount Int       @default(0)
+  valueCount     Int       @default(0)
+  deletedCount   Int       @default(0)
+  fromAt         DateTime?
+  toAt           DateTime?
+  summary        Json?
+  createdById    String?
+  createdAt      DateTime  @default(now())
+
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([buildingId, kind])
+}
+
+
+/// Parameters measured by a device or equipment (its "points").
+/// Links the item to the shared Parameter catalog, tags the energy end use
+/// it belongs to, and records the point name the live feed (BMS / IoT
+/// gateway) uses, so incoming readings land on the right item + parameter.
+model AssetParameter {
+  id         String            @id @default(cuid())
+  seqNo      Int               @unique @default(autoincrement())
+  entityType AssetKind
+
+  deviceId    String?
+  equipmentId String?
+  parameterId String
+
+  /// Energy end use this value belongs to (Lighting, Cooling, Fans, …).
+  endUseId String?
+  /// True when the value is electrical power/energy that counts towards the building total.
+  isEnergyMeter Boolean @default(false)
+  /// Point / tag name sent by the live feed, e.g. "AHU-01.SupplyFan.kW".
+  pointName    String?
+  displayOrder Int?
+  isActive     Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  device    Device?       @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  equipment Equipment?    @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  parameter Parameter     @relation(fields: [parameterId], references: [id])
+  endUse    EnergyEndUse? @relation(fields: [endUseId], references: [id], onDelete: SetNull)
+
+  @@unique([deviceId, parameterId])
+  @@unique([equipmentId, parameterId])
+  @@index([parameterId])
+  @@index([endUseId])
+  @@index([pointName])
+}
+
+/// Newest value per item + parameter + kind (LIVE / PREDICTED), updated on
+/// every upload / ingest. Dashboards read "current" values from here instead
+/// of scanning the (very large) PredictedData / LiveData tables.
+model LatestValue {
+  id          String            @id @default(cuid())
+  buildingId  String
+  entityType  AssetKind
+  entityId    String
+  deviceId    String?
+  equipmentId String?
+  parameterId String
+  kind        String // LIVE | PREDICTED
+  value       Float
+  quality     String?
+  source      DataSource
+  recordedAt  DateTime
+  updatedAt   DateTime          @updatedAt
+
+  device    Device?    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  equipment Equipment? @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  parameter Parameter  @relation(fields: [parameterId], references: [id], onDelete: Cascade)
+
+  @@unique([entityId, parameterId, kind])
+  @@index([buildingId, kind])
+  @@index([buildingId, recordedAt])
+}
+
+/// API key for a live-data gateway (BMS connector, IoT hub, Digital Twin).
+/// Only a SHA-256 hash is stored; the key is shown once when created.
+model IngestionKey {
+  id             String    @id @default(cuid())
+  name           String
+  organizationId String
+  /// Optional: restrict the key to one building.
+  buildingId     String?
+  prefix         String
+  keyHash        String    @unique
+  isActive       Boolean   @default(true)
+  lastUsedAt     DateTime?
+  lastIp         String?
+  totalReadings  BigInt    @default(0)
+  createdById    String?
+  createdAt      DateTime  @default(now())
+  revokedAt      DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  building     Building?    @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
 }

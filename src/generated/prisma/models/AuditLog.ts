@@ -9,12 +9,14 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums"
-import type * as Prisma from "../internal/prismaNamespace"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model AuditLog
- * 
+ * Every change made through the app (create / update / delete / upload /
+ * login), plus every failed request: who, when, what was sent and what the
+ * server answered. Shown to super admins on Support → Activity log.
  */
 export type AuditLogModel = runtime.Types.Result.DefaultSelection<Prisma.$AuditLogPayload>
 
@@ -53,6 +55,11 @@ export type AuditLogMinAggregateOutputType = {
   userAgent: string | null
   success: boolean | null
   executionTime: number | null
+  actorEmail: string | null
+  actorName: string | null
+  actorRole: string | null
+  resource: string | null
+  targetId: string | null
   createdAt: Date | null
 }
 
@@ -71,6 +78,11 @@ export type AuditLogMaxAggregateOutputType = {
   userAgent: string | null
   success: boolean | null
   executionTime: number | null
+  actorEmail: string | null
+  actorName: string | null
+  actorRole: string | null
+  resource: string | null
+  targetId: string | null
   createdAt: Date | null
 }
 
@@ -93,6 +105,11 @@ export type AuditLogCountAggregateOutputType = {
   userAgent: number
   success: number
   executionTime: number
+  actorEmail: number
+  actorName: number
+  actorRole: number
+  resource: number
+  targetId: number
   createdAt: number
   _all: number
 }
@@ -125,6 +142,11 @@ export type AuditLogMinAggregateInputType = {
   userAgent?: true
   success?: true
   executionTime?: true
+  actorEmail?: true
+  actorName?: true
+  actorRole?: true
+  resource?: true
+  targetId?: true
   createdAt?: true
 }
 
@@ -143,6 +165,11 @@ export type AuditLogMaxAggregateInputType = {
   userAgent?: true
   success?: true
   executionTime?: true
+  actorEmail?: true
+  actorName?: true
+  actorRole?: true
+  resource?: true
+  targetId?: true
   createdAt?: true
 }
 
@@ -165,6 +192,11 @@ export type AuditLogCountAggregateInputType = {
   userAgent?: true
   success?: true
   executionTime?: true
+  actorEmail?: true
+  actorName?: true
+  actorRole?: true
+  resource?: true
+  targetId?: true
   createdAt?: true
   _all?: true
 }
@@ -274,6 +306,11 @@ export type AuditLogGroupByOutputType = {
   userAgent: string | null
   success: boolean
   executionTime: number | null
+  actorEmail: string | null
+  actorName: string | null
+  actorRole: string | null
+  resource: string | null
+  targetId: string | null
   createdAt: Date
   _count: AuditLogCountAggregateOutputType | null
   _avg: AuditLogAvgAggregateOutputType | null
@@ -319,6 +356,11 @@ export type AuditLogWhereInput = {
   userAgent?: Prisma.StringNullableFilter<"AuditLog"> | string | null
   success?: Prisma.BoolFilter<"AuditLog"> | boolean
   executionTime?: Prisma.IntNullableFilter<"AuditLog"> | number | null
+  actorEmail?: Prisma.StringNullableFilter<"AuditLog"> | string | null
+  actorName?: Prisma.StringNullableFilter<"AuditLog"> | string | null
+  actorRole?: Prisma.StringNullableFilter<"AuditLog"> | string | null
+  resource?: Prisma.StringNullableFilter<"AuditLog"> | string | null
+  targetId?: Prisma.StringNullableFilter<"AuditLog"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AuditLog"> | Date | string
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
@@ -344,6 +386,11 @@ export type AuditLogOrderByWithRelationInput = {
   userAgent?: Prisma.SortOrderInput | Prisma.SortOrder
   success?: Prisma.SortOrder
   executionTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  actorEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  actorName?: Prisma.SortOrderInput | Prisma.SortOrder
+  actorRole?: Prisma.SortOrderInput | Prisma.SortOrder
+  resource?: Prisma.SortOrderInput | Prisma.SortOrder
+  targetId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   organization?: Prisma.OrganizationOrderByWithRelationInput
@@ -372,6 +419,11 @@ export type AuditLogWhereUniqueInput = Prisma.AtLeast<{
   userAgent?: Prisma.StringNullableFilter<"AuditLog"> | string | null
   success?: Prisma.BoolFilter<"AuditLog"> | boolean
   executionTime?: Prisma.IntNullableFilter<"AuditLog"> | number | null
+  actorEmail?: Prisma.StringNullableFilter<"AuditLog"> | string | null
+  actorName?: Prisma.StringNullableFilter<"AuditLog"> | string | null
+  actorRole?: Prisma.StringNullableFilter<"AuditLog"> | string | null
+  resource?: Prisma.StringNullableFilter<"AuditLog"> | string | null
+  targetId?: Prisma.StringNullableFilter<"AuditLog"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AuditLog"> | Date | string
   user?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
@@ -397,6 +449,11 @@ export type AuditLogOrderByWithAggregationInput = {
   userAgent?: Prisma.SortOrderInput | Prisma.SortOrder
   success?: Prisma.SortOrder
   executionTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  actorEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  actorName?: Prisma.SortOrderInput | Prisma.SortOrder
+  actorRole?: Prisma.SortOrderInput | Prisma.SortOrder
+  resource?: Prisma.SortOrderInput | Prisma.SortOrder
+  targetId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.AuditLogCountOrderByAggregateInput
   _avg?: Prisma.AuditLogAvgOrderByAggregateInput
@@ -427,12 +484,17 @@ export type AuditLogScalarWhereWithAggregatesInput = {
   userAgent?: Prisma.StringNullableWithAggregatesFilter<"AuditLog"> | string | null
   success?: Prisma.BoolWithAggregatesFilter<"AuditLog"> | boolean
   executionTime?: Prisma.IntNullableWithAggregatesFilter<"AuditLog"> | number | null
+  actorEmail?: Prisma.StringNullableWithAggregatesFilter<"AuditLog"> | string | null
+  actorName?: Prisma.StringNullableWithAggregatesFilter<"AuditLog"> | string | null
+  actorRole?: Prisma.StringNullableWithAggregatesFilter<"AuditLog"> | string | null
+  resource?: Prisma.StringNullableWithAggregatesFilter<"AuditLog"> | string | null
+  targetId?: Prisma.StringNullableWithAggregatesFilter<"AuditLog"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AuditLog"> | Date | string
 }
 
 export type AuditLogCreateInput = {
   id?: string
-  seqNo: number
+  seqNo?: number
   requestId?: string | null
   method: string
   endpoint: string
@@ -446,6 +508,11 @@ export type AuditLogCreateInput = {
   userAgent?: string | null
   success: boolean
   executionTime?: number | null
+  actorEmail?: string | null
+  actorName?: string | null
+  actorRole?: string | null
+  resource?: string | null
+  targetId?: string | null
   createdAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutAuditLogsInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutAuditLogsInput
@@ -454,7 +521,7 @@ export type AuditLogCreateInput = {
 
 export type AuditLogUncheckedCreateInput = {
   id?: string
-  seqNo: number
+  seqNo?: number
   userId?: string | null
   requestId?: string | null
   organizationId?: string | null
@@ -471,12 +538,16 @@ export type AuditLogUncheckedCreateInput = {
   userAgent?: string | null
   success: boolean
   executionTime?: number | null
+  actorEmail?: string | null
+  actorName?: string | null
+  actorRole?: string | null
+  resource?: string | null
+  targetId?: string | null
   createdAt?: Date | string
 }
 
 export type AuditLogUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   method?: Prisma.StringFieldUpdateOperationsInput | string
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
@@ -490,6 +561,11 @@ export type AuditLogUpdateInput = {
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
   executionTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  actorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutAuditLogsNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutAuditLogsNestedInput
@@ -515,12 +591,17 @@ export type AuditLogUncheckedUpdateInput = {
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
   executionTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  actorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AuditLogCreateManyInput = {
   id?: string
-  seqNo: number
+  seqNo?: number
   userId?: string | null
   requestId?: string | null
   organizationId?: string | null
@@ -537,12 +618,16 @@ export type AuditLogCreateManyInput = {
   userAgent?: string | null
   success: boolean
   executionTime?: number | null
+  actorEmail?: string | null
+  actorName?: string | null
+  actorRole?: string | null
+  resource?: string | null
+  targetId?: string | null
   createdAt?: Date | string
 }
 
 export type AuditLogUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   method?: Prisma.StringFieldUpdateOperationsInput | string
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
@@ -556,6 +641,11 @@ export type AuditLogUpdateManyMutationInput = {
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
   executionTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  actorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -578,6 +668,11 @@ export type AuditLogUncheckedUpdateManyInput = {
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
   executionTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  actorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -610,6 +705,11 @@ export type AuditLogCountOrderByAggregateInput = {
   userAgent?: Prisma.SortOrder
   success?: Prisma.SortOrder
   executionTime?: Prisma.SortOrder
+  actorEmail?: Prisma.SortOrder
+  actorName?: Prisma.SortOrder
+  actorRole?: Prisma.SortOrder
+  resource?: Prisma.SortOrder
+  targetId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -634,6 +734,11 @@ export type AuditLogMaxOrderByAggregateInput = {
   userAgent?: Prisma.SortOrder
   success?: Prisma.SortOrder
   executionTime?: Prisma.SortOrder
+  actorEmail?: Prisma.SortOrder
+  actorName?: Prisma.SortOrder
+  actorRole?: Prisma.SortOrder
+  resource?: Prisma.SortOrder
+  targetId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -652,6 +757,11 @@ export type AuditLogMinOrderByAggregateInput = {
   userAgent?: Prisma.SortOrder
   success?: Prisma.SortOrder
   executionTime?: Prisma.SortOrder
+  actorEmail?: Prisma.SortOrder
+  actorName?: Prisma.SortOrder
+  actorRole?: Prisma.SortOrder
+  resource?: Prisma.SortOrder
+  targetId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -789,7 +899,7 @@ export type AuditLogUncheckedUpdateManyWithoutUserNestedInput = {
 
 export type AuditLogCreateWithoutOrganizationInput = {
   id?: string
-  seqNo: number
+  seqNo?: number
   requestId?: string | null
   method: string
   endpoint: string
@@ -803,6 +913,11 @@ export type AuditLogCreateWithoutOrganizationInput = {
   userAgent?: string | null
   success: boolean
   executionTime?: number | null
+  actorEmail?: string | null
+  actorName?: string | null
+  actorRole?: string | null
+  resource?: string | null
+  targetId?: string | null
   createdAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutAuditLogsInput
   role?: Prisma.RoleCreateNestedOneWithoutAuditLogsInput
@@ -810,7 +925,7 @@ export type AuditLogCreateWithoutOrganizationInput = {
 
 export type AuditLogUncheckedCreateWithoutOrganizationInput = {
   id?: string
-  seqNo: number
+  seqNo?: number
   userId?: string | null
   requestId?: string | null
   roleId?: string | null
@@ -826,6 +941,11 @@ export type AuditLogUncheckedCreateWithoutOrganizationInput = {
   userAgent?: string | null
   success: boolean
   executionTime?: number | null
+  actorEmail?: string | null
+  actorName?: string | null
+  actorRole?: string | null
+  resource?: string | null
+  targetId?: string | null
   createdAt?: Date | string
 }
 
@@ -877,12 +997,17 @@ export type AuditLogScalarWhereInput = {
   userAgent?: Prisma.StringNullableFilter<"AuditLog"> | string | null
   success?: Prisma.BoolFilter<"AuditLog"> | boolean
   executionTime?: Prisma.IntNullableFilter<"AuditLog"> | number | null
+  actorEmail?: Prisma.StringNullableFilter<"AuditLog"> | string | null
+  actorName?: Prisma.StringNullableFilter<"AuditLog"> | string | null
+  actorRole?: Prisma.StringNullableFilter<"AuditLog"> | string | null
+  resource?: Prisma.StringNullableFilter<"AuditLog"> | string | null
+  targetId?: Prisma.StringNullableFilter<"AuditLog"> | string | null
   createdAt?: Prisma.DateTimeFilter<"AuditLog"> | Date | string
 }
 
 export type AuditLogCreateWithoutRoleInput = {
   id?: string
-  seqNo: number
+  seqNo?: number
   requestId?: string | null
   method: string
   endpoint: string
@@ -896,6 +1021,11 @@ export type AuditLogCreateWithoutRoleInput = {
   userAgent?: string | null
   success: boolean
   executionTime?: number | null
+  actorEmail?: string | null
+  actorName?: string | null
+  actorRole?: string | null
+  resource?: string | null
+  targetId?: string | null
   createdAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutAuditLogsInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutAuditLogsInput
@@ -903,7 +1033,7 @@ export type AuditLogCreateWithoutRoleInput = {
 
 export type AuditLogUncheckedCreateWithoutRoleInput = {
   id?: string
-  seqNo: number
+  seqNo?: number
   userId?: string | null
   requestId?: string | null
   organizationId?: string | null
@@ -919,6 +1049,11 @@ export type AuditLogUncheckedCreateWithoutRoleInput = {
   userAgent?: string | null
   success: boolean
   executionTime?: number | null
+  actorEmail?: string | null
+  actorName?: string | null
+  actorRole?: string | null
+  resource?: string | null
+  targetId?: string | null
   createdAt?: Date | string
 }
 
@@ -950,7 +1085,7 @@ export type AuditLogUpdateManyWithWhereWithoutRoleInput = {
 
 export type AuditLogCreateWithoutUserInput = {
   id?: string
-  seqNo: number
+  seqNo?: number
   requestId?: string | null
   method: string
   endpoint: string
@@ -964,6 +1099,11 @@ export type AuditLogCreateWithoutUserInput = {
   userAgent?: string | null
   success: boolean
   executionTime?: number | null
+  actorEmail?: string | null
+  actorName?: string | null
+  actorRole?: string | null
+  resource?: string | null
+  targetId?: string | null
   createdAt?: Date | string
   organization?: Prisma.OrganizationCreateNestedOneWithoutAuditLogsInput
   role?: Prisma.RoleCreateNestedOneWithoutAuditLogsInput
@@ -971,7 +1111,7 @@ export type AuditLogCreateWithoutUserInput = {
 
 export type AuditLogUncheckedCreateWithoutUserInput = {
   id?: string
-  seqNo: number
+  seqNo?: number
   requestId?: string | null
   organizationId?: string | null
   roleId?: string | null
@@ -987,6 +1127,11 @@ export type AuditLogUncheckedCreateWithoutUserInput = {
   userAgent?: string | null
   success: boolean
   executionTime?: number | null
+  actorEmail?: string | null
+  actorName?: string | null
+  actorRole?: string | null
+  resource?: string | null
+  targetId?: string | null
   createdAt?: Date | string
 }
 
@@ -1018,7 +1163,7 @@ export type AuditLogUpdateManyWithWhereWithoutUserInput = {
 
 export type AuditLogCreateManyOrganizationInput = {
   id?: string
-  seqNo: number
+  seqNo?: number
   userId?: string | null
   requestId?: string | null
   roleId?: string | null
@@ -1034,12 +1179,16 @@ export type AuditLogCreateManyOrganizationInput = {
   userAgent?: string | null
   success: boolean
   executionTime?: number | null
+  actorEmail?: string | null
+  actorName?: string | null
+  actorRole?: string | null
+  resource?: string | null
+  targetId?: string | null
   createdAt?: Date | string
 }
 
 export type AuditLogUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   method?: Prisma.StringFieldUpdateOperationsInput | string
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1053,6 +1202,11 @@ export type AuditLogUpdateWithoutOrganizationInput = {
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
   executionTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  actorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutAuditLogsNestedInput
   role?: Prisma.RoleUpdateOneWithoutAuditLogsNestedInput
@@ -1076,6 +1230,11 @@ export type AuditLogUncheckedUpdateWithoutOrganizationInput = {
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
   executionTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  actorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1097,12 +1256,17 @@ export type AuditLogUncheckedUpdateManyWithoutOrganizationInput = {
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
   executionTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  actorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AuditLogCreateManyRoleInput = {
   id?: string
-  seqNo: number
+  seqNo?: number
   userId?: string | null
   requestId?: string | null
   organizationId?: string | null
@@ -1118,12 +1282,16 @@ export type AuditLogCreateManyRoleInput = {
   userAgent?: string | null
   success: boolean
   executionTime?: number | null
+  actorEmail?: string | null
+  actorName?: string | null
+  actorRole?: string | null
+  resource?: string | null
+  targetId?: string | null
   createdAt?: Date | string
 }
 
 export type AuditLogUpdateWithoutRoleInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   method?: Prisma.StringFieldUpdateOperationsInput | string
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1137,6 +1305,11 @@ export type AuditLogUpdateWithoutRoleInput = {
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
   executionTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  actorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutAuditLogsNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutAuditLogsNestedInput
@@ -1160,6 +1333,11 @@ export type AuditLogUncheckedUpdateWithoutRoleInput = {
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
   executionTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  actorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1181,12 +1359,17 @@ export type AuditLogUncheckedUpdateManyWithoutRoleInput = {
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
   executionTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  actorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AuditLogCreateManyUserInput = {
   id?: string
-  seqNo: number
+  seqNo?: number
   requestId?: string | null
   organizationId?: string | null
   roleId?: string | null
@@ -1202,12 +1385,16 @@ export type AuditLogCreateManyUserInput = {
   userAgent?: string | null
   success: boolean
   executionTime?: number | null
+  actorEmail?: string | null
+  actorName?: string | null
+  actorRole?: string | null
+  resource?: string | null
+  targetId?: string | null
   createdAt?: Date | string
 }
 
 export type AuditLogUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
   requestId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   method?: Prisma.StringFieldUpdateOperationsInput | string
   endpoint?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1221,6 +1408,11 @@ export type AuditLogUpdateWithoutUserInput = {
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
   executionTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  actorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneWithoutAuditLogsNestedInput
   role?: Prisma.RoleUpdateOneWithoutAuditLogsNestedInput
@@ -1244,6 +1436,11 @@ export type AuditLogUncheckedUpdateWithoutUserInput = {
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
   executionTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  actorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1265,6 +1462,11 @@ export type AuditLogUncheckedUpdateManyWithoutUserInput = {
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   success?: Prisma.BoolFieldUpdateOperationsInput | boolean
   executionTime?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  actorEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorRole?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resource?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1289,6 +1491,11 @@ export type AuditLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   userAgent?: boolean
   success?: boolean
   executionTime?: boolean
+  actorEmail?: boolean
+  actorName?: boolean
+  actorRole?: boolean
+  resource?: boolean
+  targetId?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.AuditLog$userArgs<ExtArgs>
   organization?: boolean | Prisma.AuditLog$organizationArgs<ExtArgs>
@@ -1314,6 +1521,11 @@ export type AuditLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   userAgent?: boolean
   success?: boolean
   executionTime?: boolean
+  actorEmail?: boolean
+  actorName?: boolean
+  actorRole?: boolean
+  resource?: boolean
+  targetId?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.AuditLog$userArgs<ExtArgs>
   organization?: boolean | Prisma.AuditLog$organizationArgs<ExtArgs>
@@ -1339,6 +1551,11 @@ export type AuditLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   userAgent?: boolean
   success?: boolean
   executionTime?: boolean
+  actorEmail?: boolean
+  actorName?: boolean
+  actorRole?: boolean
+  resource?: boolean
+  targetId?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.AuditLog$userArgs<ExtArgs>
   organization?: boolean | Prisma.AuditLog$organizationArgs<ExtArgs>
@@ -1364,10 +1581,15 @@ export type AuditLogSelectScalar = {
   userAgent?: boolean
   success?: boolean
   executionTime?: boolean
+  actorEmail?: boolean
+  actorName?: boolean
+  actorRole?: boolean
+  resource?: boolean
+  targetId?: boolean
   createdAt?: boolean
 }
 
-export type AuditLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "userId" | "requestId" | "organizationId" | "roleId" | "method" | "endpoint" | "action" | "requestBody" | "queryParams" | "pathParams" | "responseBody" | "statusCode" | "ipAddress" | "userAgent" | "success" | "executionTime" | "createdAt", ExtArgs["result"]["auditLog"]>
+export type AuditLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "userId" | "requestId" | "organizationId" | "roleId" | "method" | "endpoint" | "action" | "requestBody" | "queryParams" | "pathParams" | "responseBody" | "statusCode" | "ipAddress" | "userAgent" | "success" | "executionTime" | "actorEmail" | "actorName" | "actorRole" | "resource" | "targetId" | "createdAt", ExtArgs["result"]["auditLog"]>
 export type AuditLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.AuditLog$userArgs<ExtArgs>
   organization?: boolean | Prisma.AuditLog$organizationArgs<ExtArgs>
@@ -1410,6 +1632,17 @@ export type $AuditLogPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     userAgent: string | null
     success: boolean
     executionTime: number | null
+    /**
+     * Snapshot of who acted (kept even if the user is deleted later).
+     */
+    actorEmail: string | null
+    actorName: string | null
+    actorRole: string | null
+    /**
+     * First path segment, e.g. "devices", and the record id when there is one.
+     */
+    resource: string | null
+    targetId: string | null
     createdAt: Date
   }, ExtArgs["result"]["auditLog"]>
   composites: {}
@@ -1855,6 +2088,11 @@ export interface AuditLogFieldRefs {
   readonly userAgent: Prisma.FieldRef<"AuditLog", 'String'>
   readonly success: Prisma.FieldRef<"AuditLog", 'Boolean'>
   readonly executionTime: Prisma.FieldRef<"AuditLog", 'Int'>
+  readonly actorEmail: Prisma.FieldRef<"AuditLog", 'String'>
+  readonly actorName: Prisma.FieldRef<"AuditLog", 'String'>
+  readonly actorRole: Prisma.FieldRef<"AuditLog", 'String'>
+  readonly resource: Prisma.FieldRef<"AuditLog", 'String'>
+  readonly targetId: Prisma.FieldRef<"AuditLog", 'String'>
   readonly createdAt: Prisma.FieldRef<"AuditLog", 'DateTime'>
 }
     

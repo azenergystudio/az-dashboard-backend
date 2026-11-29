@@ -10,7 +10,7 @@ import { PlatformConfigurationService } from './platform-configuration.service';
 
 import { UpdatePlatformConfigurationDto } from './dto/update-platform-configuration.dto';
 
-import { Permissions } from '../auth/decorators/permissions.decorator';
+import { SuperAdminOnly } from '../auth/decorators/permissions.decorator';
 import { PermissionsList } from '../auth/constants/permissions';
 
 @Controller('platform-configuration')
@@ -20,9 +20,7 @@ export class PlatformConfigurationController {
   ) {}
 
   @Get(':deploymentId')
-  @Permissions(
-    PermissionsList.SETTINGS_READ,
-  )
+  @SuperAdminOnly()
   findByDeployment(
     @Param('deploymentId') deploymentId: string,
   ) {
@@ -32,9 +30,7 @@ export class PlatformConfigurationController {
   }
 
   @Put(':deploymentId')
-  @Permissions(
-    PermissionsList.SETTINGS_UPDATE,
-  )
+  @SuperAdminOnly()
   update(
     @Param('deploymentId') deploymentId: string,
     @Body() dto: UpdatePlatformConfigurationDto,

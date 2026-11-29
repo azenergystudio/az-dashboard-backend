@@ -26,7 +26,6 @@ export class AuthController {
   async login(
     @Body() loginDto: LoginDto,
   ): Promise<LoginResponse> {
-     console.log('Controller Login Hit');
     return this.authService.login(loginDto);
   }
 
@@ -35,7 +34,6 @@ export class AuthController {
   async refresh(
   @Body() dto: RefreshTokenDto,
   ) {
-     console.log('Refresh DTO:', dto);
   return this.authService.refresh(dto.refreshToken);
   }
 

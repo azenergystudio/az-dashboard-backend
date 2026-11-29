@@ -48,7 +48,7 @@ export class LightingController {
 
   @Delete(':id')
   @Permissions(PermissionsList.LIGHTING_DELETE)
-  remove(@Param('id') id: string) {
-    return this.lightingService.remove(id);
+  remove(@Param('id') id: string, @Query('permanent') permanent?: string) {
+    return this.lightingService.remove(id, permanent === 'true');
   }
 }

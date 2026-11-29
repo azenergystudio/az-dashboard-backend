@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
+import { AuthenticatedUser as JwtPayload } from '../auth/interfaces/authenticated-user.interface';
 
 type DashboardQuery = {
   buildingId: string;
@@ -65,29 +65,10 @@ export class DashboardService {
           }
         : {};
 
-    const readings = await this.prisma.telemetryReading.findMany({
-      where: {
-        ...timeFilter,
-        OR: [
-          {
-            entityType: 'DEVICE' as any,
-            device: {
-              is: {
-                room: { is: { floor: { is: { buildingId } } } },
-              },
-            },
-          },
-          {
-            entityType: 'EQUIPMENT' as any,
-            equipment: {
-              is: {
-                room: { is: { floor: { is: { buildingId } } } },
-              },
-            },
-          },
-        ],
-      },
-      orderBy: [{ recordedAt: 'asc' }, { seqNo: 'asc' }],
+    // Live values (LiveData) and predicted values (PredictedData) for the building, oldest first.
+    const readingQuery = {
+      where: { buildingId, ...timeFilter },
+      orderBy: [{ recordedAt: 'asc' as const }, { id: 'asc' as const }],
       include: {
         parameter: { select: { id: true, name: true, unit: true } },
         device: {
@@ -119,7 +100,12 @@ export class DashboardService {
           },
         },
       },
-    });
+    };
+    const [liveRows, predictedRows] = await Promise.all([this.prisma.liveData.findMany(readingQuery), this.prisma.predictedData.findMany(readingQuery)]);
+    const readings = [
+      ...liveRows.map((row) => ({ ...row, kind: 'LIVE' as const })),
+      ...predictedRows.map((row) => ({ ...row, quality: null as string | null, kind: 'PREDICTED' as const })),
+    ].sort((a, b) => a.recordedAt.getTime() - b.recordedAt.getTime());
 
     const toEntity = (reading: (typeof readings)[number]) => {
       const entity = reading.entityType === 'DEVICE' ? reading.device : reading.equipment;
@@ -267,7 +253,7 @@ export class DashboardService {
         appliedTo: to?.toISOString() ?? null,
       },
       summary: {
-        telemetryReadingCount: readings.length,
+        readingCount: readings.length,
         deviceCount: deviceIds.size,
         equipmentCount: equipmentIds.size,
         parameterCount: parameterSummary.size,

@@ -6,11 +6,10 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-import { PrismaService } from '../../prisma/prisma.service';
-import { PERMISSIONS_KEY } from '../decorators/permissions.decorator';
-
+import { PERMISSIONS_KEY, SUPER_ADMIN_ONLY_KEY } from '../decorators/permissions.decorator';
 import { AuthorizationService } from 'src/authorization/authorization.service';
-import { JwtPayload } from '../interfaces/jwt-payload.interface';
+import { AuthenticatedUser } from '../interfaces/authenticated-user.interface';
+import { ROLE_NAMES } from 'src/tenancy/tenancy.service';
 
 @Injectable()
 export class PermissionGuard implements CanActivate {
@@ -19,53 +18,41 @@ export class PermissionGuard implements CanActivate {
     private readonly authorizationService: AuthorizationService,
   ) {}
 
-  async canActivate(
-    context: ExecutionContext,
-  ): Promise<boolean> {
-    const requiredPermissions =
-      this.reflector.getAllAndOverride<string[]>(
-        PERMISSIONS_KEY,
-        [
-          context.getHandler(),
-          context.getClass(),
-        ],
-      );
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const targets = [context.getHandler(), context.getClass()];
 
-    // No permission required
-    if (!requiredPermissions?.length) {
+    const superAdminOnly = this.reflector.getAllAndOverride<boolean>(SUPER_ADMIN_ONLY_KEY, targets);
+    const requiredPermissions = this.reflector.getAllAndOverride<string[]>(PERMISSIONS_KEY, targets);
+
+    if (!superAdminOnly && !requiredPermissions?.length) {
       return true;
     }
 
     const request = context.switchToHttp().getRequest();
-    const user = request.user as JwtPayload;
+    const user = request.user as AuthenticatedUser | undefined;
 
     if (!user) {
       throw new ForbiddenException();
     }
 
-    // Super Admin bypass
-    if (user.roleName === 'SUPER_ADMIN') {
+    // Super admins hold every permission by role.
+    if (user.roleName === ROLE_NAMES.SUPER_ADMIN) {
       return true;
     }
 
-  
+    if (superAdminOnly) {
+      throw new ForbiddenException('Only a super admin can perform this action.');
+    }
 
-    const permissionSet =
-  await this.authorizationService.getPermissions(
-    user.sub,
-    user.roleId,
-  );
+    // NOTE: previously this read `user.sub`, which the JWT strategy never set.
+    // Prisma treats `userId: undefined` as "no filter", so every user received
+    // the union of ALL users' individual permissions.
+    const permissionSet = await this.authorizationService.getPermissions(user.id, user.roleId);
 
-
-    const hasPermission =
-      requiredPermissions.every((permission) =>
-        permissionSet.has(permission),
-      );
+    const hasPermission = requiredPermissions.every((permission) => permissionSet.has(permission));
 
     if (!hasPermission) {
-      throw new ForbiddenException(
-        'Insufficient permissions.',
-      );
+      throw new ForbiddenException('Insufficient permissions.');
     }
 
     return true;

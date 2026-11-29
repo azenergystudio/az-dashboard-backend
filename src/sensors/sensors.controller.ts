@@ -1,19 +1,13 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+
 import { SensorsService } from './sensors.service';
 import { CreateSensorDto } from './dto/create-sensor.dto';
 import { UpdateSensorDto } from './dto/update-sensor.dto';
 import { SensorQueryDto } from './dto/sensor-query.dto';
 import { Permissions } from 'src/auth/decorators/permissions.decorator';
 import { PermissionsList } from 'src/auth/constants/permissions';
+import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
+import { AuthenticatedUser } from 'src/auth/interfaces/authenticated-user.interface';
 
 @Controller('sensors')
 export class SensorsController {
@@ -21,34 +15,31 @@ export class SensorsController {
 
   @Post()
   @Permissions(PermissionsList.SENSORS_CREATE)
-  create(@Body() dto: CreateSensorDto) {
-    return this.sensorsService.create(dto);
+  create(@Body() dto: CreateSensorDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.sensorsService.create(dto, user);
   }
 
   @Get()
   @Permissions(PermissionsList.SENSORS_READ)
-  findAll(@Query() query: SensorQueryDto) {
-    return this.sensorsService.findAll(query);
+  findAll(@Query() query: SensorQueryDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.sensorsService.findAll(query, user);
   }
 
   @Get(':id')
   @Permissions(PermissionsList.SENSORS_READ)
-  findOne(@Param('id') id: string) {
-    return this.sensorsService.findOne(id);
+  findOne(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.sensorsService.findOne(id, user);
   }
 
   @Patch(':id')
   @Permissions(PermissionsList.SENSORS_UPDATE)
-  update(
-    @Param('id') id: string,
-    @Body() dto: UpdateSensorDto,
-  ) {
-    return this.sensorsService.update(id, dto);
+  update(@Param('id') id: string, @Body() dto: UpdateSensorDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.sensorsService.update(id, dto, user);
   }
 
   @Delete(':id')
   @Permissions(PermissionsList.SENSORS_DELETE)
-  remove(@Param('id') id: string) {
-    return this.sensorsService.remove(id);
+  remove(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.sensorsService.remove(id, user);
   }
 }

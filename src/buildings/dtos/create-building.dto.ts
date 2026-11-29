@@ -1,16 +1,16 @@
-import {
-    IsEnum,
-  IsNotEmpty,
-  IsNumber,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateBuildingDto {
+  /**
+   * Super admin only. Organization admins never send this: their organization
+   * is taken from their account and any value here is ignored.
+   */
+  @IsOptional()
   @IsString()
-  organizationId!: string;
+  organizationId?: string;
 
   @IsString()
+  @IsNotEmpty()
   name!: string;
 
   @IsOptional()
@@ -18,6 +18,7 @@ export class CreateBuildingDto {
   description?: string;
 
   @IsOptional()
+  @IsString()
   buildingType?: string;
 
   @IsOptional()

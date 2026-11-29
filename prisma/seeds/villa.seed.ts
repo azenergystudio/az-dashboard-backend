@@ -138,21 +138,28 @@ export async function seedVilla(prisma: PrismaClient) {
     }); remember(row.id, record.id);
   }
 
+  // Parameter templates (the fixture still calls them HistoryModel).
+  const templateNames: Record<string, string> = {
+    'FCU Telemetry': 'FCU parameters',
+    'VRF Outdoor Unit Telemetry': 'VRF outdoor unit parameters',
+    'Room Energy Telemetry': 'Room energy meter parameters',
+  };
   for (const row of fixture.HistoryModel as Row[]) {
-    const record = await prisma.historyModel.upsert({
-      where: { name: row.name },
+    const name = templateNames[row.name] ?? row.name;
+    const record = await prisma.parameterTemplate.upsert({
+      where: { name },
       update: { description: row.description, entityType: row.entityType, isActive: row.isActive },
-      create: normalize(row) as any,
+      create: { ...(normalize(row) as any), name },
     }); remember(row.id, record.id);
   }
 
   for (const row of fixture.HistoryModelParameter as Row[]) {
-    const historyModelId = resolve(row.historyModelId)!;
+    const templateId = resolve(row.historyModelId)!;
     const parameterId = resolve(row.parameterId)!;
-    const record = await prisma.historyModelParameter.upsert({
-      where: { historyModelId_parameterId: { historyModelId, parameterId } },
+    const record = await prisma.parameterTemplateItem.upsert({
+      where: { templateId_parameterId: { templateId, parameterId } },
       update: { displayOrder: row.displayOrder },
-      create: { historyModelId, parameterId, displayOrder: row.displayOrder } as any,
+      create: { templateId, parameterId, displayOrder: row.displayOrder } as any,
     }); remember(row.id, record.id);
   }
 
@@ -186,14 +193,42 @@ export async function seedVilla(prisma: PrismaClient) {
     }); remember(row.id, record.id);
   }
 
-  const telemetry = (fixture.TelemetryReading as Row[]).map((row) => {
-    const data = normalize(row);
-    data.deviceId = resolve(row.deviceId); data.equipmentId = resolve(row.equipmentId); data.parameterId = resolve(row.parameterId);
-    return data;
+  // Sample values are predicted (model) data → PredictedData table.
+  const villaBuildingId = resolve((fixture.Building as Row[])[0].id)!;
+  const predicted = (fixture.TelemetryReading as Row[]).map((row) => {
+    const deviceId = resolve(row.deviceId) ?? null;
+    const equipmentId = resolve(row.equipmentId) ?? null;
+    return {
+      buildingId: villaBuildingId,
+      entityType: row.entityType,
+      entityId: (deviceId ?? equipmentId)!,
+      deviceId,
+      equipmentId,
+      parameterId: resolve(row.parameterId)!,
+      recordedAt: row.recordedAt === '__NOW__' ? new Date() : new Date(row.recordedAt),
+      value: Number(row.value),
+      source: row.source ?? 'IMPORT',
+    };
   });
-  for (let i = 0; i < telemetry.length; i += 500) {
-    await prisma.telemetryReading.createMany({ data: telemetry.slice(i, i + 500) as any, skipDuplicates: true });
+  for (let i = 0; i < predicted.length; i += 500) {
+    await prisma.predictedData.createMany({ data: predicted.slice(i, i + 500) as any, skipDuplicates: true });
   }
+  // Latest predicted value per item + parameter, and the item ↔ parameter mapping.
+  await prisma.$executeRaw`
+    INSERT INTO "LatestValue" ("id", "buildingId", "entityType", "entityId", "deviceId", "equipmentId", "parameterId", "kind", "value", "quality", "source", "recordedAt", "updatedAt")
+    SELECT DISTINCT ON (t."entityId", t."parameterId")
+           'lv_' || t."entityId" || '_' || t."parameterId" || '_PREDICTED', t."buildingId", t."entityType", t."entityId", t."deviceId", t."equipmentId",
+           t."parameterId", 'PREDICTED', t."value", NULL, t."source", t."recordedAt", NOW()
+    FROM "PredictedData" t WHERE t."buildingId" = ${villaBuildingId}
+    ORDER BY t."entityId", t."parameterId", t."recordedAt" DESC
+    ON CONFLICT ("entityId", "parameterId", "kind") DO NOTHING`;
+  await prisma.$executeRaw`
+    INSERT INTO "AssetParameter" ("id", "entityType", "deviceId", "equipmentId", "parameterId", "isEnergyMeter", "updatedAt")
+    SELECT DISTINCT 'ap_' || md5(COALESCE(t."deviceId", '') || COALESCE(t."equipmentId", '') || t."parameterId"),
+           t."entityType", t."deviceId", t."equipmentId", t."parameterId", (p."unit" ILIKE 'kw' AND p."name" ~* '(electric|power)'), NOW()
+    FROM "PredictedData" t JOIN "Parameter" p ON p."id" = t."parameterId"
+    WHERE t."buildingId" = ${villaBuildingId}
+    ON CONFLICT DO NOTHING`;
 
   const weather = (fixture.WeatherReading as Row[]).map((row) => {
     const data = normalize(row);
@@ -213,5 +248,5 @@ export async function seedVilla(prisma: PrismaClient) {
     await prisma.energyScenarioResult.createMany({ data: results.slice(i, i + 500) as any, skipDuplicates: true });
   }
 
-  console.log(`✅ Villa fixture seeded: ${telemetry.length} telemetry, ${weather.length} weather, ${results.length} scenario records`);
+  console.log(`✅ Villa fixture seeded: ${predicted.length} predicted values, ${weather.length} weather, ${results.length} scenario records`);
 }

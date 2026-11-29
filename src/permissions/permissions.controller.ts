@@ -8,7 +8,7 @@ import {
 import { PermissionsService } from './permissions.service';
 import { QueryPermissionsDto } from './dto/query-permissions.dto';
 
-import { Permissions } from '../auth/decorators/permissions.decorator';
+import { SuperAdminOnly } from '../auth/decorators/permissions.decorator';
 import { PermissionsList } from 'src/auth/constants/permissions';
 
 @Controller('permissions')
@@ -18,7 +18,8 @@ export class PermissionsController {
   ) {}
 
   @Get()
-  // @Permissions(PermissionsList.PERMISSIONS_READ)
+
+  @SuperAdminOnly()
   findAll(
     @Query() query: QueryPermissionsDto,
   ) {
@@ -26,7 +27,8 @@ export class PermissionsController {
   }
 
   @Get(':id')
-  // @Permissions(PermissionsList.PERMISSIONS_READ)
+
+  @SuperAdminOnly()
   findOne(@Param('id') id: string) {
     return this.permissionsService.findOne(id);
   }

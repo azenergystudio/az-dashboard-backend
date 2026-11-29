@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums"
-import type * as Prisma from "../internal/prismaNamespace"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model EnergyEndUse
@@ -241,6 +241,7 @@ export type EnergyEndUseWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"EnergyEndUse"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EnergyEndUse"> | Date | string
   results?: Prisma.EnergyScenarioResultListRelationFilter
+  assetParameters?: Prisma.AssetParameterListRelationFilter
 }
 
 export type EnergyEndUseOrderByWithRelationInput = {
@@ -253,6 +254,7 @@ export type EnergyEndUseOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   results?: Prisma.EnergyScenarioResultOrderByRelationAggregateInput
+  assetParameters?: Prisma.AssetParameterOrderByRelationAggregateInput
 }
 
 export type EnergyEndUseWhereUniqueInput = Prisma.AtLeast<{
@@ -268,6 +270,7 @@ export type EnergyEndUseWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"EnergyEndUse"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EnergyEndUse"> | Date | string
   results?: Prisma.EnergyScenarioResultListRelationFilter
+  assetParameters?: Prisma.AssetParameterListRelationFilter
 }, "id" | "seqNo" | "name">
 
 export type EnergyEndUseOrderByWithAggregationInput = {
@@ -310,6 +313,7 @@ export type EnergyEndUseCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   results?: Prisma.EnergyScenarioResultCreateNestedManyWithoutEndUseInput
+  assetParameters?: Prisma.AssetParameterCreateNestedManyWithoutEndUseInput
 }
 
 export type EnergyEndUseUncheckedCreateInput = {
@@ -322,6 +326,7 @@ export type EnergyEndUseUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   results?: Prisma.EnergyScenarioResultUncheckedCreateNestedManyWithoutEndUseInput
+  assetParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutEndUseInput
 }
 
 export type EnergyEndUseUpdateInput = {
@@ -334,6 +339,7 @@ export type EnergyEndUseUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   results?: Prisma.EnergyScenarioResultUpdateManyWithoutEndUseNestedInput
+  assetParameters?: Prisma.AssetParameterUpdateManyWithoutEndUseNestedInput
 }
 
 export type EnergyEndUseUncheckedUpdateInput = {
@@ -346,6 +352,7 @@ export type EnergyEndUseUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   results?: Prisma.EnergyScenarioResultUncheckedUpdateManyWithoutEndUseNestedInput
+  assetParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutEndUseNestedInput
 }
 
 export type EnergyEndUseCreateManyInput = {
@@ -427,6 +434,11 @@ export type EnergyEndUseScalarRelationFilter = {
   isNot?: Prisma.EnergyEndUseWhereInput
 }
 
+export type EnergyEndUseNullableScalarRelationFilter = {
+  is?: Prisma.EnergyEndUseWhereInput | null
+  isNot?: Prisma.EnergyEndUseWhereInput | null
+}
+
 export type EnergyEndUseCreateNestedOneWithoutResultsInput = {
   create?: Prisma.XOR<Prisma.EnergyEndUseCreateWithoutResultsInput, Prisma.EnergyEndUseUncheckedCreateWithoutResultsInput>
   connectOrCreate?: Prisma.EnergyEndUseCreateOrConnectWithoutResultsInput
@@ -441,6 +453,22 @@ export type EnergyEndUseUpdateOneRequiredWithoutResultsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EnergyEndUseUpdateToOneWithWhereWithoutResultsInput, Prisma.EnergyEndUseUpdateWithoutResultsInput>, Prisma.EnergyEndUseUncheckedUpdateWithoutResultsInput>
 }
 
+export type EnergyEndUseCreateNestedOneWithoutAssetParametersInput = {
+  create?: Prisma.XOR<Prisma.EnergyEndUseCreateWithoutAssetParametersInput, Prisma.EnergyEndUseUncheckedCreateWithoutAssetParametersInput>
+  connectOrCreate?: Prisma.EnergyEndUseCreateOrConnectWithoutAssetParametersInput
+  connect?: Prisma.EnergyEndUseWhereUniqueInput
+}
+
+export type EnergyEndUseUpdateOneWithoutAssetParametersNestedInput = {
+  create?: Prisma.XOR<Prisma.EnergyEndUseCreateWithoutAssetParametersInput, Prisma.EnergyEndUseUncheckedCreateWithoutAssetParametersInput>
+  connectOrCreate?: Prisma.EnergyEndUseCreateOrConnectWithoutAssetParametersInput
+  upsert?: Prisma.EnergyEndUseUpsertWithoutAssetParametersInput
+  disconnect?: Prisma.EnergyEndUseWhereInput | boolean
+  delete?: Prisma.EnergyEndUseWhereInput | boolean
+  connect?: Prisma.EnergyEndUseWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EnergyEndUseUpdateToOneWithWhereWithoutAssetParametersInput, Prisma.EnergyEndUseUpdateWithoutAssetParametersInput>, Prisma.EnergyEndUseUncheckedUpdateWithoutAssetParametersInput>
+}
+
 export type EnergyEndUseCreateWithoutResultsInput = {
   id?: string
   seqNo: number
@@ -450,6 +478,7 @@ export type EnergyEndUseCreateWithoutResultsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  assetParameters?: Prisma.AssetParameterCreateNestedManyWithoutEndUseInput
 }
 
 export type EnergyEndUseUncheckedCreateWithoutResultsInput = {
@@ -461,6 +490,7 @@ export type EnergyEndUseUncheckedCreateWithoutResultsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  assetParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutEndUseInput
 }
 
 export type EnergyEndUseCreateOrConnectWithoutResultsInput = {
@@ -488,6 +518,7 @@ export type EnergyEndUseUpdateWithoutResultsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assetParameters?: Prisma.AssetParameterUpdateManyWithoutEndUseNestedInput
 }
 
 export type EnergyEndUseUncheckedUpdateWithoutResultsInput = {
@@ -499,6 +530,71 @@ export type EnergyEndUseUncheckedUpdateWithoutResultsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assetParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutEndUseNestedInput
+}
+
+export type EnergyEndUseCreateWithoutAssetParametersInput = {
+  id?: string
+  seqNo: number
+  name: string
+  description?: string | null
+  unit?: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  results?: Prisma.EnergyScenarioResultCreateNestedManyWithoutEndUseInput
+}
+
+export type EnergyEndUseUncheckedCreateWithoutAssetParametersInput = {
+  id?: string
+  seqNo: number
+  name: string
+  description?: string | null
+  unit?: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  results?: Prisma.EnergyScenarioResultUncheckedCreateNestedManyWithoutEndUseInput
+}
+
+export type EnergyEndUseCreateOrConnectWithoutAssetParametersInput = {
+  where: Prisma.EnergyEndUseWhereUniqueInput
+  create: Prisma.XOR<Prisma.EnergyEndUseCreateWithoutAssetParametersInput, Prisma.EnergyEndUseUncheckedCreateWithoutAssetParametersInput>
+}
+
+export type EnergyEndUseUpsertWithoutAssetParametersInput = {
+  update: Prisma.XOR<Prisma.EnergyEndUseUpdateWithoutAssetParametersInput, Prisma.EnergyEndUseUncheckedUpdateWithoutAssetParametersInput>
+  create: Prisma.XOR<Prisma.EnergyEndUseCreateWithoutAssetParametersInput, Prisma.EnergyEndUseUncheckedCreateWithoutAssetParametersInput>
+  where?: Prisma.EnergyEndUseWhereInput
+}
+
+export type EnergyEndUseUpdateToOneWithWhereWithoutAssetParametersInput = {
+  where?: Prisma.EnergyEndUseWhereInput
+  data: Prisma.XOR<Prisma.EnergyEndUseUpdateWithoutAssetParametersInput, Prisma.EnergyEndUseUncheckedUpdateWithoutAssetParametersInput>
+}
+
+export type EnergyEndUseUpdateWithoutAssetParametersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  results?: Prisma.EnergyScenarioResultUpdateManyWithoutEndUseNestedInput
+}
+
+export type EnergyEndUseUncheckedUpdateWithoutAssetParametersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  results?: Prisma.EnergyScenarioResultUncheckedUpdateManyWithoutEndUseNestedInput
 }
 
 
@@ -508,10 +604,12 @@ export type EnergyEndUseUncheckedUpdateWithoutResultsInput = {
 
 export type EnergyEndUseCountOutputType = {
   results: number
+  assetParameters: number
 }
 
 export type EnergyEndUseCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   results?: boolean | EnergyEndUseCountOutputTypeCountResultsArgs
+  assetParameters?: boolean | EnergyEndUseCountOutputTypeCountAssetParametersArgs
 }
 
 /**
@@ -531,6 +629,13 @@ export type EnergyEndUseCountOutputTypeCountResultsArgs<ExtArgs extends runtime.
   where?: Prisma.EnergyScenarioResultWhereInput
 }
 
+/**
+ * EnergyEndUseCountOutputType without action
+ */
+export type EnergyEndUseCountOutputTypeCountAssetParametersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssetParameterWhereInput
+}
+
 
 export type EnergyEndUseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -542,6 +647,7 @@ export type EnergyEndUseSelect<ExtArgs extends runtime.Types.Extensions.Internal
   createdAt?: boolean
   updatedAt?: boolean
   results?: boolean | Prisma.EnergyEndUse$resultsArgs<ExtArgs>
+  assetParameters?: boolean | Prisma.EnergyEndUse$assetParametersArgs<ExtArgs>
   _count?: boolean | Prisma.EnergyEndUseCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["energyEndUse"]>
 
@@ -581,6 +687,7 @@ export type EnergyEndUseSelectScalar = {
 export type EnergyEndUseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "name" | "description" | "unit" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["energyEndUse"]>
 export type EnergyEndUseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   results?: boolean | Prisma.EnergyEndUse$resultsArgs<ExtArgs>
+  assetParameters?: boolean | Prisma.EnergyEndUse$assetParametersArgs<ExtArgs>
   _count?: boolean | Prisma.EnergyEndUseCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EnergyEndUseIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -590,6 +697,7 @@ export type $EnergyEndUsePayload<ExtArgs extends runtime.Types.Extensions.Intern
   name: "EnergyEndUse"
   objects: {
     results: Prisma.$EnergyScenarioResultPayload<ExtArgs>[]
+    assetParameters: Prisma.$AssetParameterPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -995,6 +1103,7 @@ readonly fields: EnergyEndUseFieldRefs;
 export interface Prisma__EnergyEndUseClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   results<T extends Prisma.EnergyEndUse$resultsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EnergyEndUse$resultsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EnergyScenarioResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assetParameters<T extends Prisma.EnergyEndUse$assetParametersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EnergyEndUse$assetParametersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetParameterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1446,6 +1555,30 @@ export type EnergyEndUse$resultsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.EnergyScenarioResultScalarFieldEnum | Prisma.EnergyScenarioResultScalarFieldEnum[]
+}
+
+/**
+ * EnergyEndUse.assetParameters
+ */
+export type EnergyEndUse$assetParametersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetParameter
+   */
+  select?: Prisma.AssetParameterSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetParameter
+   */
+  omit?: Prisma.AssetParameterOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetParameterInclude<ExtArgs> | null
+  where?: Prisma.AssetParameterWhereInput
+  orderBy?: Prisma.AssetParameterOrderByWithRelationInput | Prisma.AssetParameterOrderByWithRelationInput[]
+  cursor?: Prisma.AssetParameterWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssetParameterScalarFieldEnum | Prisma.AssetParameterScalarFieldEnum[]
 }
 
 /**

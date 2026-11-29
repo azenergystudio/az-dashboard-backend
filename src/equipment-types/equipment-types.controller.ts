@@ -31,13 +31,13 @@ export class EquipmentTypesController {
   }
 
   @Get()
-  // @Permissions(PermissionsList.EQUIPMENT_TYPES_READ)
+  @Permissions(PermissionsList.EQUIPMENT_TYPES_READ)
   findAll(@Query() query: EquipmentTypeQueryDto) {
     return this.equipmentTypesService.findAll(query);
   }
 
   @Get(':id')
-  // @Permissions(PermissionsList.EQUIPMENT_TYPES_READ)
+  @Permissions(PermissionsList.EQUIPMENT_TYPES_READ)
   findOne(@Param('id') id: string) {
     return this.equipmentTypesService.findOne(id);
   }
@@ -53,7 +53,7 @@ export class EquipmentTypesController {
 
   @Delete(':id')
   @Permissions(PermissionsList.EQUIPMENT_TYPES_DELETE)
-  remove(@Param('id') id: string) {
-    return this.equipmentTypesService.remove(id);
+  remove(@Param('id') id: string, @Query('permanent') permanent?: string) {
+    return this.equipmentTypesService.remove(id, permanent === 'true');
   }
 }

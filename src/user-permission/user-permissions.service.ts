@@ -16,7 +16,7 @@ export class UserPermissionsService {
     private readonly prisma: PrismaService,
   ) {}
 
-  private async validateUser(userId: string) {
+  private async validateUser(userId: string, forWrite = true) {
     const user = await this.prisma.user.findUnique({
       where: {
         id: userId,
@@ -25,6 +25,7 @@ export class UserPermissionsService {
         id: true,
         name: true,
         isActive: true,
+        role: { select: { name: true } },
       },
     });
 
@@ -34,9 +35,19 @@ export class UserPermissionsService {
       );
     }
 
+    if (!forWrite) return user;
+
     if (!user.isActive) {
       throw new BadRequestException(
         'Cannot assign permissions to an inactive user',
+      );
+    }
+
+    // Only organization admins get extra permissions. Users always have the
+    // read permissions of their role; super admins always have everything.
+    if (user.role?.name !== 'ORGANIZATION_ADMIN') {
+      throw new BadRequestException(
+        'Extra permissions can only be given to organization admins. Make the person an organization admin first.',
       );
     }
 
@@ -109,7 +120,7 @@ export class UserPermissionsService {
   }
 
   async findByUser(userId: string) {
-    await this.validateUser(userId);
+    await this.validateUser(userId, false);
 
     return this.prisma.userPermission.findMany({
       where: {

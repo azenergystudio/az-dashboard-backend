@@ -13,7 +13,7 @@ import { UserPermissionsService } from './user-permissions.service';
 import { AddUserPermissionDto } from './dto/add-user-permission.dto';
 import { UpdateUserPermissionsDto } from './dto/update-user-permission.dto';
 
-import { Permissions } from '../auth/decorators/permissions.decorator';
+import { SuperAdminOnly } from '../auth/decorators/permissions.decorator';
 import { PermissionsList } from 'src/auth/constants/permissions';
 
 @Controller('user-permissions')
@@ -23,13 +23,15 @@ export class UserPermissionsController {
   ) {}
 
   @Get()
-  // @Permissions(PermissionsList.USER_PERMISSIONS_READ)
+
+  @SuperAdminOnly()
   findAll() {
     return this.userPermissionsService.findAll();
   }
 
   @Get(':userId')
-  // @Permissions(PermissionsList.USER_PERMISSIONS_READ)
+
+  @SuperAdminOnly()
   findByUser(@Param('userId') userId: string) {
     return this.userPermissionsService.findByUser(
       userId,
@@ -37,7 +39,7 @@ export class UserPermissionsController {
   }
 
   @Post(':userId')
-  @Permissions(PermissionsList.USER_PERMISSIONS_UPDATE)
+  @SuperAdminOnly()
   addPermission(
     @Param('userId') userId: string,
     @Body() dto: AddUserPermissionDto,
@@ -49,7 +51,7 @@ export class UserPermissionsController {
   }
 
   @Put(':userId')
-  @Permissions(PermissionsList.USER_PERMISSIONS_UPDATE)
+  @SuperAdminOnly()
   replacePermissions(
     @Param('userId') userId: string,
     @Body() dto: UpdateUserPermissionsDto,
@@ -61,7 +63,7 @@ export class UserPermissionsController {
   }
 
   @Delete(':userId/:permissionId')
-  @Permissions(PermissionsList.USER_PERMISSIONS_UPDATE)
+  @SuperAdminOnly()
   removePermission(
     @Param('userId') userId: string,
     @Param('permissionId') permissionId: string,

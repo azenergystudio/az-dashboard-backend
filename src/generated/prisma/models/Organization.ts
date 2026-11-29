@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums"
-import type * as Prisma from "../internal/prismaNamespace"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Organization
@@ -44,6 +44,17 @@ export type OrganizationMinAggregateOutputType = {
   phone: string | null
   address: string | null
   isActive: boolean | null
+  databaseMode: $Enums.DatabaseMode | null
+  databaseName: string | null
+  databaseStatus: string | null
+  databaseProvisionedAt: Date | null
+  databaseSyncedAt: Date | null
+  databaseLastError: string | null
+  copySuperAdmins: boolean | null
+  supportAccessEnabled: boolean | null
+  supportAccessUntil: Date | null
+  supportAccessChangedAt: Date | null
+  supportAccessChangedBy: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +69,17 @@ export type OrganizationMaxAggregateOutputType = {
   phone: string | null
   address: string | null
   isActive: boolean | null
+  databaseMode: $Enums.DatabaseMode | null
+  databaseName: string | null
+  databaseStatus: string | null
+  databaseProvisionedAt: Date | null
+  databaseSyncedAt: Date | null
+  databaseLastError: string | null
+  copySuperAdmins: boolean | null
+  supportAccessEnabled: boolean | null
+  supportAccessUntil: Date | null
+  supportAccessChangedAt: Date | null
+  supportAccessChangedBy: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -72,6 +94,17 @@ export type OrganizationCountAggregateOutputType = {
   phone: number
   address: number
   isActive: number
+  databaseMode: number
+  databaseName: number
+  databaseStatus: number
+  databaseProvisionedAt: number
+  databaseSyncedAt: number
+  databaseLastError: number
+  copySuperAdmins: number
+  supportAccessEnabled: number
+  supportAccessUntil: number
+  supportAccessChangedAt: number
+  supportAccessChangedBy: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -96,6 +129,17 @@ export type OrganizationMinAggregateInputType = {
   phone?: true
   address?: true
   isActive?: true
+  databaseMode?: true
+  databaseName?: true
+  databaseStatus?: true
+  databaseProvisionedAt?: true
+  databaseSyncedAt?: true
+  databaseLastError?: true
+  copySuperAdmins?: true
+  supportAccessEnabled?: true
+  supportAccessUntil?: true
+  supportAccessChangedAt?: true
+  supportAccessChangedBy?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -110,6 +154,17 @@ export type OrganizationMaxAggregateInputType = {
   phone?: true
   address?: true
   isActive?: true
+  databaseMode?: true
+  databaseName?: true
+  databaseStatus?: true
+  databaseProvisionedAt?: true
+  databaseSyncedAt?: true
+  databaseLastError?: true
+  copySuperAdmins?: true
+  supportAccessEnabled?: true
+  supportAccessUntil?: true
+  supportAccessChangedAt?: true
+  supportAccessChangedBy?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -124,6 +179,17 @@ export type OrganizationCountAggregateInputType = {
   phone?: true
   address?: true
   isActive?: true
+  databaseMode?: true
+  databaseName?: true
+  databaseStatus?: true
+  databaseProvisionedAt?: true
+  databaseSyncedAt?: true
+  databaseLastError?: true
+  copySuperAdmins?: true
+  supportAccessEnabled?: true
+  supportAccessUntil?: true
+  supportAccessChangedAt?: true
+  supportAccessChangedBy?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -225,6 +291,17 @@ export type OrganizationGroupByOutputType = {
   phone: string | null
   address: string | null
   isActive: boolean
+  databaseMode: $Enums.DatabaseMode
+  databaseName: string | null
+  databaseStatus: string | null
+  databaseProvisionedAt: Date | null
+  databaseSyncedAt: Date | null
+  databaseLastError: string | null
+  copySuperAdmins: boolean
+  supportAccessEnabled: boolean
+  supportAccessUntil: Date | null
+  supportAccessChangedAt: Date | null
+  supportAccessChangedBy: string | null
   createdAt: Date
   updatedAt: Date
   _count: OrganizationCountAggregateOutputType | null
@@ -262,6 +339,17 @@ export type OrganizationWhereInput = {
   phone?: Prisma.StringNullableFilter<"Organization"> | string | null
   address?: Prisma.StringNullableFilter<"Organization"> | string | null
   isActive?: Prisma.BoolFilter<"Organization"> | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFilter<"Organization"> | $Enums.DatabaseMode
+  databaseName?: Prisma.StringNullableFilter<"Organization"> | string | null
+  databaseStatus?: Prisma.StringNullableFilter<"Organization"> | string | null
+  databaseProvisionedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  databaseSyncedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  databaseLastError?: Prisma.StringNullableFilter<"Organization"> | string | null
+  copySuperAdmins?: Prisma.BoolFilter<"Organization"> | boolean
+  supportAccessEnabled?: Prisma.BoolFilter<"Organization"> | boolean
+  supportAccessUntil?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  supportAccessChangedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  supportAccessChangedBy?: Prisma.StringNullableFilter<"Organization"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   users?: Prisma.UserListRelationFilter
@@ -270,6 +358,7 @@ export type OrganizationWhereInput = {
   deployments?: Prisma.DeploymentListRelationFilter
   weatherStations?: Prisma.WeatherStationListRelationFilter
   energyScenarios?: Prisma.EnergyScenarioListRelationFilter
+  ingestionKeys?: Prisma.IngestionKeyListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -282,6 +371,17 @@ export type OrganizationOrderByWithRelationInput = {
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  databaseMode?: Prisma.SortOrder
+  databaseName?: Prisma.SortOrderInput | Prisma.SortOrder
+  databaseStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  databaseProvisionedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  databaseSyncedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  databaseLastError?: Prisma.SortOrderInput | Prisma.SortOrder
+  copySuperAdmins?: Prisma.SortOrder
+  supportAccessEnabled?: Prisma.SortOrder
+  supportAccessUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportAccessChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportAccessChangedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   users?: Prisma.UserOrderByRelationAggregateInput
@@ -290,12 +390,14 @@ export type OrganizationOrderByWithRelationInput = {
   deployments?: Prisma.DeploymentOrderByRelationAggregateInput
   weatherStations?: Prisma.WeatherStationOrderByRelationAggregateInput
   energyScenarios?: Prisma.EnergyScenarioOrderByRelationAggregateInput
+  ingestionKeys?: Prisma.IngestionKeyOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   seqNo?: number
   slug?: string
+  databaseName?: string
   AND?: Prisma.OrganizationWhereInput | Prisma.OrganizationWhereInput[]
   OR?: Prisma.OrganizationWhereInput[]
   NOT?: Prisma.OrganizationWhereInput | Prisma.OrganizationWhereInput[]
@@ -305,6 +407,16 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   phone?: Prisma.StringNullableFilter<"Organization"> | string | null
   address?: Prisma.StringNullableFilter<"Organization"> | string | null
   isActive?: Prisma.BoolFilter<"Organization"> | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFilter<"Organization"> | $Enums.DatabaseMode
+  databaseStatus?: Prisma.StringNullableFilter<"Organization"> | string | null
+  databaseProvisionedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  databaseSyncedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  databaseLastError?: Prisma.StringNullableFilter<"Organization"> | string | null
+  copySuperAdmins?: Prisma.BoolFilter<"Organization"> | boolean
+  supportAccessEnabled?: Prisma.BoolFilter<"Organization"> | boolean
+  supportAccessUntil?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  supportAccessChangedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  supportAccessChangedBy?: Prisma.StringNullableFilter<"Organization"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   users?: Prisma.UserListRelationFilter
@@ -313,7 +425,8 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   deployments?: Prisma.DeploymentListRelationFilter
   weatherStations?: Prisma.WeatherStationListRelationFilter
   energyScenarios?: Prisma.EnergyScenarioListRelationFilter
-}, "id" | "seqNo" | "slug">
+  ingestionKeys?: Prisma.IngestionKeyListRelationFilter
+}, "id" | "seqNo" | "slug" | "databaseName">
 
 export type OrganizationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -325,6 +438,17 @@ export type OrganizationOrderByWithAggregationInput = {
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  databaseMode?: Prisma.SortOrder
+  databaseName?: Prisma.SortOrderInput | Prisma.SortOrder
+  databaseStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  databaseProvisionedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  databaseSyncedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  databaseLastError?: Prisma.SortOrderInput | Prisma.SortOrder
+  copySuperAdmins?: Prisma.SortOrder
+  supportAccessEnabled?: Prisma.SortOrder
+  supportAccessUntil?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportAccessChangedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  supportAccessChangedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.OrganizationCountOrderByAggregateInput
@@ -347,6 +471,17 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   phone?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   address?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Organization"> | boolean
+  databaseMode?: Prisma.EnumDatabaseModeWithAggregatesFilter<"Organization"> | $Enums.DatabaseMode
+  databaseName?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  databaseStatus?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  databaseProvisionedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
+  databaseSyncedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
+  databaseLastError?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  copySuperAdmins?: Prisma.BoolWithAggregatesFilter<"Organization"> | boolean
+  supportAccessEnabled?: Prisma.BoolWithAggregatesFilter<"Organization"> | boolean
+  supportAccessUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
+  supportAccessChangedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
+  supportAccessChangedBy?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
 }
@@ -361,6 +496,17 @@ export type OrganizationCreateInput = {
   phone?: string | null
   address?: string | null
   isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
@@ -369,6 +515,7 @@ export type OrganizationCreateInput = {
   deployments?: Prisma.DeploymentCreateNestedManyWithoutOrganizationInput
   weatherStations?: Prisma.WeatherStationCreateNestedManyWithoutOrganizationInput
   energyScenarios?: Prisma.EnergyScenarioCreateNestedManyWithoutOrganizationInput
+  ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -381,6 +528,17 @@ export type OrganizationUncheckedCreateInput = {
   phone?: string | null
   address?: string | null
   isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
@@ -389,6 +547,7 @@ export type OrganizationUncheckedCreateInput = {
   deployments?: Prisma.DeploymentUncheckedCreateNestedManyWithoutOrganizationInput
   weatherStations?: Prisma.WeatherStationUncheckedCreateNestedManyWithoutOrganizationInput
   energyScenarios?: Prisma.EnergyScenarioUncheckedCreateNestedManyWithoutOrganizationInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -401,6 +560,17 @@ export type OrganizationUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
@@ -409,6 +579,7 @@ export type OrganizationUpdateInput = {
   deployments?: Prisma.DeploymentUpdateManyWithoutOrganizationNestedInput
   weatherStations?: Prisma.WeatherStationUpdateManyWithoutOrganizationNestedInput
   energyScenarios?: Prisma.EnergyScenarioUpdateManyWithoutOrganizationNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -421,6 +592,17 @@ export type OrganizationUncheckedUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -429,6 +611,7 @@ export type OrganizationUncheckedUpdateInput = {
   deployments?: Prisma.DeploymentUncheckedUpdateManyWithoutOrganizationNestedInput
   weatherStations?: Prisma.WeatherStationUncheckedUpdateManyWithoutOrganizationNestedInput
   energyScenarios?: Prisma.EnergyScenarioUncheckedUpdateManyWithoutOrganizationNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -441,6 +624,17 @@ export type OrganizationCreateManyInput = {
   phone?: string | null
   address?: string | null
   isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -455,6 +649,17 @@ export type OrganizationUpdateManyMutationInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -469,6 +674,17 @@ export type OrganizationUncheckedUpdateManyInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -483,6 +699,17 @@ export type OrganizationCountOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   address?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  databaseMode?: Prisma.SortOrder
+  databaseName?: Prisma.SortOrder
+  databaseStatus?: Prisma.SortOrder
+  databaseProvisionedAt?: Prisma.SortOrder
+  databaseSyncedAt?: Prisma.SortOrder
+  databaseLastError?: Prisma.SortOrder
+  copySuperAdmins?: Prisma.SortOrder
+  supportAccessEnabled?: Prisma.SortOrder
+  supportAccessUntil?: Prisma.SortOrder
+  supportAccessChangedAt?: Prisma.SortOrder
+  supportAccessChangedBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -501,6 +728,17 @@ export type OrganizationMaxOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   address?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  databaseMode?: Prisma.SortOrder
+  databaseName?: Prisma.SortOrder
+  databaseStatus?: Prisma.SortOrder
+  databaseProvisionedAt?: Prisma.SortOrder
+  databaseSyncedAt?: Prisma.SortOrder
+  databaseLastError?: Prisma.SortOrder
+  copySuperAdmins?: Prisma.SortOrder
+  supportAccessEnabled?: Prisma.SortOrder
+  supportAccessUntil?: Prisma.SortOrder
+  supportAccessChangedAt?: Prisma.SortOrder
+  supportAccessChangedBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -515,6 +753,17 @@ export type OrganizationMinOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   address?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  databaseMode?: Prisma.SortOrder
+  databaseName?: Prisma.SortOrder
+  databaseStatus?: Prisma.SortOrder
+  databaseProvisionedAt?: Prisma.SortOrder
+  databaseSyncedAt?: Prisma.SortOrder
+  databaseLastError?: Prisma.SortOrder
+  copySuperAdmins?: Prisma.SortOrder
+  supportAccessEnabled?: Prisma.SortOrder
+  supportAccessUntil?: Prisma.SortOrder
+  supportAccessChangedAt?: Prisma.SortOrder
+  supportAccessChangedBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -551,6 +800,14 @@ export type NullableStringFieldUpdateOperationsInput = {
 
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
+}
+
+export type EnumDatabaseModeFieldUpdateOperationsInput = {
+  set?: $Enums.DatabaseMode
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -647,6 +904,20 @@ export type OrganizationUpdateOneRequiredWithoutEnergyScenariosNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutEnergyScenariosInput, Prisma.OrganizationUpdateWithoutEnergyScenariosInput>, Prisma.OrganizationUncheckedUpdateWithoutEnergyScenariosInput>
 }
 
+export type OrganizationCreateNestedOneWithoutIngestionKeysInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutIngestionKeysInput, Prisma.OrganizationUncheckedCreateWithoutIngestionKeysInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutIngestionKeysInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutIngestionKeysNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutIngestionKeysInput, Prisma.OrganizationUncheckedCreateWithoutIngestionKeysInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutIngestionKeysInput
+  upsert?: Prisma.OrganizationUpsertWithoutIngestionKeysInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutIngestionKeysInput, Prisma.OrganizationUpdateWithoutIngestionKeysInput>, Prisma.OrganizationUncheckedUpdateWithoutIngestionKeysInput>
+}
+
 export type OrganizationCreateWithoutUsersInput = {
   id?: string
   seqNo: number
@@ -657,6 +928,17 @@ export type OrganizationCreateWithoutUsersInput = {
   phone?: string | null
   address?: string | null
   isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   buildings?: Prisma.BuildingCreateNestedManyWithoutOrganizationInput
@@ -664,6 +946,7 @@ export type OrganizationCreateWithoutUsersInput = {
   deployments?: Prisma.DeploymentCreateNestedManyWithoutOrganizationInput
   weatherStations?: Prisma.WeatherStationCreateNestedManyWithoutOrganizationInput
   energyScenarios?: Prisma.EnergyScenarioCreateNestedManyWithoutOrganizationInput
+  ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutUsersInput = {
@@ -676,6 +959,17 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   phone?: string | null
   address?: string | null
   isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   buildings?: Prisma.BuildingUncheckedCreateNestedManyWithoutOrganizationInput
@@ -683,6 +977,7 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   deployments?: Prisma.DeploymentUncheckedCreateNestedManyWithoutOrganizationInput
   weatherStations?: Prisma.WeatherStationUncheckedCreateNestedManyWithoutOrganizationInput
   energyScenarios?: Prisma.EnergyScenarioUncheckedCreateNestedManyWithoutOrganizationInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutUsersInput = {
@@ -711,6 +1006,17 @@ export type OrganizationUpdateWithoutUsersInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buildings?: Prisma.BuildingUpdateManyWithoutOrganizationNestedInput
@@ -718,6 +1024,7 @@ export type OrganizationUpdateWithoutUsersInput = {
   deployments?: Prisma.DeploymentUpdateManyWithoutOrganizationNestedInput
   weatherStations?: Prisma.WeatherStationUpdateManyWithoutOrganizationNestedInput
   energyScenarios?: Prisma.EnergyScenarioUpdateManyWithoutOrganizationNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutUsersInput = {
@@ -730,6 +1037,17 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   buildings?: Prisma.BuildingUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -737,6 +1055,7 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   deployments?: Prisma.DeploymentUncheckedUpdateManyWithoutOrganizationNestedInput
   weatherStations?: Prisma.WeatherStationUncheckedUpdateManyWithoutOrganizationNestedInput
   energyScenarios?: Prisma.EnergyScenarioUncheckedUpdateManyWithoutOrganizationNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutBuildingsInput = {
@@ -749,6 +1068,17 @@ export type OrganizationCreateWithoutBuildingsInput = {
   phone?: string | null
   address?: string | null
   isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
@@ -756,6 +1086,7 @@ export type OrganizationCreateWithoutBuildingsInput = {
   deployments?: Prisma.DeploymentCreateNestedManyWithoutOrganizationInput
   weatherStations?: Prisma.WeatherStationCreateNestedManyWithoutOrganizationInput
   energyScenarios?: Prisma.EnergyScenarioCreateNestedManyWithoutOrganizationInput
+  ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutBuildingsInput = {
@@ -768,6 +1099,17 @@ export type OrganizationUncheckedCreateWithoutBuildingsInput = {
   phone?: string | null
   address?: string | null
   isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
@@ -775,6 +1117,7 @@ export type OrganizationUncheckedCreateWithoutBuildingsInput = {
   deployments?: Prisma.DeploymentUncheckedCreateNestedManyWithoutOrganizationInput
   weatherStations?: Prisma.WeatherStationUncheckedCreateNestedManyWithoutOrganizationInput
   energyScenarios?: Prisma.EnergyScenarioUncheckedCreateNestedManyWithoutOrganizationInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutBuildingsInput = {
@@ -803,6 +1146,17 @@ export type OrganizationUpdateWithoutBuildingsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
@@ -810,6 +1164,7 @@ export type OrganizationUpdateWithoutBuildingsInput = {
   deployments?: Prisma.DeploymentUpdateManyWithoutOrganizationNestedInput
   weatherStations?: Prisma.WeatherStationUpdateManyWithoutOrganizationNestedInput
   energyScenarios?: Prisma.EnergyScenarioUpdateManyWithoutOrganizationNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutBuildingsInput = {
@@ -822,6 +1177,17 @@ export type OrganizationUncheckedUpdateWithoutBuildingsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -829,6 +1195,7 @@ export type OrganizationUncheckedUpdateWithoutBuildingsInput = {
   deployments?: Prisma.DeploymentUncheckedUpdateManyWithoutOrganizationNestedInput
   weatherStations?: Prisma.WeatherStationUncheckedUpdateManyWithoutOrganizationNestedInput
   energyScenarios?: Prisma.EnergyScenarioUncheckedUpdateManyWithoutOrganizationNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAuditLogsInput = {
@@ -841,6 +1208,17 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   phone?: string | null
   address?: string | null
   isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
@@ -848,6 +1226,7 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   deployments?: Prisma.DeploymentCreateNestedManyWithoutOrganizationInput
   weatherStations?: Prisma.WeatherStationCreateNestedManyWithoutOrganizationInput
   energyScenarios?: Prisma.EnergyScenarioCreateNestedManyWithoutOrganizationInput
+  ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
@@ -860,6 +1239,17 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   phone?: string | null
   address?: string | null
   isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
@@ -867,6 +1257,7 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   deployments?: Prisma.DeploymentUncheckedCreateNestedManyWithoutOrganizationInput
   weatherStations?: Prisma.WeatherStationUncheckedCreateNestedManyWithoutOrganizationInput
   energyScenarios?: Prisma.EnergyScenarioUncheckedCreateNestedManyWithoutOrganizationInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAuditLogsInput = {
@@ -895,6 +1286,17 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
@@ -902,6 +1304,7 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   deployments?: Prisma.DeploymentUpdateManyWithoutOrganizationNestedInput
   weatherStations?: Prisma.WeatherStationUpdateManyWithoutOrganizationNestedInput
   energyScenarios?: Prisma.EnergyScenarioUpdateManyWithoutOrganizationNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
@@ -914,6 +1317,17 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -921,6 +1335,7 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   deployments?: Prisma.DeploymentUncheckedUpdateManyWithoutOrganizationNestedInput
   weatherStations?: Prisma.WeatherStationUncheckedUpdateManyWithoutOrganizationNestedInput
   energyScenarios?: Prisma.EnergyScenarioUncheckedUpdateManyWithoutOrganizationNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutDeploymentsInput = {
@@ -933,6 +1348,17 @@ export type OrganizationCreateWithoutDeploymentsInput = {
   phone?: string | null
   address?: string | null
   isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
@@ -940,6 +1366,7 @@ export type OrganizationCreateWithoutDeploymentsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   weatherStations?: Prisma.WeatherStationCreateNestedManyWithoutOrganizationInput
   energyScenarios?: Prisma.EnergyScenarioCreateNestedManyWithoutOrganizationInput
+  ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutDeploymentsInput = {
@@ -952,6 +1379,17 @@ export type OrganizationUncheckedCreateWithoutDeploymentsInput = {
   phone?: string | null
   address?: string | null
   isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
@@ -959,6 +1397,7 @@ export type OrganizationUncheckedCreateWithoutDeploymentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   weatherStations?: Prisma.WeatherStationUncheckedCreateNestedManyWithoutOrganizationInput
   energyScenarios?: Prisma.EnergyScenarioUncheckedCreateNestedManyWithoutOrganizationInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutDeploymentsInput = {
@@ -987,6 +1426,17 @@ export type OrganizationUpdateWithoutDeploymentsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
@@ -994,6 +1444,7 @@ export type OrganizationUpdateWithoutDeploymentsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   weatherStations?: Prisma.WeatherStationUpdateManyWithoutOrganizationNestedInput
   energyScenarios?: Prisma.EnergyScenarioUpdateManyWithoutOrganizationNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutDeploymentsInput = {
@@ -1006,6 +1457,17 @@ export type OrganizationUncheckedUpdateWithoutDeploymentsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1013,6 +1475,7 @@ export type OrganizationUncheckedUpdateWithoutDeploymentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   weatherStations?: Prisma.WeatherStationUncheckedUpdateManyWithoutOrganizationNestedInput
   energyScenarios?: Prisma.EnergyScenarioUncheckedUpdateManyWithoutOrganizationNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutWeatherStationsInput = {
@@ -1025,6 +1488,17 @@ export type OrganizationCreateWithoutWeatherStationsInput = {
   phone?: string | null
   address?: string | null
   isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
@@ -1032,6 +1506,7 @@ export type OrganizationCreateWithoutWeatherStationsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   deployments?: Prisma.DeploymentCreateNestedManyWithoutOrganizationInput
   energyScenarios?: Prisma.EnergyScenarioCreateNestedManyWithoutOrganizationInput
+  ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutWeatherStationsInput = {
@@ -1044,6 +1519,17 @@ export type OrganizationUncheckedCreateWithoutWeatherStationsInput = {
   phone?: string | null
   address?: string | null
   isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1051,6 +1537,7 @@ export type OrganizationUncheckedCreateWithoutWeatherStationsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   deployments?: Prisma.DeploymentUncheckedCreateNestedManyWithoutOrganizationInput
   energyScenarios?: Prisma.EnergyScenarioUncheckedCreateNestedManyWithoutOrganizationInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutWeatherStationsInput = {
@@ -1079,6 +1566,17 @@ export type OrganizationUpdateWithoutWeatherStationsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
@@ -1086,6 +1584,7 @@ export type OrganizationUpdateWithoutWeatherStationsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   deployments?: Prisma.DeploymentUpdateManyWithoutOrganizationNestedInput
   energyScenarios?: Prisma.EnergyScenarioUpdateManyWithoutOrganizationNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutWeatherStationsInput = {
@@ -1098,6 +1597,17 @@ export type OrganizationUncheckedUpdateWithoutWeatherStationsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1105,6 +1615,7 @@ export type OrganizationUncheckedUpdateWithoutWeatherStationsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   deployments?: Prisma.DeploymentUncheckedUpdateManyWithoutOrganizationNestedInput
   energyScenarios?: Prisma.EnergyScenarioUncheckedUpdateManyWithoutOrganizationNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEnergyScenariosInput = {
@@ -1117,6 +1628,17 @@ export type OrganizationCreateWithoutEnergyScenariosInput = {
   phone?: string | null
   address?: string | null
   isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
@@ -1124,6 +1646,7 @@ export type OrganizationCreateWithoutEnergyScenariosInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
   deployments?: Prisma.DeploymentCreateNestedManyWithoutOrganizationInput
   weatherStations?: Prisma.WeatherStationCreateNestedManyWithoutOrganizationInput
+  ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEnergyScenariosInput = {
@@ -1136,6 +1659,17 @@ export type OrganizationUncheckedCreateWithoutEnergyScenariosInput = {
   phone?: string | null
   address?: string | null
   isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1143,6 +1677,7 @@ export type OrganizationUncheckedCreateWithoutEnergyScenariosInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
   deployments?: Prisma.DeploymentUncheckedCreateNestedManyWithoutOrganizationInput
   weatherStations?: Prisma.WeatherStationUncheckedCreateNestedManyWithoutOrganizationInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEnergyScenariosInput = {
@@ -1171,6 +1706,17 @@ export type OrganizationUpdateWithoutEnergyScenariosInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
@@ -1178,6 +1724,7 @@ export type OrganizationUpdateWithoutEnergyScenariosInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
   deployments?: Prisma.DeploymentUpdateManyWithoutOrganizationNestedInput
   weatherStations?: Prisma.WeatherStationUpdateManyWithoutOrganizationNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEnergyScenariosInput = {
@@ -1190,6 +1737,17 @@ export type OrganizationUncheckedUpdateWithoutEnergyScenariosInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1197,6 +1755,147 @@ export type OrganizationUncheckedUpdateWithoutEnergyScenariosInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
   deployments?: Prisma.DeploymentUncheckedUpdateManyWithoutOrganizationNestedInput
   weatherStations?: Prisma.WeatherStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutIngestionKeysInput = {
+  id?: string
+  seqNo: number
+  name: string
+  slug: string
+  logo?: string | null
+  email?: string | null
+  phone?: string | null
+  address?: string | null
+  isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  buildings?: Prisma.BuildingCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  deployments?: Prisma.DeploymentCreateNestedManyWithoutOrganizationInput
+  weatherStations?: Prisma.WeatherStationCreateNestedManyWithoutOrganizationInput
+  energyScenarios?: Prisma.EnergyScenarioCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutIngestionKeysInput = {
+  id?: string
+  seqNo: number
+  name: string
+  slug: string
+  logo?: string | null
+  email?: string | null
+  phone?: string | null
+  address?: string | null
+  isActive?: boolean
+  databaseMode?: $Enums.DatabaseMode
+  databaseName?: string | null
+  databaseStatus?: string | null
+  databaseProvisionedAt?: Date | string | null
+  databaseSyncedAt?: Date | string | null
+  databaseLastError?: string | null
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: Date | string | null
+  supportAccessChangedAt?: Date | string | null
+  supportAccessChangedBy?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  buildings?: Prisma.BuildingUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  deployments?: Prisma.DeploymentUncheckedCreateNestedManyWithoutOrganizationInput
+  weatherStations?: Prisma.WeatherStationUncheckedCreateNestedManyWithoutOrganizationInput
+  energyScenarios?: Prisma.EnergyScenarioUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutIngestionKeysInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutIngestionKeysInput, Prisma.OrganizationUncheckedCreateWithoutIngestionKeysInput>
+}
+
+export type OrganizationUpsertWithoutIngestionKeysInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutIngestionKeysInput, Prisma.OrganizationUncheckedUpdateWithoutIngestionKeysInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutIngestionKeysInput, Prisma.OrganizationUncheckedCreateWithoutIngestionKeysInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutIngestionKeysInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutIngestionKeysInput, Prisma.OrganizationUncheckedUpdateWithoutIngestionKeysInput>
+}
+
+export type OrganizationUpdateWithoutIngestionKeysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  buildings?: Prisma.BuildingUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  deployments?: Prisma.DeploymentUpdateManyWithoutOrganizationNestedInput
+  weatherStations?: Prisma.WeatherStationUpdateManyWithoutOrganizationNestedInput
+  energyScenarios?: Prisma.EnergyScenarioUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutIngestionKeysInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  databaseMode?: Prisma.EnumDatabaseModeFieldUpdateOperationsInput | $Enums.DatabaseMode
+  databaseName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  databaseProvisionedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  databaseLastError?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  copySuperAdmins?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  supportAccessUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supportAccessChangedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  buildings?: Prisma.BuildingUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  deployments?: Prisma.DeploymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  weatherStations?: Prisma.WeatherStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  energyScenarios?: Prisma.EnergyScenarioUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 
@@ -1211,6 +1910,7 @@ export type OrganizationCountOutputType = {
   deployments: number
   weatherStations: number
   energyScenarios: number
+  ingestionKeys: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1220,6 +1920,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   deployments?: boolean | OrganizationCountOutputTypeCountDeploymentsArgs
   weatherStations?: boolean | OrganizationCountOutputTypeCountWeatherStationsArgs
   energyScenarios?: boolean | OrganizationCountOutputTypeCountEnergyScenariosArgs
+  ingestionKeys?: boolean | OrganizationCountOutputTypeCountIngestionKeysArgs
 }
 
 /**
@@ -1274,6 +1975,13 @@ export type OrganizationCountOutputTypeCountEnergyScenariosArgs<ExtArgs extends 
   where?: Prisma.EnergyScenarioWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountIngestionKeysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.IngestionKeyWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1285,6 +1993,17 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   phone?: boolean
   address?: boolean
   isActive?: boolean
+  databaseMode?: boolean
+  databaseName?: boolean
+  databaseStatus?: boolean
+  databaseProvisionedAt?: boolean
+  databaseSyncedAt?: boolean
+  databaseLastError?: boolean
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: boolean
+  supportAccessChangedAt?: boolean
+  supportAccessChangedBy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   users?: boolean | Prisma.Organization$usersArgs<ExtArgs>
@@ -1293,6 +2012,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   deployments?: boolean | Prisma.Organization$deploymentsArgs<ExtArgs>
   weatherStations?: boolean | Prisma.Organization$weatherStationsArgs<ExtArgs>
   energyScenarios?: boolean | Prisma.Organization$energyScenariosArgs<ExtArgs>
+  ingestionKeys?: boolean | Prisma.Organization$ingestionKeysArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -1306,6 +2026,17 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   phone?: boolean
   address?: boolean
   isActive?: boolean
+  databaseMode?: boolean
+  databaseName?: boolean
+  databaseStatus?: boolean
+  databaseProvisionedAt?: boolean
+  databaseSyncedAt?: boolean
+  databaseLastError?: boolean
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: boolean
+  supportAccessChangedAt?: boolean
+  supportAccessChangedBy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["organization"]>
@@ -1320,6 +2051,17 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   phone?: boolean
   address?: boolean
   isActive?: boolean
+  databaseMode?: boolean
+  databaseName?: boolean
+  databaseStatus?: boolean
+  databaseProvisionedAt?: boolean
+  databaseSyncedAt?: boolean
+  databaseLastError?: boolean
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: boolean
+  supportAccessChangedAt?: boolean
+  supportAccessChangedBy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["organization"]>
@@ -1334,11 +2076,22 @@ export type OrganizationSelectScalar = {
   phone?: boolean
   address?: boolean
   isActive?: boolean
+  databaseMode?: boolean
+  databaseName?: boolean
+  databaseStatus?: boolean
+  databaseProvisionedAt?: boolean
+  databaseSyncedAt?: boolean
+  databaseLastError?: boolean
+  copySuperAdmins?: boolean
+  supportAccessEnabled?: boolean
+  supportAccessUntil?: boolean
+  supportAccessChangedAt?: boolean
+  supportAccessChangedBy?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "name" | "slug" | "logo" | "email" | "phone" | "address" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "name" | "slug" | "logo" | "email" | "phone" | "address" | "isActive" | "databaseMode" | "databaseName" | "databaseStatus" | "databaseProvisionedAt" | "databaseSyncedAt" | "databaseLastError" | "copySuperAdmins" | "supportAccessEnabled" | "supportAccessUntil" | "supportAccessChangedAt" | "supportAccessChangedBy" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | Prisma.Organization$usersArgs<ExtArgs>
   buildings?: boolean | Prisma.Organization$buildingsArgs<ExtArgs>
@@ -1346,6 +2099,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   deployments?: boolean | Prisma.Organization$deploymentsArgs<ExtArgs>
   weatherStations?: boolean | Prisma.Organization$weatherStationsArgs<ExtArgs>
   energyScenarios?: boolean | Prisma.Organization$energyScenariosArgs<ExtArgs>
+  ingestionKeys?: boolean | Prisma.Organization$ingestionKeysArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1360,6 +2114,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     deployments: Prisma.$DeploymentPayload<ExtArgs>[]
     weatherStations: Prisma.$WeatherStationPayload<ExtArgs>[]
     energyScenarios: Prisma.$EnergyScenarioPayload<ExtArgs>[]
+    ingestionKeys: Prisma.$IngestionKeyPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1371,6 +2126,28 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     phone: string | null
     address: string | null
     isActive: boolean
+    databaseMode: $Enums.DatabaseMode
+    databaseName: string | null
+    databaseStatus: string | null
+    databaseProvisionedAt: Date | null
+    databaseSyncedAt: Date | null
+    databaseLastError: string | null
+    /**
+     * DEDICATED only: also copy platform super-admin accounts into the client database.
+     */
+    copySuperAdmins: boolean
+    /**
+     * Support access, switched by an organization admin who holds support control
+     * (User.supportControl). While it is off, super admins cannot open this
+     * organization's data. Has no effect when no admin holds support control.
+     */
+    supportAccessEnabled: boolean
+    /**
+     * Optional end of the support window (null = until switched off).
+     */
+    supportAccessUntil: Date | null
+    supportAccessChangedAt: Date | null
+    supportAccessChangedBy: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["organization"]>
@@ -1773,6 +2550,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   deployments<T extends Prisma.Organization$deploymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$deploymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeploymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   weatherStations<T extends Prisma.Organization$weatherStationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$weatherStationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WeatherStationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   energyScenarios<T extends Prisma.Organization$energyScenariosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$energyScenariosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EnergyScenarioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ingestionKeys<T extends Prisma.Organization$ingestionKeysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$ingestionKeysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IngestionKeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1811,6 +2589,17 @@ export interface OrganizationFieldRefs {
   readonly phone: Prisma.FieldRef<"Organization", 'String'>
   readonly address: Prisma.FieldRef<"Organization", 'String'>
   readonly isActive: Prisma.FieldRef<"Organization", 'Boolean'>
+  readonly databaseMode: Prisma.FieldRef<"Organization", 'DatabaseMode'>
+  readonly databaseName: Prisma.FieldRef<"Organization", 'String'>
+  readonly databaseStatus: Prisma.FieldRef<"Organization", 'String'>
+  readonly databaseProvisionedAt: Prisma.FieldRef<"Organization", 'DateTime'>
+  readonly databaseSyncedAt: Prisma.FieldRef<"Organization", 'DateTime'>
+  readonly databaseLastError: Prisma.FieldRef<"Organization", 'String'>
+  readonly copySuperAdmins: Prisma.FieldRef<"Organization", 'Boolean'>
+  readonly supportAccessEnabled: Prisma.FieldRef<"Organization", 'Boolean'>
+  readonly supportAccessUntil: Prisma.FieldRef<"Organization", 'DateTime'>
+  readonly supportAccessChangedAt: Prisma.FieldRef<"Organization", 'DateTime'>
+  readonly supportAccessChangedBy: Prisma.FieldRef<"Organization", 'String'>
   readonly createdAt: Prisma.FieldRef<"Organization", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Organization", 'DateTime'>
 }
@@ -2347,6 +3136,30 @@ export type Organization$energyScenariosArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.EnergyScenarioScalarFieldEnum | Prisma.EnergyScenarioScalarFieldEnum[]
+}
+
+/**
+ * Organization.ingestionKeys
+ */
+export type Organization$ingestionKeysArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the IngestionKey
+   */
+  select?: Prisma.IngestionKeySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the IngestionKey
+   */
+  omit?: Prisma.IngestionKeyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.IngestionKeyInclude<ExtArgs> | null
+  where?: Prisma.IngestionKeyWhereInput
+  orderBy?: Prisma.IngestionKeyOrderByWithRelationInput | Prisma.IngestionKeyOrderByWithRelationInput[]
+  cursor?: Prisma.IngestionKeyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.IngestionKeyScalarFieldEnum | Prisma.IngestionKeyScalarFieldEnum[]
 }
 
 /**
