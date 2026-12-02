@@ -6,7 +6,10 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-import { PERMISSIONS_KEY, SUPER_ADMIN_ONLY_KEY } from '../decorators/permissions.decorator';
+import {
+  PERMISSIONS_KEY,
+  SUPER_ADMIN_ONLY_KEY,
+} from '../decorators/permissions.decorator';
 import { AuthorizationService } from 'src/authorization/authorization.service';
 import { AuthenticatedUser } from '../interfaces/authenticated-user.interface';
 import { ROLE_NAMES } from 'src/tenancy/tenancy.service';
@@ -21,8 +24,14 @@ export class PermissionGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const targets = [context.getHandler(), context.getClass()];
 
-    const superAdminOnly = this.reflector.getAllAndOverride<boolean>(SUPER_ADMIN_ONLY_KEY, targets);
-    const requiredPermissions = this.reflector.getAllAndOverride<string[]>(PERMISSIONS_KEY, targets);
+    const superAdminOnly = this.reflector.getAllAndOverride<boolean>(
+      SUPER_ADMIN_ONLY_KEY,
+      targets,
+    );
+    const requiredPermissions = this.reflector.getAllAndOverride<string[]>(
+      PERMISSIONS_KEY,
+      targets,
+    );
 
     if (!superAdminOnly && !requiredPermissions?.length) {
       return true;
@@ -41,15 +50,22 @@ export class PermissionGuard implements CanActivate {
     }
 
     if (superAdminOnly) {
-      throw new ForbiddenException('Only a super admin can perform this action.');
+      throw new ForbiddenException(
+        'Only a super admin can perform this action.',
+      );
     }
 
     // NOTE: previously this read `user.sub`, which the JWT strategy never set.
     // Prisma treats `userId: undefined` as "no filter", so every user received
     // the union of ALL users' individual permissions.
-    const permissionSet = await this.authorizationService.getPermissions(user.id, user.roleId);
+    const permissionSet = await this.authorizationService.getPermissions(
+      user.id,
+      user.roleId,
+    );
 
-    const hasPermission = requiredPermissions.every((permission) => permissionSet.has(permission));
+    const hasPermission = requiredPermissions.every((permission) =>
+      permissionSet.has(permission),
+    );
 
     if (!hasPermission) {
       throw new ForbiddenException('Insufficient permissions.');

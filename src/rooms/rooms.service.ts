@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -35,12 +39,21 @@ export class RoomsService {
     await this.tenancy.assertFloor(user, dto.floorId);
     const roomNumber = dto.roomNumber.trim();
 
-    const existing = await this.prisma.room.findFirst({ where: { floorId: dto.floorId, roomNumber } });
-    if (existing) throw new ConflictException('Room number already exists on this floor');
+    const existing = await this.prisma.room.findFirst({
+      where: { floorId: dto.floorId, roomNumber },
+    });
+    if (existing)
+      throw new ConflictException('Room number already exists on this floor');
 
     const seqNo = await getNextSeqNo(this.prisma, 'room');
     return this.prisma.room.create({
-      data: { ...dto, polygon: (dto.polygon ?? undefined) as any, seqNo, roomNumber, name: dto.name.trim() },
+      data: {
+        ...dto,
+        polygon: (dto.polygon ?? undefined) as any,
+        seqNo,
+        roomNumber,
+        name: dto.name.trim(),
+      },
       include: roomInclude,
     });
   }
@@ -52,7 +65,8 @@ export class RoomsService {
       ...this.tenancy.roomWhere(user, query.organizationId),
     };
     if (query.floorId) where.floorId = query.floorId;
-    if (query.buildingId) where.floor = { ...(where.floor ?? {}), buildingId: query.buildingId };
+    if (query.buildingId)
+      where.floor = { ...(where.floor ?? {}), buildingId: query.buildingId };
     if (query.isActive !== undefined) where.isActive = query.isActive;
 
     return prismaPaginate(this.prisma, this.prisma.room, {
@@ -82,9 +96,14 @@ export class RoomsService {
     // against `dto.floorId`, which is undefined on partial updates).
     if (dto.roomNumber || dto.floorId) {
       const existing = await this.prisma.room.findFirst({
-        where: { floorId, roomNumber: dto.roomNumber?.trim() ?? current.roomNumber, NOT: { id } },
+        where: {
+          floorId,
+          roomNumber: dto.roomNumber?.trim() ?? current.roomNumber,
+          NOT: { id },
+        },
       });
-      if (existing) throw new ConflictException('Room number already exists on this floor');
+      if (existing)
+        throw new ConflictException('Room number already exists on this floor');
     }
 
     const { polygon, ...rest } = dto;
@@ -92,7 +111,14 @@ export class RoomsService {
       where: { id },
       data: {
         ...rest,
-        ...(polygon !== undefined ? { polygon: polygon === null ? Prisma.DbNull : (polygon as Prisma.InputJsonValue) } : {}),
+        ...(polygon !== undefined
+          ? {
+              polygon:
+                polygon === null
+                  ? Prisma.DbNull
+                  : (polygon as Prisma.InputJsonValue),
+            }
+          : {}),
       },
       include: roomInclude,
     });
@@ -104,8 +130,15 @@ export class RoomsService {
    */
   async remove(id: string, user: AuthenticatedUser, permanent = false) {
     await this.findOne(id, user);
-    if (permanent) await this.tenancy.assertMayDeletePermanently(user, { roomId: id });
-    if (permanent) return this.prisma.room.delete({ where: { id } }).then(() => ({ id, deleted: true }));
-    return this.prisma.room.update({ where: { id }, data: { isActive: false } });
+    if (permanent)
+      await this.tenancy.assertMayDeletePermanently(user, { roomId: id });
+    if (permanent)
+      return this.prisma.room
+        .delete({ where: { id } })
+        .then(() => ({ id, deleted: true }));
+    return this.prisma.room.update({
+      where: { id },
+      data: { isActive: false },
+    });
   }
 }

@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 
 import { PrismaService } from 'src/prisma/prisma.service';
 import { getNextSeqNo } from 'src/common/utils/sequence.util';
@@ -23,11 +27,19 @@ export class BuildingsService {
   ) {}
 
   async create(dto: CreateBuildingDto, user: AuthenticatedUser) {
-    const organizationId = await this.tenancy.requireOrganizationId(user, dto.organizationId);
+    const organizationId = await this.tenancy.requireOrganizationId(
+      user,
+      dto.organizationId,
+    );
     const name = dto.name.trim();
 
-    const exists = await this.prisma.building.findFirst({ where: { organizationId, name } });
-    if (exists) throw new ConflictException('A building with this name already exists in the organization.');
+    const exists = await this.prisma.building.findFirst({
+      where: { organizationId, name },
+    });
+    if (exists)
+      throw new ConflictException(
+        'A building with this name already exists in the organization.',
+      );
 
     const seqNo = await getNextSeqNo(this.prisma, 'building');
     return this.prisma.building.create({
@@ -37,7 +49,11 @@ export class BuildingsService {
   }
 
   async findAll(query: BuildingQueryDto, user: AuthenticatedUser) {
-    const prismaQuery = buildPrismaQuery(query, ['name', 'description', 'buildingType']);
+    const prismaQuery = buildPrismaQuery(query, [
+      'name',
+      'description',
+      'buildingType',
+    ]);
     const where: Record<string, any> = {
       ...prismaQuery.where,
       ...this.tenancy.buildingWhere(user, query.organizationId),
@@ -65,7 +81,9 @@ export class BuildingsService {
 
     // Only a super admin may move a building to another organization.
     const organizationId =
-      isSuperAdmin(user) && dto.organizationId ? dto.organizationId : current.organizationId;
+      isSuperAdmin(user) && dto.organizationId
+        ? dto.organizationId
+        : current.organizationId;
     if (organizationId !== current.organizationId) {
       await this.tenancy.requireOrganizationId(user, organizationId);
     }
@@ -75,7 +93,10 @@ export class BuildingsService {
       const exists = await this.prisma.building.findFirst({
         where: { organizationId, name: name ?? current.name, NOT: { id } },
       });
-      if (exists) throw new ConflictException('A building with this name already exists in the organization.');
+      if (exists)
+        throw new ConflictException(
+          'A building with this name already exists in the organization.',
+        );
     }
 
     const { organizationId: _ignored, ...rest } = dto;
@@ -92,8 +113,15 @@ export class BuildingsService {
    */
   async remove(id: string, user: AuthenticatedUser, permanent = false) {
     await this.findOne(id, user);
-    if (permanent) await this.tenancy.assertMayDeletePermanently(user, { buildingId: id });
-    if (permanent) return this.prisma.building.delete({ where: { id } }).then(() => ({ id, deleted: true }));
-    return this.prisma.building.update({ where: { id }, data: { isActive: false } });
+    if (permanent)
+      await this.tenancy.assertMayDeletePermanently(user, { buildingId: id });
+    if (permanent)
+      return this.prisma.building
+        .delete({ where: { id } })
+        .then(() => ({ id, deleted: true }));
+    return this.prisma.building.update({
+      where: { id },
+      data: { isActive: false },
+    });
   }
 }

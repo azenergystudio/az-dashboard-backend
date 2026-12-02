@@ -33,7 +33,10 @@ export class FloorsController {
 
   @Get()
   @Permissions(PermissionsList.FLOORS_READ)
-  findAll(@Query() query: FloorQueryDto, @CurrentUser() user: AuthenticatedUser) {
+  findAll(
+    @Query() query: FloorQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.floorsService.findAll(query, user);
   }
 
@@ -52,7 +55,10 @@ export class FloorsController {
 
   @Get(':id/plan/image')
   @Permissions(PermissionsList.FLOORS_READ)
-  async planImage(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+  async planImage(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     const { stream, mime } = await this.floorsService.planImage(id, user);
     return new StreamableFile(stream, { type: mime, disposition: 'inline' });
   }
@@ -89,13 +95,21 @@ export class FloorsController {
 
   @Patch(':id')
   @Permissions(PermissionsList.FLOORS_UPDATE)
-  update(@Param('id') id: string, @Body() dto: UpdateFloorDto, @CurrentUser() user: AuthenticatedUser) {
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateFloorDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.floorsService.update(id, dto, user);
   }
 
   @Delete(':id')
   @Permissions(PermissionsList.FLOORS_DELETE)
-  remove(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser, @Query('permanent') permanent?: string) {
+  remove(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('permanent') permanent?: string,
+  ) {
     return this.floorsService.remove(id, user, permanent === 'true');
   }
 }

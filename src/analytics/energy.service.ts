@@ -6,12 +6,23 @@ import { TenancyService } from '../tenancy/tenancy.service';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { ReadingKind, tableFor } from '../readings/reading-tables';
 
-export const ENERGY_PERIODS = ['today', 'daily', 'weekly', 'monthly', 'yearly', 'cumulative'] as const;
+export const ENERGY_PERIODS = [
+  'today',
+  'daily',
+  'weekly',
+  'monthly',
+  'yearly',
+  'cumulative',
+] as const;
 export type EnergyPeriod = (typeof ENERGY_PERIODS)[number];
 
 // Live values are in the LiveData table, predicted values in PredictedData
 // (see readings/reading-tables.ts). Re-exported for older imports.
-export { LIVE_SOURCES, PREDICTED_SOURCES, isLiveSource } from '../readings/reading-tables';
+export {
+  LIVE_SOURCES,
+  PREDICTED_SOURCES,
+  isLiveSource,
+} from '../readings/reading-tables';
 
 /** Electricity / power parameters (kW) summed to estimate metered energy. */
 export const ENERGY_PARAMETER_FILTER = `p."unit" ILIKE 'kw' AND p."name" ~* '(electric|power)'`;
@@ -19,9 +30,12 @@ export const ENERGY_PARAMETER_FILTER = `p."unit" ILIKE 'kw' AND p."name" ~* '(el
 type Bucket = 'hour' | 'day' | 'week' | 'month' | 'year';
 
 const round = (value: number | null | undefined, digits = 2) =>
-  value === null || value === undefined || !Number.isFinite(value) ? null : Number(value.toFixed(digits));
+  value === null || value === undefined || !Number.isFinite(value)
+    ? null
+    : Number(value.toFixed(digits));
 
-const pct = (from: number, to: number) => (from ? round(((from - to) / from) * 100, 1) : null);
+const pct = (from: number, to: number) =>
+  from ? round(((from - to) / from) * 100, 1) : null;
 
 /**
  * Energy figures computed from the predicted model results already stored per
@@ -43,12 +57,20 @@ export class EnergyService {
     await this.tenancy.assertBuilding(user, buildingId);
     return this.prisma.building.findUniqueOrThrow({
       where: { id: buildingId },
-      select: { id: true, name: true, grossFloorArea: true, netFloorArea: true, timezone: true },
+      select: {
+        id: true,
+        name: true,
+        grossFloorArea: true,
+        netFloorArea: true,
+        timezone: true,
+      },
     });
   }
 
   private async dataRange(buildingId: string) {
-    const [row] = await this.prisma.$queryRaw<{ first: Date | null; last: Date | null }[]>`
+    const [row] = await this.prisma.$queryRaw<
+      { first: Date | null; last: Date | null }[]
+    >`
       SELECT MIN(r."recordedAt") AS first, MAX(r."recordedAt") AS last
       FROM "EnergyScenarioResult" r
       JOIN "EnergyScenario" s ON s."id" = r."scenarioId"
@@ -56,25 +78,53 @@ export class EnergyService {
     return { first: row?.first ?? null, last: row?.last ?? null };
   }
 
-  private window(period: EnergyPeriod, anchor: Date, first: Date): { from: Date; to: Date; bucket: Bucket } {
+  private window(
+    period: EnergyPeriod,
+    anchor: Date,
+    first: Date,
+  ): { from: Date; to: Date; bucket: Bucket } {
     const y = anchor.getUTCFullYear();
     const m = anchor.getUTCMonth();
     const d = anchor.getUTCDate();
     const end = new Date(anchor.getTime() + 1);
     switch (period) {
       case 'today':
-        return { from: new Date(Date.UTC(y, m, d)), to: new Date(Date.UTC(y, m, d + 1)), bucket: 'hour' };
+        return {
+          from: new Date(Date.UTC(y, m, d)),
+          to: new Date(Date.UTC(y, m, d + 1)),
+          bucket: 'hour',
+        };
       case 'daily':
-        return { from: new Date(Date.UTC(y, m, 1)), to: new Date(Date.UTC(y, m + 1, 1)), bucket: 'day' };
+        return {
+          from: new Date(Date.UTC(y, m, 1)),
+          to: new Date(Date.UTC(y, m + 1, 1)),
+          bucket: 'day',
+        };
       case 'weekly':
-        return { from: new Date(Date.UTC(y, m, d - 7 * 12)), to: end, bucket: 'week' };
+        return {
+          from: new Date(Date.UTC(y, m, d - 7 * 12)),
+          to: end,
+          bucket: 'week',
+        };
       case 'monthly':
-        return { from: new Date(Date.UTC(y, 0, 1)), to: new Date(Date.UTC(y + 1, 0, 1)), bucket: 'month' };
+        return {
+          from: new Date(Date.UTC(y, 0, 1)),
+          to: new Date(Date.UTC(y + 1, 0, 1)),
+          bucket: 'month',
+        };
       case 'yearly':
-        return { from: new Date(Date.UTC(first.getUTCFullYear(), 0, 1)), to: new Date(Date.UTC(y + 1, 0, 1)), bucket: 'year' };
+        return {
+          from: new Date(Date.UTC(first.getUTCFullYear(), 0, 1)),
+          to: new Date(Date.UTC(y + 1, 0, 1)),
+          bucket: 'year',
+        };
       case 'cumulative': {
         const spanDays = (anchor.getTime() - first.getTime()) / 86_400_000;
-        return { from: first, to: end, bucket: spanDays > 120 ? 'month' : spanDays > 14 ? 'week' : 'day' };
+        return {
+          from: first,
+          to: end,
+          bucket: spanDays > 120 ? 'month' : spanDays > 14 ? 'week' : 'day',
+        };
       }
     }
   }
@@ -94,8 +144,16 @@ export class EnergyService {
     return bucket === 'week' ? `w/c ${text}` : text;
   }
 
-  async summary(user: AuthenticatedUser, buildingId: string, periodInput?: string) {
-    const period = (ENERGY_PERIODS.includes(periodInput as EnergyPeriod) ? periodInput : 'monthly') as EnergyPeriod;
+  async summary(
+    user: AuthenticatedUser,
+    buildingId: string,
+    periodInput?: string,
+  ) {
+    const period = (
+      ENERGY_PERIODS.includes(periodInput as EnergyPeriod)
+        ? periodInput
+        : 'monthly'
+    ) as EnergyPeriod;
     const building = await this.building(user, buildingId);
     const area = building.grossFloorArea ?? building.netFloorArea ?? null;
     const range = await this.dataRange(buildingId);
@@ -109,7 +167,8 @@ export class EnergyService {
       live,
       calibrated: {
         available: false,
-        reason: 'No calibrated model results have been stored for this building yet.',
+        reason:
+          'No calibrated model results have been stored for this building yet.',
       },
     };
 
@@ -117,7 +176,8 @@ export class EnergyService {
       return {
         ...base,
         available: false,
-        reason: 'No predicted energy results (baseline / proposed) are stored for this building.',
+        reason:
+          'No predicted energy results (baseline / proposed) are stored for this building.',
         window: null,
         totals: null,
         annual: null,
@@ -145,7 +205,9 @@ export class EnergyService {
       GROUP BY 1, 2, 3
       ORDER BY 3`;
 
-    const peaks = await this.prisma.$queryRaw<{ scenario: string; peak: number }[]>`
+    const peaks = await this.prisma.$queryRaw<
+      { scenario: string; peak: number }[]
+    >`
       SELECT scenario, MAX(total)::float AS peak FROM (
         SELECT s."scenarioType" AS scenario, r."recordedAt", SUM(r."value") AS total
         FROM "EnergyScenarioResult" r
@@ -156,7 +218,9 @@ export class EnergyService {
       ) hourly GROUP BY scenario`;
 
     const anchorYear = range.last.getUTCFullYear();
-    const annualRows = await this.prisma.$queryRaw<{ scenario: string; kwh: number }[]>`
+    const annualRows = await this.prisma.$queryRaw<
+      { scenario: string; kwh: number }[]
+    >`
       SELECT s."scenarioType" AS scenario, SUM(r."value")::float AS kwh
       FROM "EnergyScenarioResult" r
       JOIN "EnergyScenario" s ON s."id" = r."scenarioId"
@@ -164,7 +228,9 @@ export class EnergyService {
         AND r."recordedAt" >= ${new Date(Date.UTC(anchorYear, 0, 1))} AND r."recordedAt" < ${new Date(Date.UTC(anchorYear + 1, 0, 1))}
       GROUP BY 1`;
 
-    const yearRows = await this.prisma.$queryRaw<{ year: number; scenario: string; kwh: number }[]>`
+    const yearRows = await this.prisma.$queryRaw<
+      { year: number; scenario: string; kwh: number }[]
+    >`
       SELECT EXTRACT(YEAR FROM r."recordedAt")::int AS year, s."scenarioType" AS scenario, SUM(r."value")::float AS kwh
       FROM "EnergyScenarioResult" r
       JOIN "EnergyScenario" s ON s."id" = r."scenarioId"
@@ -173,14 +239,31 @@ export class EnergyService {
 
     // ---- shape -----------------------------------------------------------
     const isBaseline = (s: string) => s.toUpperCase() === 'BASELINE';
-    const bucketMap = new Map<string, { bucket: Date; baselineKwh: number; proposedKwh: number }>();
-    const endUseMap = new Map<string, { name: string; baselineKwh: number; proposedKwh: number }>();
-    const endUseSeries = new Map<string, Map<string, { baselineKwh: number; proposedKwh: number }>>();
+    const bucketMap = new Map<
+      string,
+      { bucket: Date; baselineKwh: number; proposedKwh: number }
+    >();
+    const endUseMap = new Map<
+      string,
+      { name: string; baselineKwh: number; proposedKwh: number }
+    >();
+    const endUseSeries = new Map<
+      string,
+      Map<string, { baselineKwh: number; proposedKwh: number }>
+    >();
 
     for (const row of grouped) {
       const key = new Date(row.bucket).toISOString();
-      const point = bucketMap.get(key) ?? { bucket: new Date(row.bucket), baselineKwh: 0, proposedKwh: 0 };
-      const use = endUseMap.get(row.end_use) ?? { name: row.end_use, baselineKwh: 0, proposedKwh: 0 };
+      const point = bucketMap.get(key) ?? {
+        bucket: new Date(row.bucket),
+        baselineKwh: 0,
+        proposedKwh: 0,
+      };
+      const use = endUseMap.get(row.end_use) ?? {
+        name: row.end_use,
+        baselineKwh: 0,
+        proposedKwh: 0,
+      };
       const perUse = endUseSeries.get(row.end_use) ?? new Map();
       const usePoint = perUse.get(key) ?? { baselineKwh: 0, proposedKwh: 0 };
       if (isBaseline(row.scenario)) {
@@ -199,9 +282,16 @@ export class EnergyService {
     }
 
     // Live (Digital Twin) metered energy for the same window and buckets.
-    const liveMap = live.available ? await this.meteredEnergy(buildingId, from, to, bucket, 'LIVE') : new Map<string, number>();
+    const liveMap = live.available
+      ? await this.meteredEnergy(buildingId, from, to, bucket, 'LIVE')
+      : new Map<string, number>();
     for (const key of liveMap.keys()) {
-      if (!bucketMap.has(key)) bucketMap.set(key, { bucket: new Date(key), baselineKwh: 0, proposedKwh: 0 });
+      if (!bucketMap.has(key))
+        bucketMap.set(key, {
+          bucket: new Date(key),
+          baselineKwh: 0,
+          proposedKwh: 0,
+        });
     }
 
     let liveAnnual: number | null = null;
@@ -214,12 +304,22 @@ export class EnergyService {
         'year',
         'LIVE',
       );
-      liveAnnual = yearMap.size ? round([...yearMap.values()].reduce((sum, value) => sum + value, 0)) : null;
-      const hourly = await this.meteredEnergy(buildingId, from, to, 'hour', 'LIVE');
+      liveAnnual = yearMap.size
+        ? round([...yearMap.values()].reduce((sum, value) => sum + value, 0))
+        : null;
+      const hourly = await this.meteredEnergy(
+        buildingId,
+        from,
+        to,
+        'hour',
+        'LIVE',
+      );
       livePeak = hourly.size ? round(Math.max(...hourly.values())) : null;
     }
 
-    const points = [...bucketMap.values()].sort((a, b) => a.bucket.getTime() - b.bucket.getTime());
+    const points = [...bucketMap.values()].sort(
+      (a, b) => a.bucket.getTime() - b.bucket.getTime(),
+    );
     let runningBaseline = 0;
     let runningProposed = 0;
     let runningLive = 0;
@@ -235,7 +335,10 @@ export class EnergyService {
         baselineKwh: round(cumulative ? runningBaseline : point.baselineKwh),
         proposedKwh: round(cumulative ? runningProposed : point.proposedKwh),
         // Live = metered (Digital Twin). null where no live reading exists.
-        currentKwh: liveValue === undefined ? null : round(cumulative ? runningLive : liveValue),
+        currentKwh:
+          liveValue === undefined
+            ? null
+            : round(cumulative ? runningLive : liveValue),
         calibratedKwh: null as number | null,
       };
     });
@@ -250,18 +353,32 @@ export class EnergyService {
         baselineKwh: round(use.baselineKwh),
         proposedKwh: round(use.proposedKwh),
         savingsPercent: pct(use.baselineKwh, use.proposedKwh),
-        sharePercent: totalProposed ? round((use.proposedKwh / totalProposed) * 100, 1) : null,
+        sharePercent: totalProposed
+          ? round((use.proposedKwh / totalProposed) * 100, 1)
+          : null,
         proposedIntensity: area ? round(use.proposedKwh / area, 3) : null,
         baselineIntensity: area ? round(use.baselineKwh / area, 3) : null,
       }));
 
-    const annualBaseline = annualRows.filter((r) => isBaseline(r.scenario)).reduce((s, r) => s + r.kwh, 0);
-    const annualProposed = annualRows.filter((r) => !isBaseline(r.scenario)).reduce((s, r) => s + r.kwh, 0);
+    const annualBaseline = annualRows
+      .filter((r) => isBaseline(r.scenario))
+      .reduce((s, r) => s + r.kwh, 0);
+    const annualProposed = annualRows
+      .filter((r) => !isBaseline(r.scenario))
+      .reduce((s, r) => s + r.kwh, 0);
 
     const years = [...new Set(yearRows.map((row) => row.year))].map((year) => ({
       year,
-      baselineKwh: round(yearRows.filter((r) => r.year === year && isBaseline(r.scenario)).reduce((s, r) => s + r.kwh, 0)),
-      proposedKwh: round(yearRows.filter((r) => r.year === year && !isBaseline(r.scenario)).reduce((s, r) => s + r.kwh, 0)),
+      baselineKwh: round(
+        yearRows
+          .filter((r) => r.year === year && isBaseline(r.scenario))
+          .reduce((s, r) => s + r.kwh, 0),
+      ),
+      proposedKwh: round(
+        yearRows
+          .filter((r) => r.year === year && !isBaseline(r.scenario))
+          .reduce((s, r) => s + r.kwh, 0),
+      ),
     }));
 
     return {
@@ -275,7 +392,9 @@ export class EnergyService {
         savingsPercent: pct(totalBaseline, totalProposed),
         baselineIntensity: area ? round(totalBaseline / area, 3) : null,
         proposedIntensity: area ? round(totalProposed / area, 3) : null,
-        currentKwh: liveMap.size ? round([...liveMap.values()].reduce((sum, value) => sum + value, 0)) : null,
+        currentKwh: liveMap.size
+          ? round([...liveMap.values()].reduce((sum, value) => sum + value, 0))
+          : null,
         calibratedKwh: null,
       },
       annual: {
@@ -285,7 +404,10 @@ export class EnergyService {
         liveKwh: liveAnnual,
         savingsPercent: pct(annualBaseline, annualProposed),
         // Only part of the year may be modelled; say how much.
-        coveredFrom: range.first.getUTCFullYear() === anchorYear ? range.first : new Date(Date.UTC(anchorYear, 0, 1)),
+        coveredFrom:
+          range.first.getUTCFullYear() === anchorYear
+            ? range.first
+            : new Date(Date.UTC(anchorYear, 0, 1)),
         coveredTo: range.last,
       },
       peakDemandKw: {
@@ -319,16 +441,41 @@ export class EnergyService {
       select: { organizationId: true },
     });
     const station =
-      (await this.prisma.weatherStation.findFirst({ where: { buildingId, isActive: true } })) ??
       (await this.prisma.weatherStation.findFirst({
-        where: { organizationId: building.organizationId, buildingId: null, isActive: true },
+        where: { buildingId, isActive: true },
+      })) ??
+      (await this.prisma.weatherStation.findFirst({
+        where: {
+          organizationId: building.organizationId,
+          buildingId: null,
+          isActive: true,
+        },
       }));
 
-    if (!station) return { available: false, reason: 'No weather station is linked to this building.', station: null, parameters: [] };
+    if (!station)
+      return {
+        available: false,
+        reason: 'No weather station is linked to this building.',
+        station: null,
+        parameters: [],
+      };
 
-    const timeFilter = from && to ? Prisma.sql`AND w."recordedAt" >= ${from} AND w."recordedAt" < ${to}` : Prisma.empty;
+    const timeFilter =
+      from && to
+        ? Prisma.sql`AND w."recordedAt" >= ${from} AND w."recordedAt" < ${to}`
+        : Prisma.empty;
     const rows = await this.prisma.$queryRaw<
-      { parameter_id: string; name: string; unit: string | null; avg: number; min: number; max: number; latest: number; latest_at: Date; count: number }[]
+      {
+        parameter_id: string;
+        name: string;
+        unit: string | null;
+        avg: number;
+        min: number;
+        max: number;
+        latest: number;
+        latest_at: Date;
+        count: number;
+      }[]
     >`
       SELECT p."id" AS parameter_id, p."name", p."unit",
              AVG(w."value")::float AS avg, MIN(w."value")::float AS min, MAX(w."value")::float AS max,
@@ -343,7 +490,11 @@ export class EnergyService {
     return {
       available: rows.length > 0,
       reason: rows.length ? null : 'No weather readings in this period.',
-      station: { id: station.id, name: station.name, sourceName: station.sourceName },
+      station: {
+        id: station.id,
+        name: station.name,
+        sourceName: station.sourceName,
+      },
       parameters: rows.map((row) => ({
         parameterId: row.parameter_id,
         name: row.name,
@@ -363,7 +514,14 @@ export class EnergyService {
    * power parameter (kW) per device/equipment, summed. kind LIVE reads the
    * LiveData table, PREDICTED the PredictedData table.
    */
-  async meteredEnergy(buildingId: string, from: Date, to: Date, bucket: string, kind: ReadingKind = 'LIVE', endUseId?: string | null) {
+  async meteredEnergy(
+    buildingId: string,
+    from: Date,
+    to: Date,
+    bucket: string,
+    kind: ReadingKind = 'LIVE',
+    endUseId?: string | null,
+  ) {
     // A reading counts as energy when its item/parameter mapping is flagged as an
     // energy meter, or (for unmapped data) when it is an electric power value in kW.
     const endUseFilter = endUseId
@@ -386,11 +544,26 @@ export class EnergyService {
       ) hourly
       GROUP BY 1
       ORDER BY 1`;
-    return new Map<string, number>(rows.map((row) => [new Date(row.bucket).toISOString(), Number(row.kwh)] as [string, number]));
+    return new Map<string, number>(
+      rows.map(
+        (row) =>
+          [new Date(row.bucket).toISOString(), Number(row.kwh)] as [
+            string,
+            number,
+          ],
+      ),
+    );
   }
 
   /** Predicted energy (kWh per bucket) for one scenario type. */
-  private async scenarioEnergy(buildingId: string, scenarioType: string, from: Date, to: Date, bucket: string, endUseId?: string | null) {
+  private async scenarioEnergy(
+    buildingId: string,
+    scenarioType: string,
+    from: Date,
+    to: Date,
+    bucket: string,
+    endUseId?: string | null,
+  ) {
     const rows = await this.prisma.$queryRaw<{ bucket: Date; kwh: number }[]>`
       SELECT date_trunc(${bucket}::text, r."recordedAt") AS bucket, SUM(r."value")::float AS kwh
       FROM "EnergyScenarioResult" r
@@ -399,7 +572,15 @@ export class EnergyService {
         AND r."periodType" = 'HOURLY' AND r."recordedAt" >= ${from} AND r."recordedAt" < ${to}
         ${endUseId ? Prisma.sql`AND r."endUseId" = ${endUseId}` : Prisma.empty}
       GROUP BY 1 ORDER BY 1`;
-    return new Map<string, number>(rows.map((row) => [new Date(row.bucket).toISOString(), Number(row.kwh)] as [string, number]));
+    return new Map<string, number>(
+      rows.map(
+        (row) =>
+          [new Date(row.bucket).toISOString(), Number(row.kwh)] as [
+            string,
+            number,
+          ],
+      ),
+    );
   }
 
   /** Years that have live or predicted energy data for the building. */
@@ -409,7 +590,9 @@ export class EnergyService {
       FROM "EnergyScenarioResult" r JOIN "EnergyScenario" s ON s."id" = r."scenarioId"
       WHERE s."buildingId" = ${buildingId} AND s."isActive" = true`;
     // Years that really have live data (one index lookup per year, no full scan).
-    const [span] = await this.prisma.$queryRaw<{ first: Date | null; last: Date | null }[]>`
+    const [span] = await this.prisma.$queryRaw<
+      { first: Date | null; last: Date | null }[]
+    >`
       SELECT MIN(t."recordedAt") AS first, MAX(t."recordedAt") AS last FROM "LiveData" t WHERE t."buildingId" = ${buildingId}`;
     const live: number[] = [];
     if (span?.first && span?.last) {
@@ -420,8 +603,14 @@ export class EnergyService {
         ORDER BY 1 DESC`;
       live.push(...rows.map((row) => Number(row.year)));
     }
-    const predicted = [...new Set<number>(predictedRows.map((r) => Number(r.year)))].sort((a, b) => b - a);
-    return { all: [...new Set<number>([...live, ...predicted])].sort((a, b) => b - a), live, predicted };
+    const predicted = [
+      ...new Set<number>(predictedRows.map((r) => Number(r.year))),
+    ].sort((a, b) => b - a);
+    return {
+      all: [...new Set<number>([...live, ...predicted])].sort((a, b) => b - a),
+      live,
+      predicted,
+    };
   }
 
   /**
@@ -434,18 +623,28 @@ export class EnergyService {
   async compare(
     user: AuthenticatedUser,
     buildingId: string,
-    input: { view?: string; date?: string; from?: string; to?: string; month?: string; years?: string; endUseId?: string },
+    input: {
+      view?: string;
+      date?: string;
+      from?: string;
+      to?: string;
+      month?: string;
+      years?: string;
+      endUseId?: string;
+    },
   ) {
     await this.building(user, buildingId);
     const view = (input.view ?? 'month') as 'day' | 'range' | 'month' | 'year';
-    if (!['day', 'range', 'month', 'year'].includes(view)) throw new BadRequestException('view must be day, range, month or year.');
+    if (!['day', 'range', 'month', 'year'].includes(view))
+      throw new BadRequestException('view must be day, range, month or year.');
     const available = await this.energyYears(buildingId);
     let years: number[] = (input.years ?? '')
       .split(',')
       .map((y) => Number(y.trim()))
       .filter((y) => Number.isInteger(y) && y > 1990 && y < 2200);
     if (!years.length) years = available.all.slice(0, 3);
-    if (years.length > 10) throw new BadRequestException('Compare at most 10 years.');
+    if (years.length > 10)
+      throw new BadRequestException('Compare at most 10 years.');
 
     const md = (value: string | undefined, name: string) => {
       const match = (value ?? '').match(/^(\d{1,2})-(\d{1,2})$/);
@@ -455,7 +654,20 @@ export class EnergyService {
 
     const HOUR = 3_600_000;
     const DAY = 24 * HOUR;
-    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const MONTHS = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
 
     // Window for a given year + x-axis definition.
     let bucket: 'hour' | 'day' | 'month';
@@ -465,7 +677,10 @@ export class EnergyService {
     if (view === 'day') {
       const d = md(input.date, 'date');
       bucket = 'hour';
-      labels = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
+      labels = Array.from(
+        { length: 24 },
+        (_, h) => `${String(h).padStart(2, '0')}:00`,
+      );
       windowFor = (year) => {
         const from = new Date(Date.UTC(year, d.month, d.day));
         if (from.getUTCMonth() !== d.month) return null; // 29 Feb in a non-leap year
@@ -475,10 +690,16 @@ export class EnergyService {
       const a = md(input.from, 'from');
       const b = md(input.to, 'to');
       const wraps = b.month < a.month || (b.month === a.month && b.day < a.day);
-      const spanDays = (year: number) => Math.round((Date.UTC(year + (wraps ? 1 : 0), b.month, b.day) - Date.UTC(year, a.month, a.day)) / DAY) + 1;
+      const spanDays = (year: number) =>
+        Math.round(
+          (Date.UTC(year + (wraps ? 1 : 0), b.month, b.day) -
+            Date.UTC(year, a.month, a.day)) /
+            DAY,
+        ) + 1;
       const refYear = years[0] ?? new Date().getUTCFullYear();
       const days = spanDays(refYear);
-      if (days > 370) throw new BadRequestException('A range can cover at most one year.');
+      if (days > 370)
+        throw new BadRequestException('A range can cover at most one year.');
       bucket = days <= 2 ? 'hour' : 'day';
       const ref = Date.UTC(refYear, a.month, a.day);
       labels =
@@ -497,20 +718,32 @@ export class EnergyService {
       };
     } else if (view === 'month') {
       const month = Number(input.month ?? new Date().getUTCMonth() + 1) - 1;
-      if (!(month >= 0 && month <= 11)) throw new BadRequestException('month must be 1-12.');
+      if (!(month >= 0 && month <= 11))
+        throw new BadRequestException('month must be 1-12.');
       bucket = 'day';
       labels = Array.from({ length: 31 }, (_, i) => String(i + 1));
-      windowFor = (year) => ({ from: new Date(Date.UTC(year, month, 1)), to: new Date(Date.UTC(year, month + 1, 1)) });
+      windowFor = (year) => ({
+        from: new Date(Date.UTC(year, month, 1)),
+        to: new Date(Date.UTC(year, month + 1, 1)),
+      });
     } else {
       bucket = 'month';
       labels = MONTHS;
-      windowFor = (year) => ({ from: new Date(Date.UTC(year, 0, 1)), to: new Date(Date.UTC(year + 1, 0, 1)) });
+      windowFor = (year) => ({
+        from: new Date(Date.UTC(year, 0, 1)),
+        to: new Date(Date.UTC(year + 1, 0, 1)),
+      });
     }
 
     const indexOf = (time: Date, from: Date) =>
       bucket === 'month'
-        ? (time.getUTCFullYear() - from.getUTCFullYear()) * 12 + time.getUTCMonth() - from.getUTCMonth()
-        : Math.round((time.getTime() - from.getTime()) / (bucket === 'hour' ? HOUR : DAY));
+        ? (time.getUTCFullYear() - from.getUTCFullYear()) * 12 +
+          time.getUTCMonth() -
+          from.getUTCMonth()
+        : Math.round(
+            (time.getTime() - from.getTime()) /
+              (bucket === 'hour' ? HOUR : DAY),
+          );
 
     const toSeries = (map: Map<string, number>, from: Date) => {
       const values: (number | null)[] = labels.map(() => null);
@@ -522,7 +755,9 @@ export class EnergyService {
     };
     const total = (values: (number | null)[]) => {
       const present = values.filter((v): v is number => v !== null);
-      return present.length ? round(present.reduce((sum, v) => sum + v, 0)) : null;
+      return present.length
+        ? round(present.reduce((sum, v) => sum + v, 0))
+        : null;
     };
 
     type YearSeries = {
@@ -532,40 +767,93 @@ export class EnergyService {
       live: (number | null)[];
       predicted: (number | null)[];
       baseline: (number | null)[];
-      totals: { live: number | null; predicted: number | null; baseline: number | null };
+      totals: {
+        live: number | null;
+        predicted: number | null;
+        baseline: number | null;
+      };
     };
     const series: YearSeries[] = [];
     for (const year of [...new Set(years)].sort((a, b) => b - a)) {
       const window = windowFor(year);
       if (!window) {
-        series.push({ year, from: null, to: null, live: labels.map(() => null), predicted: labels.map(() => null), baseline: labels.map(() => null), totals: { live: null, predicted: null, baseline: null } });
+        series.push({
+          year,
+          from: null,
+          to: null,
+          live: labels.map(() => null),
+          predicted: labels.map(() => null),
+          baseline: labels.map(() => null),
+          totals: { live: null, predicted: null, baseline: null },
+        });
         continue;
       }
       const [live, predicted, baseline] = await Promise.all([
-        this.meteredEnergy(buildingId, window.from, window.to, bucket, 'LIVE', input.endUseId),
-        this.scenarioEnergy(buildingId, 'PROPOSED', window.from, window.to, bucket, input.endUseId),
-        this.scenarioEnergy(buildingId, 'BASELINE', window.from, window.to, bucket, input.endUseId),
+        this.meteredEnergy(
+          buildingId,
+          window.from,
+          window.to,
+          bucket,
+          'LIVE',
+          input.endUseId,
+        ),
+        this.scenarioEnergy(
+          buildingId,
+          'PROPOSED',
+          window.from,
+          window.to,
+          bucket,
+          input.endUseId,
+        ),
+        this.scenarioEnergy(
+          buildingId,
+          'BASELINE',
+          window.from,
+          window.to,
+          bucket,
+          input.endUseId,
+        ),
       ]);
       const l = toSeries(live, window.from);
       const p = toSeries(predicted, window.from);
       const b = toSeries(baseline, window.from);
-      series.push({ year, from: window.from, to: window.to, live: l, predicted: p, baseline: b, totals: { live: total(l), predicted: total(p), baseline: total(b) } });
+      series.push({
+        year,
+        from: window.from,
+        to: window.to,
+        live: l,
+        predicted: p,
+        baseline: b,
+        totals: { live: total(l), predicted: total(p), baseline: total(b) },
+      });
     }
 
-    return { buildingId, view, bucket, unit: 'kWh', labels, availableYears: available, series };
+    return {
+      buildingId,
+      view,
+      bucket,
+      unit: 'kWh',
+      labels,
+      availableYears: available,
+      series,
+    };
   }
 
   /** Whether any live (BMS) data exists for the building. */
   async liveStatus(buildingId: string) {
     // Count is capped so the check stays fast on years of minute data.
-    const [row] = await this.prisma.$queryRaw<{ count: number; latest: Date | null }[]>`
+    const [row] = await this.prisma.$queryRaw<
+      { count: number; latest: Date | null }[]
+    >`
       SELECT (SELECT COUNT(*) FROM (SELECT 1 FROM "LiveData" t WHERE t."buildingId" = ${buildingId} LIMIT 1000000) c)::int AS count,
              (SELECT MAX(t."recordedAt") FROM "LiveData" t WHERE t."buildingId" = ${buildingId}) AS latest`;
     return {
       available: (row?.count ?? 0) > 0,
       readings: row?.count ?? 0,
       latestAt: row?.latest ?? null,
-      reason: row?.count ? null : 'Live BMS data is not connected yet. Figures shown are predicted (model) values.',
+      reason: row?.count
+        ? null
+        : 'Live BMS data is not connected yet. Figures shown are predicted (model) values.',
     };
   }
 }

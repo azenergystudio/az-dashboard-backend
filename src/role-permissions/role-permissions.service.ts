@@ -12,9 +12,7 @@ import { AddRolePermissionDto } from './dto/add-role-permissions.dto';
 
 @Injectable()
 export class RolePermissionsService {
-  constructor(
-    private readonly prisma: PrismaService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private async validateRole(roleId: string) {
     const role = await this.prisma.role.findUnique({
@@ -29,9 +27,7 @@ export class RolePermissionsService {
     });
 
     if (!role) {
-      throw new NotFoundException(
-        `Role with ID "${roleId}" not found`,
-      );
+      throw new NotFoundException(`Role with ID "${roleId}" not found`);
     }
 
     if (!role.isActive) {
@@ -43,43 +39,32 @@ export class RolePermissionsService {
     return role;
   }
 
-  private async validatePermissions(
-    permissionIds: string[],
-  ) {
+  private async validatePermissions(permissionIds: string[]) {
     const uniqueIds = new Set(permissionIds);
 
     if (uniqueIds.size !== permissionIds.length) {
-      throw new BadRequestException(
-        'Duplicate permission IDs are not allowed',
-      );
+      throw new BadRequestException('Duplicate permission IDs are not allowed');
     }
 
     if (!permissionIds.length) {
       return;
     }
 
-    const permissions =
-      await this.prisma.permission.findMany({
-        where: {
-          id: {
-            in: permissionIds,
-          },
-          isActive: true,
+    const permissions = await this.prisma.permission.findMany({
+      where: {
+        id: {
+          in: permissionIds,
         },
-        select: {
-          id: true,
-        },
-      });
+        isActive: true,
+      },
+      select: {
+        id: true,
+      },
+    });
 
-    const foundIds = new Set(
-      permissions.map(
-        (permission) => permission.id,
-      ),
-    );
+    const foundIds = new Set(permissions.map((permission) => permission.id));
 
-    const invalidIds = permissionIds.filter(
-      (id) => !foundIds.has(id),
-    );
+    const invalidIds = permissionIds.filter((id) => !foundIds.has(id));
 
     if (invalidIds.length) {
       throw new BadRequestException(
@@ -118,25 +103,19 @@ export class RolePermissionsService {
     });
   }
 
-  async addPermission(
-    roleId: string,
-    dto: AddRolePermissionDto,
-  ) {
+  async addPermission(roleId: string, dto: AddRolePermissionDto) {
     await this.validateRole(roleId);
 
-    await this.validatePermissions([
-      dto.permissionId,
-    ]);
+    await this.validatePermissions([dto.permissionId]);
 
-    const existing =
-      await this.prisma.rolePermission.findUnique({
-        where: {
-          roleId_permissionId: {
-            roleId,
-            permissionId: dto.permissionId,
-          },
+    const existing = await this.prisma.rolePermission.findUnique({
+      where: {
+        roleId_permissionId: {
+          roleId,
+          permissionId: dto.permissionId,
         },
-      });
+      },
+    });
 
     if (existing) {
       throw new ConflictException(
@@ -156,53 +135,40 @@ export class RolePermissionsService {
     });
   }
 
-  async replacePermissions(
-    roleId: string,
-    dto: UpdateRolePermissionsDto,
-  ) {
+  async replacePermissions(roleId: string, dto: UpdateRolePermissionsDto) {
     await this.validateRole(roleId);
 
-    await this.validatePermissions(
-      dto.permissionIds,
-    );
+    await this.validatePermissions(dto.permissionIds);
 
-    await this.prisma.$transaction(
-      async (tx) => {
-        await tx.rolePermission.deleteMany({
-          where: {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.rolePermission.deleteMany({
+        where: {
+          roleId,
+        },
+      });
+
+      if (dto.permissionIds.length) {
+        await tx.rolePermission.createMany({
+          data: dto.permissionIds.map((permissionId) => ({
             roleId,
-          },
+            permissionId,
+          })),
         });
-
-        if (dto.permissionIds.length) {
-          await tx.rolePermission.createMany({
-            data: dto.permissionIds.map(
-              (permissionId) => ({
-                roleId,
-                permissionId,
-              }),
-            ),
-          });
-        }
-      },
-    );
+      }
+    });
 
     return this.findByRole(roleId);
   }
 
-  async removePermission(
-    roleId: string,
-    permissionId: string,
-  ) {
-    const mapping =
-      await this.prisma.rolePermission.findUnique({
-        where: {
-          roleId_permissionId: {
-            roleId,
-            permissionId,
-          },
+  async removePermission(roleId: string, permissionId: string) {
+    const mapping = await this.prisma.rolePermission.findUnique({
+      where: {
+        roleId_permissionId: {
+          roleId,
+          permissionId,
         },
-      });
+      },
+    });
 
     if (!mapping) {
       throw new NotFoundException(

@@ -6,7 +6,10 @@ import { buildPrismaQuery } from 'src/common/utils/prisma-query.util';
 import { prismaPaginate } from 'src/common/utils/prisma-pagination';
 import { AuthenticatedUser } from 'src/auth/interfaces/authenticated-user.interface';
 import { TenancyService } from 'src/tenancy/tenancy.service';
-import { applyLocationFilters, roomLocationSelect } from 'src/devices/devices.service';
+import {
+  applyLocationFilters,
+  roomLocationSelect,
+} from 'src/devices/devices.service';
 import { CreateEquipmentDto } from './dto/create-equipments.dto';
 import { UpdateEquipmentDto } from './dto/update-equipments.dto';
 import { EquipmentQueryDto } from './dto/equipments-query.dto';
@@ -14,7 +17,9 @@ import { EquipmentQueryDto } from './dto/equipments-query.dto';
 const equipmentInclude = {
   equipmentType: { select: { id: true, name: true } },
   room: { select: roomLocationSelect },
-  connectedRooms: { select: { room: { select: { id: true, name: true, roomNumber: true } } } },
+  connectedRooms: {
+    select: { room: { select: { id: true, name: true, roomNumber: true } } },
+  },
 } as const;
 
 @Injectable()
@@ -25,7 +30,10 @@ export class EquipmentsService {
   ) {}
 
   private async assertType(id: string) {
-    const type = await this.prisma.equipmentType.findUnique({ where: { id }, select: { id: true } });
+    const type = await this.prisma.equipmentType.findUnique({
+      where: { id },
+      select: { id: true },
+    });
     if (!type) throw new NotFoundException('Equipment type not found');
   }
 
@@ -50,7 +58,13 @@ export class EquipmentsService {
   }
 
   async findAll(query: EquipmentQueryDto, user: AuthenticatedUser) {
-    const prismaQuery = buildPrismaQuery(query, ['tag', 'name', 'manufacturer', 'model', 'serialNumber']);
+    const prismaQuery = buildPrismaQuery(query, [
+      'tag',
+      'name',
+      'manufacturer',
+      'model',
+      'serialNumber',
+    ]);
     const where: Record<string, any> = {
       ...prismaQuery.where,
       ...this.tenancy.inRoomWhere(user, query.organizationId),
@@ -59,7 +73,11 @@ export class EquipmentsService {
     if (query.equipmentTypeId) where.equipmentTypeId = query.equipmentTypeId;
     if (query.isActive !== undefined) where.isActive = query.isActive;
 
-    return prismaPaginate(this.prisma, this.prisma.equipment, { ...prismaQuery, where, include: equipmentInclude });
+    return prismaPaginate(this.prisma, this.prisma.equipment, {
+      ...prismaQuery,
+      where,
+      include: equipmentInclude,
+    });
   }
 
   async findOne(id: string, user: AuthenticatedUser) {
@@ -67,8 +85,18 @@ export class EquipmentsService {
       where: { id, ...this.tenancy.inRoomWhere(user) },
       include: {
         ...equipmentInclude,
-        devices: { include: { device: { select: { id: true, tag: true, name: true, serialNumber: true } } } },
-        connectedRooms: { include: { room: { select: { id: true, name: true, roomNumber: true } } } },
+        devices: {
+          include: {
+            device: {
+              select: { id: true, tag: true, name: true, serialNumber: true },
+            },
+          },
+        },
+        connectedRooms: {
+          include: {
+            room: { select: { id: true, name: true, roomNumber: true } },
+          },
+        },
       },
     });
     if (!equipment) throw new NotFoundException('Equipment not found');
@@ -85,10 +113,16 @@ export class EquipmentsService {
       data: {
         ...(dto.tag !== undefined && { tag: dto.tag }),
         ...(dto.name !== undefined && { name: dto.name }),
-        ...(dto.manufacturer !== undefined && { manufacturer: dto.manufacturer }),
+        ...(dto.manufacturer !== undefined && {
+          manufacturer: dto.manufacturer,
+        }),
         ...(dto.model !== undefined && { model: dto.model }),
-        ...(dto.serialNumber !== undefined && { serialNumber: dto.serialNumber }),
-        ...(dto.equipmentTypeId !== undefined && { equipmentTypeId: dto.equipmentTypeId }),
+        ...(dto.serialNumber !== undefined && {
+          serialNumber: dto.serialNumber,
+        }),
+        ...(dto.equipmentTypeId !== undefined && {
+          equipmentTypeId: dto.equipmentTypeId,
+        }),
         ...(dto.roomId !== undefined && { roomId: dto.roomId }),
         ...(dto.isActive !== undefined && { isActive: dto.isActive }),
       },
@@ -102,8 +136,15 @@ export class EquipmentsService {
    */
   async remove(id: string, user: AuthenticatedUser, permanent = false) {
     await this.findOne(id, user);
-    if (permanent) await this.tenancy.assertMayDeletePermanently(user, { entityId: id });
-    if (permanent) return this.prisma.equipment.delete({ where: { id } }).then(() => ({ id, deleted: true }));
-    return this.prisma.equipment.update({ where: { id }, data: { isActive: false } });
+    if (permanent)
+      await this.tenancy.assertMayDeletePermanently(user, { entityId: id });
+    if (permanent)
+      return this.prisma.equipment
+        .delete({ where: { id } })
+        .then(() => ({ id, deleted: true }));
+    return this.prisma.equipment.update({
+      where: { id },
+      data: { isActive: false },
+    });
   }
 }

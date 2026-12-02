@@ -16,9 +16,7 @@ import { getNextSeqNo } from '../common/utils/sequence.util';
 
 @Injectable()
 export class DeploymentService {
-  constructor(
-    private readonly prisma: PrismaService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   private generateSlug(name: string) {
     return name
@@ -31,42 +29,31 @@ export class DeploymentService {
   async create(dto: CreateDeploymentDto) {
     const name = dto.name.trim();
 
-    const slug =
-      dto.slug?.trim().toLowerCase() ||
-      this.generateSlug(name);
+    const slug = dto.slug?.trim().toLowerCase() || this.generateSlug(name);
 
-    const existingSlug =
-      await this.prisma.deployment.findUnique({
-        where: {
-          slug,
-        },
-      });
+    const existingSlug = await this.prisma.deployment.findUnique({
+      where: {
+        slug,
+      },
+    });
 
     if (existingSlug) {
-      throw new ConflictException(
-        'Deployment slug already exists',
-      );
+      throw new ConflictException('Deployment slug already exists');
     }
 
     if (dto.organizationId) {
-      const organization =
-        await this.prisma.organization.findUnique({
-          where: {
-            id: dto.organizationId,
-          },
-        });
+      const organization = await this.prisma.organization.findUnique({
+        where: {
+          id: dto.organizationId,
+        },
+      });
 
       if (!organization) {
-        throw new NotFoundException(
-          'Organization not found',
-        );
+        throw new NotFoundException('Organization not found');
       }
     }
 
-    const seqNo = await getNextSeqNo(
-      this.prisma,
-      'deployment',
-    );
+    const seqNo = await getNextSeqNo(this.prisma, 'deployment');
 
     return this.prisma.deployment.create({
       data: {
@@ -74,8 +61,7 @@ export class DeploymentService {
         name,
         slug,
         organizationId: dto.organizationId,
-        environment:
-          dto.environment?.trim() || 'production',
+        environment: dto.environment?.trim() || 'production',
       },
       include: {
         organization: {
@@ -90,14 +76,11 @@ export class DeploymentService {
   }
 
   async findAll(query: DeploymentQueryDto) {
-    const prismaQuery = buildPrismaQuery(
-      query,
-      [
-        'name',
-        'slug',
-        'environment',
-      ],
-    );
+    const prismaQuery = buildPrismaQuery(query, [
+      'name',
+      'slug',
+      'environment',
+    ]);
 
     const where = {
       ...prismaQuery.where,
@@ -115,48 +98,10 @@ export class DeploymentService {
       }),
     };
 
-    const [data, total] =
-      await this.prisma.$transaction([
-        this.prisma.deployment.findMany({
-          ...prismaQuery,
-          where,
-          include: {
-            organization: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
-            configuration: {
-              select: {
-                id: true,
-                version: true,
-                createdAt: true,
-                updatedAt: true,
-              },
-            },
-          },
-        }),
-
-        this.prisma.deployment.count({
-          where,
-        }),
-      ]);
-
-    return paginate(
-      data,
-      total,
-      query.page,
-      query.limit,
-    );
-  }
-
-  async findOne(id: string) {
-    const deployment =
-      await this.prisma.deployment.findUnique({
-        where: {
-          id,
-        },
+    const [data, total] = await this.prisma.$transaction([
+      this.prisma.deployment.findMany({
+        ...prismaQuery,
+        where,
         include: {
           organization: {
             select: {
@@ -164,59 +109,79 @@ export class DeploymentService {
               name: true,
             },
           },
-          configuration: true,
+          configuration: {
+            select: {
+              id: true,
+              version: true,
+              createdAt: true,
+              updatedAt: true,
+            },
+          },
         },
-      });
+      }),
+
+      this.prisma.deployment.count({
+        where,
+      }),
+    ]);
+
+    return paginate(data, total, query.page, query.limit);
+  }
+
+  async findOne(id: string) {
+    const deployment = await this.prisma.deployment.findUnique({
+      where: {
+        id,
+      },
+      include: {
+        organization: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        configuration: true,
+      },
+    });
 
     if (!deployment) {
-      throw new NotFoundException(
-        'Deployment not found',
-      );
+      throw new NotFoundException('Deployment not found');
     }
 
     return deployment;
   }
 
-  async update(
-    id: string,
-    dto: UpdateDeploymentDto,
-  ) {
+  async update(id: string, dto: UpdateDeploymentDto) {
     await this.findOne(id);
 
     if (dto.slug) {
       const slug = dto.slug.trim().toLowerCase();
 
-      const existing =
-        await this.prisma.deployment.findFirst({
-          where: {
-            slug,
-            NOT: {
-              id,
-            },
+      const existing = await this.prisma.deployment.findFirst({
+        where: {
+          slug,
+          NOT: {
+            id,
           },
-        });
+        },
+      });
 
       if (existing) {
-        throw new ConflictException(
-          'Deployment slug already exists',
-        );
+        throw new ConflictException('Deployment slug already exists');
       }
 
       dto.slug = slug;
     }
 
     if (dto.organizationId) {
-      const organization =
-        await this.prisma.organization.findUnique({
-          where: {
-            id: dto.organizationId,
-          },
-        });
+      const organization = await this.prisma.organization.findUnique({
+        where: {
+          id: dto.organizationId,
+        },
+      });
 
       if (!organization) {
-        throw new NotFoundException(
-          'Organization not found',
-        );
+        throw new NotFoundException('Organization not found');
       }
     }
 

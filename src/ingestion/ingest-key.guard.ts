@@ -1,9 +1,15 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { createHash } from 'crypto';
 
 import { PrismaService } from '../prisma/prisma.service';
 
-export const hashKey = (key: string) => createHash('sha256').update(key).digest('hex');
+export const hashKey = (key: string) =>
+  createHash('sha256').update(key).digest('hex');
 
 /**
  * Authenticates live-data gateways with an ingestion key sent as
@@ -17,13 +23,26 @@ export class IngestKeyGuard implements CanActivate {
   async canActivate(context: ExecutionContext) {
     const request = context.switchToHttp().getRequest();
     const header = (request.headers['x-api-key'] as string) || '';
-    const bearer = ((request.headers['authorization'] as string) || '').replace(/^Bearer\s+/i, '');
+    const bearer = ((request.headers['authorization'] as string) || '').replace(
+      /^Bearer\s+/i,
+      '',
+    );
     const key = (header || bearer).trim();
-    if (!key.startsWith('azk_')) throw new UnauthorizedException('Send an ingestion key in the X-Api-Key header.');
-    const record = await (this.prisma as any).ingestionKey.findUnique({ where: { keyHash: hashKey(key) } });
-    if (!record || !record.isActive || record.revokedAt) throw new UnauthorizedException('Invalid or revoked ingestion key.');
-    const organization = await this.prisma.organization.findUnique({ where: { id: record.organizationId }, select: { isActive: true } });
-    if (!organization?.isActive) throw new UnauthorizedException('Organization is inactive.');
+    if (!key.startsWith('azk_'))
+      throw new UnauthorizedException(
+        'Send an ingestion key in the X-Api-Key header.',
+      );
+    const record = await (this.prisma as any).ingestionKey.findUnique({
+      where: { keyHash: hashKey(key) },
+    });
+    if (!record || !record.isActive || record.revokedAt)
+      throw new UnauthorizedException('Invalid or revoked ingestion key.');
+    const organization = await this.prisma.organization.findUnique({
+      where: { id: record.organizationId },
+      select: { isActive: true },
+    });
+    if (!organization?.isActive)
+      throw new UnauthorizedException('Organization is inactive.');
     request.ingestionKey = record;
     return true;
   }

@@ -23,19 +23,15 @@ export class UserPermissionsController {
   ) {}
 
   @Get()
-
   @SuperAdminOnly()
   findAll() {
     return this.userPermissionsService.findAll();
   }
 
   @Get(':userId')
-
   @SuperAdminOnly()
   findByUser(@Param('userId') userId: string) {
-    return this.userPermissionsService.findByUser(
-      userId,
-    );
+    return this.userPermissionsService.findByUser(userId);
   }
 
   @Post(':userId')
@@ -44,10 +40,7 @@ export class UserPermissionsController {
     @Param('userId') userId: string,
     @Body() dto: AddUserPermissionDto,
   ) {
-    return this.userPermissionsService.addPermission(
-      userId,
-      dto,
-    );
+    return this.userPermissionsService.addPermission(userId, dto);
   }
 
   @Put(':userId')
@@ -56,10 +49,7 @@ export class UserPermissionsController {
     @Param('userId') userId: string,
     @Body() dto: UpdateUserPermissionsDto,
   ) {
-    return this.userPermissionsService.replacePermissions(
-      userId,
-      dto,
-    );
+    return this.userPermissionsService.replacePermissions(userId, dto);
   }
 
   @Delete(':userId/:permissionId')
@@ -68,9 +58,6 @@ export class UserPermissionsController {
     @Param('userId') userId: string,
     @Param('permissionId') permissionId: string,
   ) {
-    return this.userPermissionsService.removePermission(
-      userId,
-      permissionId,
-    );
+    return this.userPermissionsService.removePermission(userId, permissionId);
   }
 }

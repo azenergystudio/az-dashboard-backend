@@ -4,7 +4,11 @@ import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { TenancyService } from '../tenancy/tenancy.service';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
-import { ALL_READINGS, LIVE_SOURCES, PREDICTED_SOURCES } from '../readings/reading-tables';
+import {
+  ALL_READINGS,
+  LIVE_SOURCES,
+  PREDICTED_SOURCES,
+} from '../readings/reading-tables';
 
 export type AlertSeverity = 'critical' | 'warning' | 'info';
 
@@ -55,8 +59,14 @@ export class AlertsService {
     if (!buildingId) throw new BadRequestException('buildingId is required.');
     await this.tenancy.assertBuilding(user, buildingId);
 
-    const warning = Number.isFinite(options.warning) && options.warning! > 0 ? options.warning! : 20;
-    const critical = Number.isFinite(options.critical) && options.critical! > warning ? options.critical! : Math.max(40, warning * 2);
+    const warning =
+      Number.isFinite(options.warning) && options.warning! > 0
+        ? options.warning!
+        : 20;
+    const critical =
+      Number.isFinite(options.critical) && options.critical! > warning
+        ? options.critical!
+        : Math.max(40, warning * 2);
     const limit = Math.min(Math.max(options.limit ?? 200, 1), 1000);
 
     const inBuilding = Prisma.sql`
@@ -109,7 +119,16 @@ export class AlertsService {
       LIMIT ${limit}`;
 
     const quality = await this.prisma.$queryRaw<
-      { entity_type: 'DEVICE' | 'EQUIPMENT'; entity_id: string; tag: string | null; room: string | null; parameter: string; quality: string; count: number; latest: Date }[]
+      {
+        entity_type: 'DEVICE' | 'EQUIPMENT';
+        entity_id: string;
+        tag: string | null;
+        room: string | null;
+        parameter: string;
+        quality: string;
+        count: number;
+        latest: Date;
+      }[]
     >`
       SELECT t."entityType" AS entity_type, t."entityId" AS entity_id,
              MAX(COALESCE(d."tag", e."tag")) AS tag, MAX(r."name") AS room, p."name" AS parameter,
@@ -124,7 +143,9 @@ export class AlertsService {
       ORDER BY latest DESC
       LIMIT 100`;
 
-    const [live] = await this.prisma.$queryRaw<{ count: number; latest: Date | null; predicted: number }[]>`
+    const [live] = await this.prisma.$queryRaw<
+      { count: number; latest: Date | null; predicted: number }[]
+    >`
       SELECT (SELECT COUNT(*) FROM (SELECT 1 FROM "LiveData" t WHERE t."buildingId" = ${buildingId} LIMIT 1000000) x)::int AS count,
              (SELECT MAX(t."recordedAt") FROM "LiveData" t WHERE t."buildingId" = ${buildingId}) AS latest,
              (SELECT COUNT(*) FROM (SELECT 1 FROM "PredictedData" t WHERE t."buildingId" = ${buildingId} LIMIT 1000000) x)::int AS predicted`;
@@ -140,7 +161,10 @@ export class AlertsService {
         message:
           'No live (BMS) readings have been received for this building yet, so predicted-vs-live comparisons cannot run. Alerts will appear here automatically once live data arrives.',
       });
-    } else if (live.latest && Date.now() - new Date(live.latest).getTime() > 24 * 3_600_000) {
+    } else if (
+      live.latest &&
+      Date.now() - new Date(live.latest).getTime() > 24 * 3_600_000
+    ) {
       items.push({
         id: 'stale-live-data',
         type: 'STALE_LIVE_DATA',
@@ -152,7 +176,8 @@ export class AlertsService {
     }
 
     for (const row of deviations) {
-      const severity: AlertSeverity = row.deviation >= critical ? 'critical' : 'warning';
+      const severity: AlertSeverity =
+        row.deviation >= critical ? 'critical' : 'warning';
       const direction = row.live > row.predicted ? 'above' : 'below';
       items.push({
         id: `dev:${row.entity_id}:${row.parameter}:${new Date(row.hour).toISOString()}`,
@@ -190,7 +215,8 @@ export class AlertsService {
       });
     }
 
-    const count = (severity: AlertSeverity) => items.filter((item) => item.severity === severity).length;
+    const count = (severity: AlertSeverity) =>
+      items.filter((item) => item.severity === severity).length;
 
     return {
       buildingId,

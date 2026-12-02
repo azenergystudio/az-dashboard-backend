@@ -1,5 +1,13 @@
 import { Type } from 'class-transformer';
-import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+} from 'class-validator';
 
 export class SetSupportAccessDto {
   @IsBoolean()
@@ -25,7 +33,9 @@ export class ActivityQueryDto {
   /** Matches who (email / name), the address or the record id. */
   @IsOptional() @IsString() search?: string;
   @IsOptional() @IsIn(['true', 'false']) success?: 'true' | 'false';
-  @IsOptional() @IsIn(['POST', 'PUT', 'PATCH', 'DELETE', 'GET']) method?: string;
+  @IsOptional()
+  @IsIn(['POST', 'PUT', 'PATCH', 'DELETE', 'GET'])
+  method?: string;
   @IsOptional() @IsString() resource?: string;
   @IsOptional() @IsIn(['asc', 'desc']) order?: 'asc' | 'desc';
 }

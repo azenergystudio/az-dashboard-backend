@@ -3,14 +3,9 @@ import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()
 export class SessionService {
-  constructor(
-    private readonly prisma: PrismaService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async create(
-    userId: string,
-    expiresAt: Date,
-  ) {
+  async create(userId: string, expiresAt: Date) {
     return this.prisma.userSession.create({
       data: {
         userId,
@@ -20,10 +15,7 @@ export class SessionService {
     });
   }
 
-  async updateRefreshToken(
-    sessionId: string,
-    hashedToken: string,
-  ) {
+  async updateRefreshToken(sessionId: string, hashedToken: string) {
     return this.prisma.userSession.update({
       where: {
         id: sessionId,
@@ -42,12 +34,12 @@ export class SessionService {
     });
   }
   async findByUser(userId: string) {
-  return this.prisma.userSession.findMany({
-    where: {
-      userId,
-    },
-  });
-}
+    return this.prisma.userSession.findMany({
+      where: {
+        userId,
+      },
+    });
+  }
 
   async delete(sessionId: string) {
     return this.prisma.userSession.delete({

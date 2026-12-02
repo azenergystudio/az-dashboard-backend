@@ -1,4 +1,13 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 
 import { DevicesService } from './devices.service';
 import { CreateDeviceDto } from './dto/create-device.dto';
@@ -21,7 +30,10 @@ export class DevicesController {
 
   @Get()
   @Permissions(PermissionsList.DEVICES_READ)
-  findAll(@Query() query: DeviceQueryDto, @CurrentUser() user: AuthenticatedUser) {
+  findAll(
+    @Query() query: DeviceQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.findAll(query, user);
   }
 
@@ -33,13 +45,21 @@ export class DevicesController {
 
   @Patch(':id')
   @Permissions(PermissionsList.DEVICES_UPDATE)
-  update(@Param('id') id: string, @Body() dto: UpdateDeviceDto, @CurrentUser() user: AuthenticatedUser) {
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateDeviceDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.update(id, dto, user);
   }
 
   @Delete(':id')
   @Permissions(PermissionsList.DEVICES_DELETE)
-  remove(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser, @Query('permanent') permanent?: string) {
+  remove(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('permanent') permanent?: string,
+  ) {
     return this.service.remove(id, user, permanent === 'true');
   }
 }

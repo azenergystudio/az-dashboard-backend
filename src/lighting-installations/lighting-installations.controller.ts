@@ -25,13 +25,19 @@ export class LightingInstallationsController {
 
   @Post()
   @Permissions(PermissionsList.LIGHTING_INSTALLATIONS_CREATE)
-  create(@Body() dto: CreateLightingInstallationDto, @CurrentUser() user: AuthenticatedUser) {
+  create(
+    @Body() dto: CreateLightingInstallationDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.lightingInstallationsService.create(dto, user);
   }
 
   @Get()
   @Permissions(PermissionsList.LIGHTING_INSTALLATIONS_READ)
-  findAll(@Query() query: LightingInstallationQueryDto, @CurrentUser() user: AuthenticatedUser) {
+  findAll(
+    @Query() query: LightingInstallationQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.lightingInstallationsService.findAll(query, user);
   }
 

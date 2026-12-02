@@ -1,4 +1,13 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 
 import { Permissions } from '../auth/decorators/permissions.decorator';
 import { PermissionsList } from 'src/auth/constants/permissions';
@@ -15,7 +24,10 @@ export class BuildingsController {
 
   @Get()
   @Permissions(PermissionsList.BUILDINGS_READ)
-  findAll(@Query() query: BuildingQueryDto, @CurrentUser() user: AuthenticatedUser) {
+  findAll(
+    @Query() query: BuildingQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.buildingsService.findAll(query, user);
   }
 
@@ -27,19 +39,30 @@ export class BuildingsController {
 
   @Post()
   @Permissions(PermissionsList.BUILDINGS_CREATE)
-  create(@Body() dto: CreateBuildingDto, @CurrentUser() user: AuthenticatedUser) {
+  create(
+    @Body() dto: CreateBuildingDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.buildingsService.create(dto, user);
   }
 
   @Patch(':id')
   @Permissions(PermissionsList.BUILDINGS_UPDATE)
-  update(@Param('id') id: string, @Body() dto: UpdateBuildingDto, @CurrentUser() user: AuthenticatedUser) {
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateBuildingDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.buildingsService.update(id, dto, user);
   }
 
   @Delete(':id')
   @Permissions(PermissionsList.BUILDINGS_DELETE)
-  remove(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser, @Query('permanent') permanent?: string) {
+  remove(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('permanent') permanent?: string,
+  ) {
     return this.buildingsService.remove(id, user, permanent === 'true');
   }
 }

@@ -21,7 +21,12 @@ export class RolesService {
     const allowed = isSuperAdmin(user)
       ? [ROLE_NAMES.SUPER_ADMIN, ROLE_NAMES.ORGANIZATION_ADMIN, ROLE_NAMES.USER]
       : user.roleName === ROLE_NAMES.ORGANIZATION_ADMIN
-        ? [...new Set([...ORG_ADMIN_ASSIGNABLE_ROLES, ROLE_NAMES.ORGANIZATION_ADMIN])]
+        ? [
+            ...new Set([
+              ...ORG_ADMIN_ASSIGNABLE_ROLES,
+              ROLE_NAMES.ORGANIZATION_ADMIN,
+            ]),
+          ]
         : [];
 
     const roles = await this.prisma.role.findMany({
@@ -29,14 +34,19 @@ export class RolesService {
       select: { id: true, name: true, description: true },
     });
 
-    const order = [ROLE_NAMES.SUPER_ADMIN, ROLE_NAMES.ORGANIZATION_ADMIN, ROLE_NAMES.USER] as string[];
+    const order = [
+      ROLE_NAMES.SUPER_ADMIN,
+      ROLE_NAMES.ORGANIZATION_ADMIN,
+      ROLE_NAMES.USER,
+    ] as string[];
     roles.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
 
     return {
       data: roles.map((role) => ({
         ...role,
         requiresOrganization: role.name !== ROLE_NAMES.SUPER_ADMIN,
-        canCreate: isSuperAdmin(user) || ORG_ADMIN_ASSIGNABLE_ROLES.includes(role.name),
+        canCreate:
+          isSuperAdmin(user) || ORG_ADMIN_ASSIGNABLE_ROLES.includes(role.name),
       })),
     };
   }

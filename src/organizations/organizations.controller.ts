@@ -1,4 +1,13 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 
 import { OrganizationsService } from './organizations.service';
 import { CreateOrganizationDto } from './dto/create-organization.dto';
@@ -20,7 +29,10 @@ export class OrganizationsController {
 
   /** Super admin: all organizations. Everyone else: only their own. */
   @Get()
-  findAll(@Query() query: OrganizationQueryDto, @CurrentUser() user: AuthenticatedUser) {
+  findAll(
+    @Query() query: OrganizationQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.organizationsService.findAll(query, user);
   }
 

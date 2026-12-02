@@ -24,13 +24,19 @@ export class ImportsController {
 
   @Post('preview')
   @Permissions(PermissionsList.IMPORTS_EXECUTE)
-  preview(@Body() dto: ImportRequestDto, @CurrentUser() user: AuthenticatedUser) {
+  preview(
+    @Body() dto: ImportRequestDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.importsService.preview(dto, user);
   }
 
   @Post('commit')
   @Permissions(PermissionsList.IMPORTS_EXECUTE)
-  commit(@Body() dto: ImportRequestDto, @CurrentUser() user: AuthenticatedUser) {
+  commit(
+    @Body() dto: ImportRequestDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.importsService.commit(dto, user);
   }
 }

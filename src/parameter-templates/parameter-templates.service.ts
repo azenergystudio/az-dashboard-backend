@@ -7,10 +7,7 @@ import {
 
 import { PrismaService } from '../prisma/prisma.service';
 
-import {
-  AssetKind,
-  Prisma,
-} from '../generated/prisma/client';
+import { AssetKind, Prisma } from '../generated/prisma/client';
 
 import { CreateParameterTemplateDto } from './dto/create-parameter-template.dto';
 import { UpdateParameterTemplateDto } from './dto/update-parameter-template.dto';
@@ -37,16 +34,12 @@ export class ParameterTemplatesService {
       displayOrder?: number;
     }>,
   ) {
-    const parameterIds = parameters.map(
-      (parameter) => parameter.parameterId,
-    );
+    const parameterIds = parameters.map((parameter) => parameter.parameterId);
 
     const uniqueParameterIds = new Set(parameterIds);
 
     if (uniqueParameterIds.size !== parameterIds.length) {
-      throw new BadRequestException(
-        'Duplicate parameters are not allowed',
-      );
+      throw new BadRequestException('Duplicate parameters are not allowed');
     }
 
     if (!parameterIds.length) {
@@ -65,13 +58,9 @@ export class ParameterTemplatesService {
       },
     });
 
-    const foundIds = new Set(
-      foundParameters.map((parameter) => parameter.id),
-    );
+    const foundIds = new Set(foundParameters.map((parameter) => parameter.id));
 
-    const missingOrInactive = parameterIds.filter(
-      (id) => !foundIds.has(id),
-    );
+    const missingOrInactive = parameterIds.filter((id) => !foundIds.has(id));
 
     if (missingOrInactive.length) {
       throw new BadRequestException(
@@ -116,10 +105,7 @@ export class ParameterTemplatesService {
 
     await this.validateParameters(parameters);
 
-    const seqNo = await getNextSeqNo(
-      this.prisma,
-      'parameterTemplate',
-    );
+    const seqNo = await getNextSeqNo(this.prisma, 'parameterTemplate');
 
     return this.prisma.parameterTemplate.create({
       data: {
@@ -140,10 +126,7 @@ export class ParameterTemplatesService {
   }
 
   async findAll(query: ParameterTemplateQueryDto) {
-    const prismaQuery = buildPrismaQuery(query, [
-      'name',
-      'description',
-    ]);
+    const prismaQuery = buildPrismaQuery(query, ['name', 'description']);
 
     const where: Prisma.ParameterTemplateWhereInput = {
       ...(prismaQuery.where ?? {}),
@@ -157,25 +140,20 @@ export class ParameterTemplatesService {
       where.isActive = query.isActive;
     }
 
-    return prismaPaginate(
-      this.prisma,
-      this.prisma.parameterTemplate,
-      {
-        ...prismaQuery,
-        where,
-        include: this.parameterInclude,
-      },
-    );
+    return prismaPaginate(this.prisma, this.prisma.parameterTemplate, {
+      ...prismaQuery,
+      where,
+      include: this.parameterInclude,
+    });
   }
 
   async findOne(id: string) {
-    const parameterTemplate =
-      await this.prisma.parameterTemplate.findUnique({
-        where: {
-          id,
-        },
-        include: this.parameterInclude,
-      });
+    const parameterTemplate = await this.prisma.parameterTemplate.findUnique({
+      where: {
+        id,
+      },
+      include: this.parameterInclude,
+    });
 
     if (!parameterTemplate) {
       throw new NotFoundException(
@@ -186,16 +164,12 @@ export class ParameterTemplatesService {
     return parameterTemplate;
   }
 
-  async update(
-    id: string,
-    dto: UpdateParameterTemplateDto,
-  ) {
-    const existing =
-      await this.prisma.parameterTemplate.findUnique({
-        where: {
-          id,
-        },
-      });
+  async update(id: string, dto: UpdateParameterTemplateDto) {
+    const existing = await this.prisma.parameterTemplate.findUnique({
+      where: {
+        id,
+      },
+    });
 
     if (!existing) {
       throw new NotFoundException(
@@ -204,12 +178,11 @@ export class ParameterTemplatesService {
     }
 
     if (dto.name && dto.name !== existing.name) {
-      const duplicate =
-        await this.prisma.parameterTemplate.findUnique({
-          where: {
-            name: dto.name,
-          },
-        });
+      const duplicate = await this.prisma.parameterTemplate.findUnique({
+        where: {
+          name: dto.name,
+        },
+      });
 
       if (duplicate) {
         throw new ConflictException(
@@ -245,16 +218,12 @@ export class ParameterTemplatesService {
     });
   }
 
-  async replaceParameters(
-    id: string,
-    dto: ReplaceTemplateParametersDto,
-  ) {
-    const parameterTemplate =
-      await this.prisma.parameterTemplate.findUnique({
-        where: {
-          id,
-        },
-      });
+  async replaceParameters(id: string, dto: ReplaceTemplateParametersDto) {
+    const parameterTemplate = await this.prisma.parameterTemplate.findUnique({
+      where: {
+        id,
+      },
+    });
 
     if (!parameterTemplate) {
       throw new NotFoundException(
@@ -287,12 +256,11 @@ export class ParameterTemplatesService {
 
   /** Deactivate (default) or delete permanently. Devices keep their parameters either way. */
   async remove(id: string, permanent = false) {
-    const existing =
-      await this.prisma.parameterTemplate.findUnique({
-        where: {
-          id,
-        },
-      });
+    const existing = await this.prisma.parameterTemplate.findUnique({
+      where: {
+        id,
+      },
+    });
 
     if (!existing) {
       throw new NotFoundException(
@@ -300,7 +268,10 @@ export class ParameterTemplatesService {
       );
     }
 
-    if (permanent) return this.prisma.parameterTemplate.delete({ where: { id } }).then(() => ({ id, deleted: true }));
+    if (permanent)
+      return this.prisma.parameterTemplate
+        .delete({ where: { id } })
+        .then(() => ({ id, deleted: true }));
 
     return this.prisma.parameterTemplate.update({
       where: {

@@ -64,7 +64,7 @@ export const PermissionsList = {
   LIGHTING_INSTALLATIONS_UPDATE: 'lighting-installations.update',
   LIGHTING_INSTALLATIONS_DELETE: 'lighting-installations.delete',
 
-    // Lighting
+  // Lighting
   LIGHTING_CREATE: 'lighting.create',
   LIGHTING_READ: 'lighting.read',
   LIGHTING_UPDATE: 'lighting.update',
@@ -77,7 +77,7 @@ export const PermissionsList = {
   PARAMETERS_DELETE: 'parameters.delete',
 
   //Permissions
-    PERMISSIONS_READ: 'permissions.read',
+  PERMISSIONS_READ: 'permissions.read',
 
   //Role Permissions
   ROLE_PERMISSIONS_READ: 'role-permissions.read',
@@ -105,7 +105,7 @@ export const PermissionsList = {
   REPORTS_READ: 'reports.read',
   REPORTS_EXPORT: 'reports.export',
 
-//   Sensors
+  //   Sensors
   SENSORS_CREATE: 'sensors.create',
   SENSORS_READ: 'sensors.read',
   SENSORS_UPDATE: 'sensors.update',

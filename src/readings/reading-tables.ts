@@ -12,11 +12,13 @@ export type ReadingKind = 'LIVE' | 'PREDICTED';
 export const LIVE_SOURCES = ['DIGITAL_TWIN', 'API'];
 export const PREDICTED_SOURCES = ['DIGITAL_DELIVERY', 'IMPORT', 'MANUAL'];
 export const isLiveSource = (source: string) => LIVE_SOURCES.includes(source);
-export const kindOfSource = (source: string): ReadingKind => (isLiveSource(source) ? 'LIVE' : 'PREDICTED');
+export const kindOfSource = (source: string): ReadingKind =>
+  isLiveSource(source) ? 'LIVE' : 'PREDICTED';
 
 export const LIVE_TABLE = Prisma.raw('"LiveData"');
 export const PREDICTED_TABLE = Prisma.raw('"PredictedData"');
-export const tableFor = (kind: ReadingKind) => (kind === 'LIVE' ? LIVE_TABLE : PREDICTED_TABLE);
+export const tableFor = (kind: ReadingKind) =>
+  kind === 'LIVE' ? LIVE_TABLE : PREDICTED_TABLE;
 
 /**
  * Both tables as one row set with a `kind` column, for the few queries that
@@ -59,7 +61,19 @@ export async function insertReadings(db: any, rows: ReadingRow[]) {
     source: row.source,
     ...(withQuality ? { quality: row.quality ?? 'GOOD' } : {}),
   });
-  if (live.length) inserted += (await db.liveData.createMany({ data: live.map((row) => shape(row, true)), skipDuplicates: true })).count;
-  if (predicted.length) inserted += (await db.predictedData.createMany({ data: predicted.map((row) => shape(row, false)), skipDuplicates: true })).count;
+  if (live.length)
+    inserted += (
+      await db.liveData.createMany({
+        data: live.map((row) => shape(row, true)),
+        skipDuplicates: true,
+      })
+    ).count;
+  if (predicted.length)
+    inserted += (
+      await db.predictedData.createMany({
+        data: predicted.map((row) => shape(row, false)),
+        skipDuplicates: true,
+      })
+    ).count;
   return inserted;
 }

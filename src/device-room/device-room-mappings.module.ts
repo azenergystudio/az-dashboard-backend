@@ -7,11 +7,7 @@ import { DeviceRoomMappingsService } from './device-room-mappings.service';
 
 @Module({
   imports: [PrismaModule],
-  controllers: [
-    DeviceRoomMappingsController,
-  ],
-  providers: [
-    DeviceRoomMappingsService,
-  ],
+  controllers: [DeviceRoomMappingsController],
+  providers: [DeviceRoomMappingsService],
 })
 export class DeviceRoomMappingsModule {}

@@ -20,9 +20,7 @@ import { PermissionsList } from 'src/auth/constants/permissions';
 
 @Controller('equipment-types')
 export class EquipmentTypesController {
-  constructor(
-    private readonly equipmentTypesService: EquipmentTypesService,
-  ) {}
+  constructor(private readonly equipmentTypesService: EquipmentTypesService) {}
 
   @Post()
   @Permissions(PermissionsList.EQUIPMENT_TYPES_CREATE)
@@ -44,10 +42,7 @@ export class EquipmentTypesController {
 
   @Patch(':id')
   @Permissions(PermissionsList.EQUIPMENT_TYPES_UPDATE)
-  update(
-    @Param('id') id: string,
-    @Body() dto: UpdateEquipmentTypeDto,
-  ) {
+  update(@Param('id') id: string, @Body() dto: UpdateEquipmentTypeDto) {
     return this.equipmentTypesService.update(id, dto);
   }
 

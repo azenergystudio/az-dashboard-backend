@@ -1,4 +1,8 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
@@ -30,7 +34,8 @@ export class SupportAccessService {
 
   /** Organizations a super admin may not open right now. */
   async lockedOrganizationIds(): Promise<string[]> {
-    if (this.cache && Date.now() - this.cache.at < CACHE_MS) return this.cache.ids;
+    if (this.cache && Date.now() - this.cache.at < CACHE_MS)
+      return this.cache.ids;
     const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT o."id" FROM "Organization" o
       WHERE EXISTS (
@@ -45,16 +50,30 @@ export class SupportAccessService {
   async status(organizationId: string) {
     const organization = await this.prisma.organization.findUnique({
       where: { id: organizationId },
-      select: { id: true, name: true, supportAccessEnabled: true, supportAccessUntil: true, supportAccessChangedAt: true, supportAccessChangedBy: true },
+      select: {
+        id: true,
+        name: true,
+        supportAccessEnabled: true,
+        supportAccessUntil: true,
+        supportAccessChangedAt: true,
+        supportAccessChangedBy: true,
+      },
     });
     if (!organization) throw new BadRequestException('Organization not found.');
     const controllers = await this.prisma.user.findMany({
-      where: { organizationId, supportControl: true, isActive: true, role: { name: 'ORGANIZATION_ADMIN' } },
+      where: {
+        organizationId,
+        supportControl: true,
+        isActive: true,
+        role: { name: 'ORGANIZATION_ADMIN' },
+      },
       select: { id: true, name: true, email: true },
       orderBy: { name: 'asc' },
     });
     const open =
-      organization.supportAccessEnabled && (!organization.supportAccessUntil || organization.supportAccessUntil.getTime() > Date.now());
+      organization.supportAccessEnabled &&
+      (!organization.supportAccessUntil ||
+        organization.supportAccessUntil.getTime() > Date.now());
     return {
       organizationId: organization.id,
       organizationName: organization.name,
@@ -70,22 +89,56 @@ export class SupportAccessService {
 
   /** The signed-in organization admin's own organization. */
   async myStatus(user: AuthenticatedUser) {
-    if (!user.organizationId) throw new ForbiddenException('Your account is not assigned to an organization.');
+    if (!user.organizationId)
+      throw new ForbiddenException(
+        'Your account is not assigned to an organization.',
+      );
     const status = await this.status(user.organizationId);
-    const me = await this.prisma.user.findUnique({ where: { id: user.id }, select: { supportControl: true } });
-    return { ...status, canSwitch: Boolean(me?.supportControl) && user.roleName === 'ORGANIZATION_ADMIN' };
+    const me = await this.prisma.user.findUnique({
+      where: { id: user.id },
+      select: { supportControl: true },
+    });
+    return {
+      ...status,
+      canSwitch:
+        Boolean(me?.supportControl) && user.roleName === 'ORGANIZATION_ADMIN',
+    };
   }
 
   /** Switch support access on (optionally for a number of hours) or off. */
-  async setAccess(user: AuthenticatedUser, enabled: boolean, hours?: number | null) {
-    const me = await this.prisma.user.findUnique({ where: { id: user.id }, select: { supportControl: true, name: true, organizationId: true, role: { select: { name: true } } } });
-    if (!me?.supportControl || me.role.name !== 'ORGANIZATION_ADMIN' || !me.organizationId) {
-      throw new ForbiddenException('Only an organization admin with support control can switch support access.');
+  async setAccess(
+    user: AuthenticatedUser,
+    enabled: boolean,
+    hours?: number | null,
+  ) {
+    const me = await this.prisma.user.findUnique({
+      where: { id: user.id },
+      select: {
+        supportControl: true,
+        name: true,
+        organizationId: true,
+        role: { select: { name: true } },
+      },
+    });
+    if (
+      !me?.supportControl ||
+      me.role.name !== 'ORGANIZATION_ADMIN' ||
+      !me.organizationId
+    ) {
+      throw new ForbiddenException(
+        'Only an organization admin with support control can switch support access.',
+      );
     }
-    const until = enabled && hours ? new Date(Date.now() + hours * 3_600_000) : null;
+    const until =
+      enabled && hours ? new Date(Date.now() + hours * 3_600_000) : null;
     await this.prisma.organization.update({
       where: { id: me.organizationId },
-      data: { supportAccessEnabled: enabled, supportAccessUntil: until, supportAccessChangedAt: new Date(), supportAccessChangedBy: me.name },
+      data: {
+        supportAccessEnabled: enabled,
+        supportAccessUntil: until,
+        supportAccessChangedAt: new Date(),
+        supportAccessChangedBy: me.name,
+      },
     });
     this.invalidate();
     return this.myStatus(user);
@@ -93,8 +146,13 @@ export class SupportAccessService {
 
   /** Every organization with its support status (super admin overview). */
   async overview() {
-    const organizations = await this.prisma.organization.findMany({ select: { id: true }, orderBy: { name: 'asc' } });
-    return Promise.all(organizations.map((organization) => this.status(organization.id)));
+    const organizations = await this.prisma.organization.findMany({
+      select: { id: true },
+      orderBy: { name: 'asc' },
+    });
+    return Promise.all(
+      organizations.map((organization) => this.status(organization.id)),
+    );
   }
 
   /** Throws when a super admin tries to open a locked organization. */
@@ -109,6 +167,7 @@ export function supportLockedError() {
   return new ForbiddenException({
     statusCode: 403,
     error: 'SupportAccessOff',
-    message: 'Support access is switched off for this organization. Ask its organization admin to switch on "Support access".',
+    message:
+      'Support access is switched off for this organization. Ask its organization admin to switch on "Support access".',
   });
 }

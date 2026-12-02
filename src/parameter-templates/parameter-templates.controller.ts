@@ -46,10 +46,7 @@ export class ParameterTemplatesController {
 
   @Patch(':id')
   @Permissions(PermissionsList.PARAMETER_TEMPLATES_UPDATE)
-  update(
-    @Param('id') id: string,
-    @Body() dto: UpdateParameterTemplateDto,
-  ) {
+  update(@Param('id') id: string, @Body() dto: UpdateParameterTemplateDto) {
     return this.parameterTemplatesService.update(id, dto);
   }
 
@@ -59,10 +56,7 @@ export class ParameterTemplatesController {
     @Param('id') id: string,
     @Body() dto: ReplaceTemplateParametersDto,
   ) {
-    return this.parameterTemplatesService.replaceParameters(
-      id,
-      dto,
-    );
+    return this.parameterTemplatesService.replaceParameters(id, dto);
   }
 
   @Delete(':id')

@@ -1,7 +1,4 @@
-export async function softDelete(
-  model: any,
-  id: string,
-) {
+export async function softDelete(model: any, id: string) {
   return model.update({
     where: { id },
     data: {

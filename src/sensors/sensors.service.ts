@@ -6,7 +6,10 @@ import { getNextSeqNo } from 'src/common/utils/sequence.util';
 import { prismaPaginate } from '../common/utils/prisma-pagination';
 import { AuthenticatedUser } from 'src/auth/interfaces/authenticated-user.interface';
 import { TenancyService } from 'src/tenancy/tenancy.service';
-import { applyLocationFilters, roomLocationSelect } from 'src/devices/devices.service';
+import {
+  applyLocationFilters,
+  roomLocationSelect,
+} from 'src/devices/devices.service';
 import { CreateSensorDto } from './dto/create-sensor.dto';
 import { UpdateSensorDto } from './dto/update-sensor.dto';
 import { SensorQueryDto } from './dto/sensor-query.dto';
@@ -24,7 +27,14 @@ export class SensorsService {
     await this.tenancy.assertRoom(user, dto.roomId);
     const seqNo = await getNextSeqNo(this.prisma, 'sensor');
     return this.prisma.sensor.create({
-      data: { seqNo, name: dto.name, tag: dto.tag, type: dto.type, unit: dto.unit, roomId: dto.roomId },
+      data: {
+        seqNo,
+        name: dto.name,
+        tag: dto.tag,
+        type: dto.type,
+        unit: dto.unit,
+        roomId: dto.roomId,
+      },
       include: sensorInclude,
     });
   }
@@ -38,7 +48,11 @@ export class SensorsService {
     applyLocationFilters(where, query);
     if (query.type) where.type = { contains: query.type, mode: 'insensitive' };
 
-    return prismaPaginate(this.prisma, this.prisma.sensor, { ...pagination, where, include: sensorInclude });
+    return prismaPaginate(this.prisma, this.prisma.sensor, {
+      ...pagination,
+      where,
+      include: sensorInclude,
+    });
   }
 
   async findOne(id: string, user: AuthenticatedUser) {
@@ -46,7 +60,8 @@ export class SensorsService {
       where: { id, ...this.tenancy.inRoomWhere(user) },
       include: sensorInclude,
     });
-    if (!sensor) throw new NotFoundException(`Sensor with ID "${id}" not found`);
+    if (!sensor)
+      throw new NotFoundException(`Sensor with ID "${id}" not found`);
     return sensor;
   }
 
@@ -55,7 +70,13 @@ export class SensorsService {
     if (dto.roomId) await this.tenancy.assertRoom(user, dto.roomId);
     return this.prisma.sensor.update({
       where: { id },
-      data: { name: dto.name, tag: dto.tag, type: dto.type, unit: dto.unit, roomId: dto.roomId },
+      data: {
+        name: dto.name,
+        tag: dto.tag,
+        type: dto.type,
+        unit: dto.unit,
+        roomId: dto.roomId,
+      },
       include: sensorInclude,
     });
   }

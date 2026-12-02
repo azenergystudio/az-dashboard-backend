@@ -58,7 +58,7 @@ import { DeviceRoomMappingsModule } from './device-room/device-room-mappings.mod
 
         JWT_REFRESH_SECRET: Joi.string().required(),
         JWT_REFRESH_EXPIRES_IN: Joi.string().required(),
-      })
+      }),
     }),
 
     PrismaModule,
@@ -101,13 +101,16 @@ import { DeviceRoomMappingsModule } from './device-room/device-room-mappings.mod
 
   controllers: [AppController],
 
-  providers:  [ {
-    provide: APP_GUARD,
-    useClass: JwtAuthGuard,
-  },
-  {
-    provide: APP_GUARD,
-    useClass: PermissionGuard,
-  },AppService],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: PermissionGuard,
+    },
+    AppService,
+  ],
 })
 export class AppModule {}

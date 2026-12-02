@@ -18,7 +18,9 @@ export const ROLE_NAMES = {
 /** Header the frontend sends when a super admin has an organization selected. */
 export const ORGANIZATION_HEADER = 'x-organization-id';
 
-export function isSuperAdmin(user?: Pick<AuthenticatedUser, 'roleName'> | null) {
+export function isSuperAdmin(
+  user?: Pick<AuthenticatedUser, 'roleName'> | null,
+) {
   return user?.roleName === ROLE_NAMES.SUPER_ADMIN;
 }
 
@@ -47,12 +49,15 @@ export class TenancyService {
   ): string | undefined {
     if (isSuperAdmin(user)) {
       const value = (requested ?? user.selectedOrganizationId ?? '').trim();
-      if (value && user.lockedOrganizationIds?.includes(value)) throw supportLockedError();
+      if (value && user.lockedOrganizationIds?.includes(value))
+        throw supportLockedError();
       return value || undefined;
     }
 
     if (!user.organizationId) {
-      throw new ForbiddenException('Your account is not assigned to an organization.');
+      throw new ForbiddenException(
+        'Your account is not assigned to an organization.',
+      );
     }
 
     return user.organizationId;
@@ -66,7 +71,9 @@ export class TenancyService {
     const organizationId = this.scopeOrganizationId(user, requested);
 
     if (!organizationId) {
-      throw new BadRequestException('Select an organization first (organizationId is required).');
+      throw new BadRequestException(
+        'Select an organization first (organizationId is required).',
+      );
     }
 
     if (isSuperAdmin(user)) {
@@ -90,7 +97,10 @@ export class TenancyService {
    * "all organizations" — every organization except those whose support
    * access is switched off. Empty object = no restriction.
    */
-  organizationFilter(user: AuthenticatedUser, requested?: string | null): { organizationId?: any } {
+  organizationFilter(
+    user: AuthenticatedUser,
+    requested?: string | null,
+  ): { organizationId?: any } {
     const organizationId = this.scopeOrganizationId(user, requested);
     if (organizationId) return { organizationId };
     const locked = user.lockedOrganizationIds ?? [];
@@ -114,7 +124,9 @@ export class TenancyService {
   /** For records attached to a room: devices, equipment, sensors, lighting installations. */
   inRoomWhere(user: AuthenticatedUser, requested?: string | null) {
     const filter = this.organizationFilter(user, requested);
-    return filter.organizationId ? { room: { floor: { building: filter } } } : {};
+    return filter.organizationId
+      ? { room: { floor: { building: filter } } }
+      : {};
   }
 
   // ------------------------------------------------------------------
@@ -126,7 +138,11 @@ export class TenancyService {
     if (!isSuperAdmin(user) && user.organizationId !== organizationId) {
       throw new NotFoundException('Organization not found.');
     }
-    if (isSuperAdmin(user) && user.lockedOrganizationIds?.includes(organizationId)) throw supportLockedError();
+    if (
+      isSuperAdmin(user) &&
+      user.lockedOrganizationIds?.includes(organizationId)
+    )
+      throw supportLockedError();
   }
 
   async assertBuilding(user: AuthenticatedUser, buildingId: string) {
@@ -181,13 +197,22 @@ export class TenancyService {
    */
   async assertMayDeletePermanently(
     user: AuthenticatedUser,
-    target: { buildingId?: string; floorId?: string; roomId?: string; entityId?: string },
+    target: {
+      buildingId?: string;
+      floorId?: string;
+      roomId?: string;
+      entityId?: string;
+    },
   ) {
     if (isSuperAdmin(user)) return;
     const [row] = target.buildingId
-      ? await this.prisma.$queryRaw<{ found: boolean }[]>`SELECT EXISTS (SELECT 1 FROM "LiveData" WHERE "buildingId" = ${target.buildingId}) AS found`
+      ? await this.prisma.$queryRaw<
+          { found: boolean }[]
+        >`SELECT EXISTS (SELECT 1 FROM "LiveData" WHERE "buildingId" = ${target.buildingId}) AS found`
       : target.entityId
-        ? await this.prisma.$queryRaw<{ found: boolean }[]>`SELECT EXISTS (SELECT 1 FROM "LiveData" WHERE "entityId" = ${target.entityId}) AS found`
+        ? await this.prisma.$queryRaw<
+            { found: boolean }[]
+          >`SELECT EXISTS (SELECT 1 FROM "LiveData" WHERE "entityId" = ${target.entityId}) AS found`
         : target.roomId
           ? await this.prisma.$queryRaw<{ found: boolean }[]>`
               SELECT EXISTS (SELECT 1 FROM "LiveData" t

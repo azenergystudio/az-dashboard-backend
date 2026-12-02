@@ -1,4 +1,8 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthorizationService } from '../authorization/authorization.service';
@@ -37,9 +41,28 @@ type Planned = {
   orgs: { ref: Ref; data: Record<string, any> }[];
   buildings: { ref: Ref; parent: Ref; data: Record<string, any> }[];
   floors: { ref: Ref; parent: Ref; data: Record<string, any> }[];
-  rooms: { ref: Ref; parent: Ref; buildingKey: string; data: Record<string, any> }[];
-  devices: { ref: Ref; parent: Ref; type: Ref; buildingKey: string; connected: string[]; data: Record<string, any> }[];
-  equipment: { ref: Ref; parent: Ref; type: Ref; buildingKey: string; connected: string[]; data: Record<string, any> }[];
+  rooms: {
+    ref: Ref;
+    parent: Ref;
+    buildingKey: string;
+    data: Record<string, any>;
+  }[];
+  devices: {
+    ref: Ref;
+    parent: Ref;
+    type: Ref;
+    buildingKey: string;
+    connected: string[];
+    data: Record<string, any>;
+  }[];
+  equipment: {
+    ref: Ref;
+    parent: Ref;
+    type: Ref;
+    buildingKey: string;
+    connected: string[];
+    data: Record<string, any>;
+  }[];
   sensors: { ref: Ref; parent: Ref; data: Record<string, any> }[];
   lighting: { ref: Ref; parent: Ref; lightingId: string; quantity: number }[];
   deviceTypes: Ref[];
@@ -105,7 +128,10 @@ export class ImportsService {
 
   /** Column reference for the UI and downloadable templates. */
   columns() {
-    return Object.entries(COLUMNS).map(([name, { level }]) => ({ name, level }));
+    return Object.entries(COLUMNS).map(([name, { level }]) => ({
+      name,
+      level,
+    }));
   }
 
   async preview(dto: ImportRequestDto, user: AuthenticatedUser) {
@@ -129,7 +155,10 @@ export class ImportsService {
         const { rows, planned } = await this.plan(tx, dto, user);
         const summary = this.summarize(rows, planned);
         if (!summary.valid) {
-          throw new BadRequestException({ message: 'The import has errors. Fix them and preview again.', ...summary });
+          throw new BadRequestException({
+            message: 'The import has errors. Fix them and preview again.',
+            ...summary,
+          });
         }
 
         await this.write(tx, planned);
@@ -142,44 +171,79 @@ export class ImportsService {
   // ===================================================================== plan
 
   private async plan(db: Db, dto: ImportRequestDto, user: AuthenticatedUser) {
-    if (!dto.rows?.length) throw new BadRequestException('The file has no data rows.');
-    if (dto.rows.length > 20_000) throw new BadRequestException('Import at most 20,000 rows at a time.');
+    if (!dto.rows?.length)
+      throw new BadRequestException('The file has no data rows.');
+    if (dto.rows.length > 20_000)
+      throw new BadRequestException('Import at most 20,000 rows at a time.');
 
     const scope = dto.scope as ImportScope;
     const target = SCOPE_TARGET[scope];
     const superAdmin = isSuperAdmin(user);
-    const permissions = superAdmin ? null : await this.authorization.getPermissions(user.id, user.roleId);
+    const permissions = superAdmin
+      ? null
+      : await this.authorization.getPermissions(user.id, user.roleId);
 
     if (!superAdmin && !permissions!.has(P.IMPORTS_EXECUTE)) {
-      throw new ForbiddenException('You do not have permission to import data.');
+      throw new ForbiddenException(
+        'You do not have permission to import data.',
+      );
     }
     if (scope === 'organizations' && !superAdmin) {
-      throw new ForbiddenException('Only a super admin can import organizations.');
+      throw new ForbiddenException(
+        'Only a super admin can import organizations.',
+      );
     }
 
-    const canCreate = (level: ImportLevel) => scope === 'hierarchy' || level === target;
-    const maxIndex = target ? IMPORT_LEVELS.indexOf(target) : IMPORT_LEVELS.length - 1;
+    const canCreate = (level: ImportLevel) =>
+      scope === 'hierarchy' || level === target;
+    const maxIndex = target
+      ? IMPORT_LEVELS.indexOf(target)
+      : IMPORT_LEVELS.length - 1;
     const allowed = (level: ImportLevel) =>
       ROOM_CHILD_LEVELS.includes(level)
         ? scope === 'hierarchy' || target === level
-        : IMPORT_LEVELS.indexOf(level) <= Math.min(maxIndex, IMPORT_LEVELS.indexOf('room'));
+        : IMPORT_LEVELS.indexOf(level) <=
+          Math.min(maxIndex, IMPORT_LEVELS.indexOf('room'));
     const hasPermission = (level: ImportLevel) =>
-      superAdmin || (CREATE_PERMISSION[level] ? permissions!.has(CREATE_PERMISSION[level]!) : false);
+      superAdmin ||
+      (CREATE_PERMISSION[level]
+        ? permissions!.has(CREATE_PERMISSION[level]!)
+        : false);
 
     const planned: Planned = {
-      orgs: [], buildings: [], floors: [], rooms: [], devices: [], equipment: [], sensors: [], lighting: [], deviceTypes: [], equipmentTypes: [],
+      orgs: [],
+      buildings: [],
+      floors: [],
+      rooms: [],
+      devices: [],
+      equipment: [],
+      sensors: [],
+      lighting: [],
+      deviceTypes: [],
+      equipmentTypes: [],
     };
     const lightingCatalog = new Map<string, { id: string; tag: string }>(
-      (await db.lighting.findMany({ where: { isActive: true }, select: { id: true, tag: true } })).map((l: { id: string; tag: string }) => [lower(l.tag), l]),
+      (
+        await db.lighting.findMany({
+          where: { isActive: true },
+          select: { id: true, tag: true },
+        })
+      ).map((l: { id: string; tag: string }) => [lower(l.tag), l]),
     );
     const cache = new Map<string, Ref>();
     const roomNumbersByBuilding = new Map<string, Set<string>>();
 
     // Fixed context: an organization admin is always limited to their own organization.
-    const contextOrgId = superAdmin ? this.tenancy.scopeOrganizationId(user, dto.organizationId) : user.organizationId!;
-    const contextFloor = dto.floorId ? await this.tenancy.assertFloor(user, dto.floorId) : null;
+    const contextOrgId = superAdmin
+      ? this.tenancy.scopeOrganizationId(user, dto.organizationId)
+      : user.organizationId!;
+    const contextFloor = dto.floorId
+      ? await this.tenancy.assertFloor(user, dto.floorId)
+      : null;
     const contextBuildingId = dto.buildingId ?? contextFloor?.buildingId;
-    const contextBuilding = contextBuildingId ? await this.tenancy.assertBuilding(user, contextBuildingId) : null;
+    const contextBuilding = contextBuildingId
+      ? await this.tenancy.assertBuilding(user, contextBuildingId)
+      : null;
     const buildingRefs = new Map<string, Ref>();
 
     const rows: RowPlan[] = [];
@@ -188,9 +252,13 @@ export class ImportsService {
       const row = normalizeRow(dto.rows[index]);
       const plan: RowPlan = { index, levels: {}, errors: [], warnings: [] };
       rows.push(plan);
-      const err = (field: string, message: string) => plan.errors.push({ field, message });
+      const err = (field: string, message: string) =>
+        plan.errors.push({ field, message });
       const has = (level: ImportLevel) =>
-        allowed(level) && Object.entries(COLUMNS).some(([name, meta]) => meta.level === level && row[name]);
+        allowed(level) &&
+        Object.entries(COLUMNS).some(
+          ([name, meta]) => meta.level === level && row[name],
+        );
 
       const presentLevels = IMPORT_LEVELS.filter(has);
       if (!presentLevels.length && !contextBuilding && !contextFloor) {
@@ -200,87 +268,155 @@ export class ImportsService {
       const deepest = presentLevels[presentLevels.length - 1];
       const deepestIndex = deepest ? IMPORT_LEVELS.indexOf(deepest) : -1;
       const needs = (level: ImportLevel) =>
-        deepestIndex >= IMPORT_LEVELS.indexOf(level) || (level === 'room' && ROOM_CHILD_LEVELS.some((child) => has(child)));
+        deepestIndex >= IMPORT_LEVELS.indexOf(level) ||
+        (level === 'room' && ROOM_CHILD_LEVELS.some((child) => has(child)));
 
       // ------------------------------------------------------- organization
       let org: Ref | null = null;
       if (!superAdmin) {
-        if (row.organization_name) plan.warnings.push('Organization column ignored: data is imported into your organization.');
-        org = { key: `org:${contextOrgId}`, id: contextOrgId, action: 'existing', label: 'Your organization' };
+        if (row.organization_name)
+          plan.warnings.push(
+            'Organization column ignored: data is imported into your organization.',
+          );
+        org = {
+          key: `org:${contextOrgId}`,
+          id: contextOrgId,
+          action: 'existing',
+          label: 'Your organization',
+        };
       } else if (row.organization_name && allowed('organization')) {
-        org = await this.resolve(cache, `org:${lower(row.organization_name)}`, async () => {
-          const found = await db.organization.findFirst({
-            where: { name: { equals: row.organization_name, mode: 'insensitive' } },
-            select: { id: true, name: true },
-          });
-          if (found) return { id: found.id, action: 'existing' as Action, label: found.name };
-          if (!canCreate('organization')) {
-            err('organization_name', `Organization "${row.organization_name}" does not exist.`);
-            return null;
-          }
-          const ref = { action: 'create' as Action, label: row.organization_name };
-          return ref;
-        }, (ref) =>
-          planned.orgs.push({
-            ref,
-            data: {
-              name: row.organization_name,
-              email: row.organization_email || null,
-              phone: row.organization_phone || null,
-              address: row.organization_address || null,
-            },
-          }),
+        org = await this.resolve(
+          cache,
+          `org:${lower(row.organization_name)}`,
+          async () => {
+            const found = await db.organization.findFirst({
+              where: {
+                name: { equals: row.organization_name, mode: 'insensitive' },
+              },
+              select: { id: true, name: true },
+            });
+            if (found)
+              return {
+                id: found.id,
+                action: 'existing' as Action,
+                label: found.name,
+              };
+            if (!canCreate('organization')) {
+              err(
+                'organization_name',
+                `Organization "${row.organization_name}" does not exist.`,
+              );
+              return null;
+            }
+            const ref = {
+              action: 'create' as Action,
+              label: row.organization_name,
+            };
+            return ref;
+          },
+          (ref) =>
+            planned.orgs.push({
+              ref,
+              data: {
+                name: row.organization_name,
+                email: row.organization_email || null,
+                phone: row.organization_phone || null,
+                address: row.organization_address || null,
+              },
+            }),
         );
       } else if (contextOrgId) {
-        org = { key: `org:${contextOrgId}`, id: contextOrgId, action: 'existing', label: 'Selected organization' };
+        org = {
+          key: `org:${contextOrgId}`,
+          id: contextOrgId,
+          action: 'existing',
+          label: 'Selected organization',
+        };
       } else if (contextBuilding) {
-        org = { key: `org:${contextBuilding.organizationId}`, id: contextBuilding.organizationId, action: 'existing', label: 'Selected organization' };
+        org = {
+          key: `org:${contextBuilding.organizationId}`,
+          id: contextBuilding.organizationId,
+          action: 'existing',
+          label: 'Selected organization',
+        };
       }
-      if (org) plan.levels.organization = { action: org.action, label: org.label };
+      if (org)
+        plan.levels.organization = { action: org.action, label: org.label };
       if (!org && (needs('building') || has('organization'))) {
-        err('organization_name', 'Organization is required (add an organization_name column or select an organization).');
+        err(
+          'organization_name',
+          'Organization is required (add an organization_name column or select an organization).',
+        );
       }
 
       // ----------------------------------------------------------- building
       let building: Ref | null = null;
       if (needs('building') && org) {
         if (row.building_name) {
-          building = await this.resolve(cache, `${org.key}/b:${lower(row.building_name)}`, async () => {
-            if (org!.id) {
-              const found = await db.building.findFirst({
-                where: { organizationId: org!.id, name: { equals: row.building_name, mode: 'insensitive' } },
-                select: { id: true, name: true },
-              });
-              if (found) return { id: found.id, action: 'existing' as Action, label: found.name };
-            }
-            if (!canCreate('building')) {
-              err('building_name', `Building "${row.building_name}" does not exist in this organization.`);
-              return null;
-            }
-            if (!hasPermission('building')) {
-              err('building_name', 'You do not have permission to create buildings.');
-              return null;
-            }
-            return { action: 'create' as Action, label: row.building_name };
-          }, (ref) => {
-            const data: Record<string, any> = { name: row.building_name };
-            this.number(row, 'gross_floor_area', data, 'grossFloorArea', err);
-            this.number(row, 'net_floor_area', data, 'netFloorArea', err);
-            this.number(row, 'latitude', data, 'latitude', err);
-            this.number(row, 'longitude', data, 'longitude', err);
-            if (row.building_type) data.buildingType = row.building_type;
-            if (row.building_description) data.description = row.building_description;
-            if (row.timezone) data.timezone = row.timezone;
-            planned.buildings.push({ ref, parent: org!, data });
-          });
+          building = await this.resolve(
+            cache,
+            `${org.key}/b:${lower(row.building_name)}`,
+            async () => {
+              if (org!.id) {
+                const found = await db.building.findFirst({
+                  where: {
+                    organizationId: org!.id,
+                    name: { equals: row.building_name, mode: 'insensitive' },
+                  },
+                  select: { id: true, name: true },
+                });
+                if (found)
+                  return {
+                    id: found.id,
+                    action: 'existing' as Action,
+                    label: found.name,
+                  };
+              }
+              if (!canCreate('building')) {
+                err(
+                  'building_name',
+                  `Building "${row.building_name}" does not exist in this organization.`,
+                );
+                return null;
+              }
+              if (!hasPermission('building')) {
+                err(
+                  'building_name',
+                  'You do not have permission to create buildings.',
+                );
+                return null;
+              }
+              return { action: 'create' as Action, label: row.building_name };
+            },
+            (ref) => {
+              const data: Record<string, any> = { name: row.building_name };
+              this.number(row, 'gross_floor_area', data, 'grossFloorArea', err);
+              this.number(row, 'net_floor_area', data, 'netFloorArea', err);
+              this.number(row, 'latitude', data, 'latitude', err);
+              this.number(row, 'longitude', data, 'longitude', err);
+              if (row.building_type) data.buildingType = row.building_type;
+              if (row.building_description)
+                data.description = row.building_description;
+              if (row.timezone) data.timezone = row.timezone;
+              planned.buildings.push({ ref, parent: org!, data });
+            },
+          );
         } else if (contextBuilding) {
-          building = { key: `${org.key}/b:${contextBuilding.id}`, id: contextBuilding.id, action: 'existing', label: 'Selected building' };
+          building = {
+            key: `${org.key}/b:${contextBuilding.id}`,
+            id: contextBuilding.id,
+            action: 'existing',
+            label: 'Selected building',
+          };
         } else {
           err('building_name', 'Building name is required.');
         }
       }
       if (building) {
-        plan.levels.building = { action: building.action, label: building.label };
+        plan.levels.building = {
+          action: building.action,
+          label: building.label,
+        };
         buildingRefs.set(building.key, building);
       }
 
@@ -288,85 +424,155 @@ export class ImportsService {
       let floor: Ref | null = null;
       if (needs('floor') && building) {
         const numberText = row.floor_number;
-        const floorNumber = numberText !== undefined && numberText !== '' ? Number(numberText) : NaN;
-        if (numberText && !Number.isInteger(floorNumber)) err('floor_number', 'Floor number must be a whole number (e.g. 0 for ground floor).');
+        const floorNumber =
+          numberText !== undefined && numberText !== ''
+            ? Number(numberText)
+            : NaN;
+        if (numberText && !Number.isInteger(floorNumber))
+          err(
+            'floor_number',
+            'Floor number must be a whole number (e.g. 0 for ground floor).',
+          );
 
         if (Number.isInteger(floorNumber) || row.floor_name) {
-          const key = Number.isInteger(floorNumber) ? `#${floorNumber}` : `n:${lower(row.floor_name)}`;
-          floor = await this.resolve(cache, `${building.key}/f:${key}`, async () => {
-            if (building!.id) {
-              const found = await db.floor.findFirst({
-                where: {
-                  buildingId: building!.id,
-                  ...(Number.isInteger(floorNumber)
-                    ? { floorNumber }
-                    : { name: { equals: row.floor_name, mode: 'insensitive' } }),
-                },
-                select: { id: true, name: true },
-              });
-              if (found) return { id: found.id, action: 'existing' as Action, label: found.name };
-            }
-            if (!canCreate('floor')) {
-              err(Number.isInteger(floorNumber) ? 'floor_number' : 'floor_name', 'Floor does not exist in this building.');
-              return null;
-            }
-            if (!hasPermission('floor')) {
-              err('floor_number', 'You do not have permission to create floors.');
-              return null;
-            }
-            if (!Number.isInteger(floorNumber)) {
-              err('floor_number', 'Floor number is required to create a floor.');
-              return null;
-            }
-            if (!row.floor_name) {
-              err('floor_name', 'Floor name is required to create a floor.');
-              return null;
-            }
-            return { action: 'create' as Action, label: row.floor_name };
-          }, (ref) => {
-            const data: Record<string, any> = { name: row.floor_name, floorNumber };
-            this.number(row, 'floor_area', data, 'grossFloorArea', err);
-            planned.floors.push({ ref, parent: building!, data });
-          });
+          const key = Number.isInteger(floorNumber)
+            ? `#${floorNumber}`
+            : `n:${lower(row.floor_name)}`;
+          floor = await this.resolve(
+            cache,
+            `${building.key}/f:${key}`,
+            async () => {
+              if (building!.id) {
+                const found = await db.floor.findFirst({
+                  where: {
+                    buildingId: building!.id,
+                    ...(Number.isInteger(floorNumber)
+                      ? { floorNumber }
+                      : {
+                          name: { equals: row.floor_name, mode: 'insensitive' },
+                        }),
+                  },
+                  select: { id: true, name: true },
+                });
+                if (found)
+                  return {
+                    id: found.id,
+                    action: 'existing' as Action,
+                    label: found.name,
+                  };
+              }
+              if (!canCreate('floor')) {
+                err(
+                  Number.isInteger(floorNumber) ? 'floor_number' : 'floor_name',
+                  'Floor does not exist in this building.',
+                );
+                return null;
+              }
+              if (!hasPermission('floor')) {
+                err(
+                  'floor_number',
+                  'You do not have permission to create floors.',
+                );
+                return null;
+              }
+              if (!Number.isInteger(floorNumber)) {
+                err(
+                  'floor_number',
+                  'Floor number is required to create a floor.',
+                );
+                return null;
+              }
+              if (!row.floor_name) {
+                err('floor_name', 'Floor name is required to create a floor.');
+                return null;
+              }
+              return { action: 'create' as Action, label: row.floor_name };
+            },
+            (ref) => {
+              const data: Record<string, any> = {
+                name: row.floor_name,
+                floorNumber,
+              };
+              this.number(row, 'floor_area', data, 'grossFloorArea', err);
+              planned.floors.push({ ref, parent: building!, data });
+            },
+          );
         } else if (contextFloor && contextFloor.buildingId === building.id) {
-          floor = { key: `${building.key}/f:${contextFloor.id}`, id: contextFloor.id, action: 'existing', label: 'Selected floor' };
+          floor = {
+            key: `${building.key}/f:${contextFloor.id}`,
+            id: contextFloor.id,
+            action: 'existing',
+            label: 'Selected floor',
+          };
         } else {
           err('floor_number', 'Floor number is required.');
           if (!row.floor_name) err('floor_name', 'Floor name is required.');
         }
       }
-      if (floor) plan.levels.floor = { action: floor.action, label: floor.label };
+      if (floor)
+        plan.levels.floor = { action: floor.action, label: floor.label };
 
       // --------------------------------------------------------------- room
       let room: Ref | null = null;
       if (needs('room') && floor) {
         if (row.room_number) {
-          room = await this.resolve(cache, `${floor.key}/r:${lower(row.room_number)}`, async () => {
-            if (floor!.id) {
-              const found = await db.room.findFirst({
-                where: { floorId: floor!.id, roomNumber: { equals: row.room_number, mode: 'insensitive' } },
-                select: { id: true, name: true, roomNumber: true },
+          room = await this.resolve(
+            cache,
+            `${floor.key}/r:${lower(row.room_number)}`,
+            async () => {
+              if (floor!.id) {
+                const found = await db.room.findFirst({
+                  where: {
+                    floorId: floor!.id,
+                    roomNumber: {
+                      equals: row.room_number,
+                      mode: 'insensitive',
+                    },
+                  },
+                  select: { id: true, name: true, roomNumber: true },
+                });
+                if (found)
+                  return {
+                    id: found.id,
+                    action: 'existing' as Action,
+                    label: `${found.roomNumber} · ${found.name}`,
+                  };
+              }
+              if (!canCreate('room')) {
+                err(
+                  'room_number',
+                  `Room "${row.room_number}" does not exist on this floor.`,
+                );
+                return null;
+              }
+              if (!hasPermission('room')) {
+                err(
+                  'room_number',
+                  'You do not have permission to create rooms.',
+                );
+                return null;
+              }
+              if (!row.room_name) {
+                err('room_name', 'Room name is required to create a room.');
+                return null;
+              }
+              return {
+                action: 'create' as Action,
+                label: `${row.room_number} · ${row.room_name}`,
+              };
+            },
+            (ref) => {
+              planned.rooms.push({
+                ref,
+                parent: floor!,
+                buildingKey: building!.key,
+                data: { roomNumber: row.room_number, name: row.room_name },
               });
-              if (found) return { id: found.id, action: 'existing' as Action, label: `${found.roomNumber} · ${found.name}` };
-            }
-            if (!canCreate('room')) {
-              err('room_number', `Room "${row.room_number}" does not exist on this floor.`);
-              return null;
-            }
-            if (!hasPermission('room')) {
-              err('room_number', 'You do not have permission to create rooms.');
-              return null;
-            }
-            if (!row.room_name) {
-              err('room_name', 'Room name is required to create a room.');
-              return null;
-            }
-            return { action: 'create' as Action, label: `${row.room_number} · ${row.room_name}` };
-          }, (ref) => {
-            planned.rooms.push({ ref, parent: floor!, buildingKey: building!.key, data: { roomNumber: row.room_number, name: row.room_name } });
-          });
+            },
+          );
           if (room) {
-            const set = roomNumbersByBuilding.get(building!.key) ?? new Set<string>();
+            const set =
+              roomNumbersByBuilding.get(building!.key) ?? new Set<string>();
             set.add(lower(row.room_number));
             roomNumbersByBuilding.set(building!.key, set);
           }
@@ -384,53 +590,98 @@ export class ImportsService {
         const tag = row[`${prefix}_tag`];
         const typeName = row[`${prefix}_type`];
         if (!tag) {
-          err(`${prefix}_tag`, `${level === 'device' ? 'Device' : 'Equipment'} tag is required.`);
+          err(
+            `${prefix}_tag`,
+            `${level === 'device' ? 'Device' : 'Equipment'} tag is required.`,
+          );
           continue;
         }
 
-        const item = await this.resolve(cache, `${room.key}/${level}:${lower(tag)}`, async () => {
-          if (room!.id) {
-            const model = level === 'device' ? db.device : db.equipment;
-            const found = await model.findFirst({
-              where: { roomId: room!.id, tag: { equals: tag, mode: 'insensitive' } },
-              select: { id: true, tag: true },
-            });
-            if (found) return { id: found.id, action: 'existing' as Action, label: found.tag };
-          }
-          if (!canCreate(level)) {
-            err(`${prefix}_tag`, `${tag} does not exist in this room.`);
-            return null;
-          }
-          if (!hasPermission(level)) {
-            err(`${prefix}_tag`, `You do not have permission to create ${LEVEL_LABEL[level]}.`);
-            return null;
-          }
-          if (!typeName) {
-            err(`${prefix}_type`, `${level === 'device' ? 'Device' : 'Equipment'} type is required.`);
-            return null;
-          }
-          return { action: 'create' as Action, label: tag };
-        }, () => undefined);
+        const item = await this.resolve(
+          cache,
+          `${room.key}/${level}:${lower(tag)}`,
+          async () => {
+            if (room!.id) {
+              const model = level === 'device' ? db.device : db.equipment;
+              const found = await model.findFirst({
+                where: {
+                  roomId: room!.id,
+                  tag: { equals: tag, mode: 'insensitive' },
+                },
+                select: { id: true, tag: true },
+              });
+              if (found)
+                return {
+                  id: found.id,
+                  action: 'existing' as Action,
+                  label: found.tag,
+                };
+            }
+            if (!canCreate(level)) {
+              err(`${prefix}_tag`, `${tag} does not exist in this room.`);
+              return null;
+            }
+            if (!hasPermission(level)) {
+              err(
+                `${prefix}_tag`,
+                `You do not have permission to create ${LEVEL_LABEL[level]}.`,
+              );
+              return null;
+            }
+            if (!typeName) {
+              err(
+                `${prefix}_type`,
+                `${level === 'device' ? 'Device' : 'Equipment'} type is required.`,
+              );
+              return null;
+            }
+            return { action: 'create' as Action, label: tag };
+          },
+          () => undefined,
+        );
 
         if (!item) continue;
         plan.levels[level] = { action: item.action, label: item.label };
-        if (item.action !== 'create' || planned[level === 'device' ? 'devices' : 'equipment'].some((p) => p.ref === item)) continue;
+        if (
+          item.action !== 'create' ||
+          planned[level === 'device' ? 'devices' : 'equipment'].some(
+            (p) => p.ref === item,
+          )
+        )
+          continue;
 
         // Type: existing by name, or created on the fly (needs the type-create permission).
-        const typeRef = await this.resolve(cache, `${level}-type:${lower(typeName)}`, async () => {
-          const model = level === 'device' ? db.deviceType : db.equipmentType;
-          const found = await model.findFirst({
-            where: { name: { equals: typeName, mode: 'insensitive' } },
-            select: { id: true, name: true },
-          });
-          if (found) return { id: found.id, action: 'existing' as Action, label: found.name };
-          const typePermission = level === 'device' ? P.DEVICE_TYPES_CREATE : P.EQUIPMENT_TYPES_CREATE;
-          if (!superAdmin && !permissions!.has(typePermission)) {
-            err(`${prefix}_type`, `Unknown ${level} type "${typeName}".`);
-            return null;
-          }
-          return { action: 'create' as Action, label: typeName };
-        }, (ref) => (level === 'device' ? planned.deviceTypes : planned.equipmentTypes).push(ref));
+        const typeRef = await this.resolve(
+          cache,
+          `${level}-type:${lower(typeName)}`,
+          async () => {
+            const model = level === 'device' ? db.deviceType : db.equipmentType;
+            const found = await model.findFirst({
+              where: { name: { equals: typeName, mode: 'insensitive' } },
+              select: { id: true, name: true },
+            });
+            if (found)
+              return {
+                id: found.id,
+                action: 'existing' as Action,
+                label: found.name,
+              };
+            const typePermission =
+              level === 'device'
+                ? P.DEVICE_TYPES_CREATE
+                : P.EQUIPMENT_TYPES_CREATE;
+            if (!superAdmin && !permissions!.has(typePermission)) {
+              err(`${prefix}_type`, `Unknown ${level} type "${typeName}".`);
+              return null;
+            }
+            return { action: 'create' as Action, label: typeName };
+          },
+          (ref) =>
+            (level === 'device'
+              ? planned.deviceTypes
+              : planned.equipmentTypes
+            ).push(ref),
+        );
         if (!typeRef) continue;
 
         const connected = (row[`${prefix}_connected_rooms`] ?? '')
@@ -438,55 +689,96 @@ export class ImportsService {
           .map((value) => value.trim())
           .filter(Boolean);
 
-        const data: Record<string, any> = { tag, name: row[`${prefix}_name`] || null };
-        if (row[`${prefix}_manufacturer`]) data.manufacturer = row[`${prefix}_manufacturer`];
+        const data: Record<string, any> = {
+          tag,
+          name: row[`${prefix}_name`] || null,
+        };
+        if (row[`${prefix}_manufacturer`])
+          data.manufacturer = row[`${prefix}_manufacturer`];
         if (row[`${prefix}_model`]) data.model = row[`${prefix}_model`];
-        if (row[`${prefix}_serial_number`]) data.serialNumber = row[`${prefix}_serial_number`];
+        if (row[`${prefix}_serial_number`])
+          data.serialNumber = row[`${prefix}_serial_number`];
         if (level === 'device') {
           if (row.device_protocol) data.protocol = row.device_protocol;
           if (row.device_ip_address) data.ipAddress = row.device_ip_address;
         }
 
-        const entry = { ref: item, parent: room, type: typeRef, buildingKey: building!.key, connected, data, rowIndex: index };
+        const entry = {
+          ref: item,
+          parent: room,
+          type: typeRef,
+          buildingKey: building!.key,
+          connected,
+          data,
+          rowIndex: index,
+        };
         if (level === 'device') planned.devices.push(entry);
         else planned.equipment.push(entry);
       }
       // ------------------------------------------------------------ sensor
       if (has('sensor') && room) {
         const tag = row.sensor_tag;
-        const missing = ['sensor_tag', 'sensor_name', 'sensor_type', 'sensor_unit'].filter((f) => !row[f]);
+        const missing = [
+          'sensor_tag',
+          'sensor_name',
+          'sensor_type',
+          'sensor_unit',
+        ].filter((f) => !row[f]);
         if (!tag) {
           err('sensor_tag', 'Sensor tag is required.');
         } else {
-          const item = await this.resolve(cache, `${room.key}/sensor:${lower(tag)}`, async () => {
-            if (room!.id) {
-              const found = await db.sensor.findFirst({
-                where: { roomId: room!.id, tag: { equals: tag, mode: 'insensitive' } },
-                select: { id: true, tag: true },
-              });
-              if (found) return { id: found.id, action: 'existing' as Action, label: found.tag };
-            }
-            if (!canCreate('sensor')) {
-              err('sensor_tag', `${tag} does not exist in this room.`);
-              return null;
-            }
-            if (!hasPermission('sensor')) {
-              err('sensor_tag', 'You do not have permission to create sensors.');
-              return null;
-            }
-            if (missing.length) {
-              missing.forEach((f) => err(f, `${f.replace('sensor_', 'Sensor ')} is required.`));
-              return null;
-            }
-            return { action: 'create' as Action, label: tag };
-          }, (ref) =>
-            planned.sensors.push({
-              ref,
-              parent: room!,
-              data: { tag, name: row.sensor_name, type: row.sensor_type, unit: row.sensor_unit },
-            }),
+          const item = await this.resolve(
+            cache,
+            `${room.key}/sensor:${lower(tag)}`,
+            async () => {
+              if (room!.id) {
+                const found = await db.sensor.findFirst({
+                  where: {
+                    roomId: room!.id,
+                    tag: { equals: tag, mode: 'insensitive' },
+                  },
+                  select: { id: true, tag: true },
+                });
+                if (found)
+                  return {
+                    id: found.id,
+                    action: 'existing' as Action,
+                    label: found.tag,
+                  };
+              }
+              if (!canCreate('sensor')) {
+                err('sensor_tag', `${tag} does not exist in this room.`);
+                return null;
+              }
+              if (!hasPermission('sensor')) {
+                err(
+                  'sensor_tag',
+                  'You do not have permission to create sensors.',
+                );
+                return null;
+              }
+              if (missing.length) {
+                missing.forEach((f) =>
+                  err(f, `${f.replace('sensor_', 'Sensor ')} is required.`),
+                );
+                return null;
+              }
+              return { action: 'create' as Action, label: tag };
+            },
+            (ref) =>
+              planned.sensors.push({
+                ref,
+                parent: room!,
+                data: {
+                  tag,
+                  name: row.sensor_name,
+                  type: row.sensor_type,
+                  unit: row.sensor_unit,
+                },
+              }),
           );
-          if (item) plan.levels.sensor = { action: item.action, label: item.label };
+          if (item)
+            plan.levels.sensor = { action: item.action, label: item.label };
         }
       }
 
@@ -495,26 +787,61 @@ export class ImportsService {
         const tag = row.lighting_tag;
         const quantity = Number(row.lighting_quantity || '1');
         const fitting = tag ? lightingCatalog.get(lower(tag)) : undefined;
-        if (!tag) err('lighting_tag', 'Lighting tag (from the Lighting catalog) is required.');
-        else if (!fitting) err('lighting_tag', `"${tag}" is not in the Lighting catalog.`);
-        else if (!Number.isInteger(quantity) || quantity < 1) err('lighting_quantity', 'Quantity must be a whole number of 1 or more.');
+        if (!tag)
+          err(
+            'lighting_tag',
+            'Lighting tag (from the Lighting catalog) is required.',
+          );
+        else if (!fitting)
+          err('lighting_tag', `"${tag}" is not in the Lighting catalog.`);
+        else if (!Number.isInteger(quantity) || quantity < 1)
+          err(
+            'lighting_quantity',
+            'Quantity must be a whole number of 1 or more.',
+          );
         else {
-          const item = await this.resolve(cache, `${room.key}/lighting:${lower(tag)}`, async () => {
-            if (room!.id) {
-              const found = await db.lightingInstallation.findFirst({ where: { roomId: room!.id, lightingId: fitting.id }, select: { id: true } });
-              if (found) return { id: found.id, action: 'existing' as Action, label: `${fitting.tag} × ${quantity}` };
-            }
-            if (!canCreate('lighting')) {
-              err('lighting_tag', `${tag} is not installed in this room.`);
-              return null;
-            }
-            if (!hasPermission('lighting')) {
-              err('lighting_tag', 'You do not have permission to create lighting installations.');
-              return null;
-            }
-            return { action: 'create' as Action, label: `${fitting.tag} × ${quantity}` };
-          }, (ref) => planned.lighting.push({ ref, parent: room!, lightingId: fitting.id, quantity }));
-          if (item) plan.levels.lighting = { action: item.action, label: item.label };
+          const item = await this.resolve(
+            cache,
+            `${room.key}/lighting:${lower(tag)}`,
+            async () => {
+              if (room!.id) {
+                const found = await db.lightingInstallation.findFirst({
+                  where: { roomId: room!.id, lightingId: fitting.id },
+                  select: { id: true },
+                });
+                if (found)
+                  return {
+                    id: found.id,
+                    action: 'existing' as Action,
+                    label: `${fitting.tag} × ${quantity}`,
+                  };
+              }
+              if (!canCreate('lighting')) {
+                err('lighting_tag', `${tag} is not installed in this room.`);
+                return null;
+              }
+              if (!hasPermission('lighting')) {
+                err(
+                  'lighting_tag',
+                  'You do not have permission to create lighting installations.',
+                );
+                return null;
+              }
+              return {
+                action: 'create' as Action,
+                label: `${fitting.tag} × ${quantity}`,
+              };
+            },
+            (ref) =>
+              planned.lighting.push({
+                ref,
+                parent: room!,
+                lightingId: fitting.id,
+                quantity,
+              }),
+          );
+          if (item)
+            plan.levels.lighting = { action: item.action, label: item.label };
         }
       }
     }
@@ -523,19 +850,29 @@ export class ImportsService {
     for (const list of [planned.devices, planned.equipment] as const) {
       for (const entry of list as any[]) {
         if (!entry.connected.length) continue;
-        const known = roomNumbersByBuilding.get(entry.buildingKey) ?? new Set<string>();
+        const known =
+          roomNumbersByBuilding.get(entry.buildingKey) ?? new Set<string>();
         const buildingId = buildingRefs.get(entry.buildingKey)?.id;
         for (const number of entry.connected) {
           if (known.has(lower(number))) continue;
           const exists = buildingId
             ? await db.room.findFirst({
-                where: { roomNumber: { equals: number, mode: 'insensitive' }, floor: { buildingId } },
+                where: {
+                  roomNumber: { equals: number, mode: 'insensitive' },
+                  floor: { buildingId },
+                },
                 select: { id: true },
               })
             : null;
           if (!exists) {
-            const field = list === planned.devices ? 'device_connected_rooms' : 'equipment_connected_rooms';
-            rows[entry.rowIndex].errors.push({ field, message: `Connected room "${number}" was not found in this building.` });
+            const field =
+              list === planned.devices
+                ? 'device_connected_rooms'
+                : 'equipment_connected_rooms';
+            rows[entry.rowIndex].errors.push({
+              field,
+              message: `Connected room "${number}" was not found in this building.`,
+            });
           }
         }
       }
@@ -547,7 +884,11 @@ export class ImportsService {
   private async resolve(
     cache: Map<string, Ref>,
     key: string,
-    lookup: () => Promise<{ id?: string; action: Action; label: string } | null>,
+    lookup: () => Promise<{
+      id?: string;
+      action: Action;
+      label: string;
+    } | null>,
     onCreate: (ref: Ref) => void,
   ): Promise<Ref | null> {
     if (cache.has(key)) return cache.get(key)!;
@@ -591,27 +932,53 @@ export class ImportsService {
         deviceTypes: planned.deviceTypes.length,
         equipmentTypes: planned.equipmentTypes.length,
       },
-      rows: rows.map((row) => ({ index: row.index, levels: row.levels, errors: row.errors, warnings: row.warnings })),
+      rows: rows.map((row) => ({
+        index: row.index,
+        levels: row.levels,
+        errors: row.errors,
+        warnings: row.warnings,
+      })),
     };
   }
 
   // ================================================================= catalogs
 
   /** Device types, equipment types, parameters and light fittings (shared catalogs). */
-  private async catalog(db: Db, dto: ImportRequestDto, user: AuthenticatedUser, commit: boolean) {
+  private async catalog(
+    db: Db,
+    dto: ImportRequestDto,
+    user: AuthenticatedUser,
+    commit: boolean,
+  ) {
     const scope = dto.scope as CatalogScope;
-    if (!dto.rows?.length) throw new BadRequestException('The file has no data rows.');
+    if (!dto.rows?.length)
+      throw new BadRequestException('The file has no data rows.');
     if (!isSuperAdmin(user)) {
-      const permissions = await this.authorization.getPermissions(user.id, user.roleId);
-      if (!permissions.has(P.IMPORTS_EXECUTE) || !permissions.has(CATALOG_PERMISSION[scope])) {
-        throw new ForbiddenException('You do not have permission to import into this catalog.');
+      const permissions = await this.authorization.getPermissions(
+        user.id,
+        user.roleId,
+      );
+      if (
+        !permissions.has(P.IMPORTS_EXECUTE) ||
+        !permissions.has(CATALOG_PERMISSION[scope])
+      ) {
+        throw new ForbiddenException(
+          'You do not have permission to import into this catalog.',
+        );
       }
     }
 
-    const model = { 'device-types': 'deviceType', 'equipment-types': 'equipmentType', parameters: 'parameter', lighting: 'lighting' }[scope];
+    const model = {
+      'device-types': 'deviceType',
+      'equipment-types': 'equipmentType',
+      parameters: 'parameter',
+      lighting: 'lighting',
+    }[scope];
     const keyField = scope === 'lighting' ? 'tag' : 'name';
     const existing = new Set<string>(
-      (await db[model].findMany({ select: { [keyField]: true } })).map((r: Record<string, string>) => lower(r[keyField])),
+      (await db[model].findMany({ select: { [keyField]: true } })).map(
+        (r: Record<string, string>) => lower(r[keyField]),
+      ),
     );
     const seen = new Set<string>();
     const toCreate: { index: number; data: Record<string, any> }[] = [];
@@ -620,17 +987,29 @@ export class ImportsService {
       const row = normalizeCatalogRow(scope, raw);
       const errors: FieldError[] = [];
       for (const column of CATALOG_COLUMNS[scope]) {
-        if (column.required && !row[column.key]) errors.push({ field: column.key, message: `${column.key} is required.` });
+        if (column.required && !row[column.key])
+          errors.push({
+            field: column.key,
+            message: `${column.key} is required.`,
+          });
       }
       const data: Record<string, any> = { ...row };
       if (scope === 'lighting' && row.wattage) {
         const watts = Number(row.wattage);
-        if (!Number.isFinite(watts) || watts <= 0) errors.push({ field: 'wattage', message: 'Wattage must be a positive number.' });
+        if (!Number.isFinite(watts) || watts <= 0)
+          errors.push({
+            field: 'wattage',
+            message: 'Wattage must be a positive number.',
+          });
         else data.wattage = watts;
       }
       const key = row[keyField] ? lower(row[keyField]) : '';
       let action: Action | null = null;
-      if (key && seen.has(key)) errors.push({ field: keyField, message: 'Duplicate of an earlier row.' });
+      if (key && seen.has(key))
+        errors.push({
+          field: keyField,
+          message: 'Duplicate of an earlier row.',
+        });
       else if (key && existing.has(key)) action = 'existing';
       else if (!errors.length) action = 'create';
       if (key) seen.add(key);
@@ -644,11 +1023,27 @@ export class ImportsService {
     });
 
     const errorCount = rows.reduce((sum, r) => sum + r.errors.length, 0);
-    const summary = { valid: errorCount === 0, errorCount, rowCount: rows.length, create: { [scope]: toCreate.length }, rows };
+    const summary = {
+      valid: errorCount === 0,
+      errorCount,
+      rowCount: rows.length,
+      create: { [scope]: toCreate.length },
+      rows,
+    };
     if (!commit) return summary;
-    if (errorCount) throw new BadRequestException({ message: 'The import has errors. Fix them and preview again.', ...summary });
+    if (errorCount)
+      throw new BadRequestException({
+        message: 'The import has errors. Fix them and preview again.',
+        ...summary,
+      });
 
-    let seqNo = (await db[model].findFirst({ orderBy: { seqNo: 'desc' }, select: { seqNo: true } }))?.seqNo ?? 0;
+    let seqNo =
+      (
+        await db[model].findFirst({
+          orderBy: { seqNo: 'desc' },
+          select: { seqNo: true },
+        })
+      )?.seqNo ?? 0;
     for (const item of toCreate) {
       await db[model].create({ data: { ...item.data, seqNo: ++seqNo } });
     }
@@ -661,81 +1056,181 @@ export class ImportsService {
     const seq = new Map<string, number>();
     const next = async (model: string) => {
       if (!seq.has(model)) {
-        const last = await tx[model].findFirst({ orderBy: { seqNo: 'desc' }, select: { seqNo: true } });
+        const last = await tx[model].findFirst({
+          orderBy: { seqNo: 'desc' },
+          select: { seqNo: true },
+        });
         seq.set(model, last?.seqNo ?? 0);
       }
       const value = seq.get(model)! + 1;
       seq.set(model, value);
       return value;
     };
-    const slugify = (name: string) => name.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '') || 'organization';
+    const slugify = (name: string) =>
+      name
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^\w-]/g, '') || 'organization';
 
     for (const { ref, data } of planned.orgs) {
       let slug = slugify(data.name);
-      for (let i = 2; await tx.organization.findFirst({ where: { slug }, select: { id: true } }); i++) slug = `${slugify(data.name)}-${i}`;
-      ref.id = (await tx.organization.create({ data: { ...data, slug, seqNo: await next('organization') }, select: { id: true } })).id;
+      for (
+        let i = 2;
+        await tx.organization.findFirst({
+          where: { slug },
+          select: { id: true },
+        });
+        i++
+      )
+        slug = `${slugify(data.name)}-${i}`;
+      ref.id = (
+        await tx.organization.create({
+          data: { ...data, slug, seqNo: await next('organization') },
+          select: { id: true },
+        })
+      ).id;
     }
     for (const { ref, parent, data } of planned.buildings) {
-      ref.id = (await tx.building.create({ data: { ...data, organizationId: parent.id, seqNo: await next('building') }, select: { id: true } })).id;
+      ref.id = (
+        await tx.building.create({
+          data: {
+            ...data,
+            organizationId: parent.id,
+            seqNo: await next('building'),
+          },
+          select: { id: true },
+        })
+      ).id;
     }
     for (const { ref, parent, data } of planned.floors) {
-      ref.id = (await tx.floor.create({ data: { ...data, buildingId: parent.id, seqNo: await next('floor') }, select: { id: true } })).id;
+      ref.id = (
+        await tx.floor.create({
+          data: { ...data, buildingId: parent.id, seqNo: await next('floor') },
+          select: { id: true },
+        })
+      ).id;
     }
     for (const { ref, parent, data } of planned.rooms) {
-      ref.id = (await tx.room.create({ data: { ...data, floorId: parent.id, seqNo: await next('room') }, select: { id: true } })).id;
+      ref.id = (
+        await tx.room.create({
+          data: { ...data, floorId: parent.id, seqNo: await next('room') },
+          select: { id: true },
+        })
+      ).id;
     }
     for (const ref of planned.deviceTypes) {
-      ref.id = (await tx.deviceType.create({ data: { name: ref.label, seqNo: await next('deviceType') }, select: { id: true } })).id;
+      ref.id = (
+        await tx.deviceType.create({
+          data: { name: ref.label, seqNo: await next('deviceType') },
+          select: { id: true },
+        })
+      ).id;
     }
     for (const ref of planned.equipmentTypes) {
-      ref.id = (await tx.equipmentType.create({ data: { name: ref.label, seqNo: await next('equipmentType') }, select: { id: true } })).id;
+      ref.id = (
+        await tx.equipmentType.create({
+          data: { name: ref.label, seqNo: await next('equipmentType') },
+          select: { id: true },
+        })
+      ).id;
     }
 
     // Room numbers → ids, per building, for "connected rooms".
     const roomIndex = async (buildingId: string) => {
-      const rooms = await tx.room.findMany({ where: { floor: { buildingId } }, select: { id: true, roomNumber: true } });
-      return new Map<string, string>(rooms.map((room: { id: string; roomNumber: string }) => [lower(room.roomNumber), room.id]));
+      const rooms = await tx.room.findMany({
+        where: { floor: { buildingId } },
+        select: { id: true, roomNumber: true },
+      });
+      return new Map<string, string>(
+        rooms.map((room: { id: string; roomNumber: string }) => [
+          lower(room.roomNumber),
+          room.id,
+        ]),
+      );
     };
     const roomIndexes = new Map<string, Map<string, string>>();
     const lookupRoom = async (roomId: string, number: string) => {
-      const room = await tx.room.findUnique({ where: { id: roomId }, select: { floor: { select: { buildingId: true } } } });
+      const room = await tx.room.findUnique({
+        where: { id: roomId },
+        select: { floor: { select: { buildingId: true } } },
+      });
       const buildingId = room.floor.buildingId as string;
-      if (!roomIndexes.has(buildingId)) roomIndexes.set(buildingId, await roomIndex(buildingId));
+      if (!roomIndexes.has(buildingId))
+        roomIndexes.set(buildingId, await roomIndex(buildingId));
       return roomIndexes.get(buildingId)!.get(lower(number));
     };
 
     for (const { ref, parent, type, connected, data } of planned.devices) {
-      ref.id = (await tx.device.create({
-        data: { ...data, roomId: parent.id, deviceTypeId: type.id, seqNo: await next('device') },
-        select: { id: true },
-      })).id;
+      ref.id = (
+        await tx.device.create({
+          data: {
+            ...data,
+            roomId: parent.id,
+            deviceTypeId: type.id,
+            seqNo: await next('device'),
+          },
+          select: { id: true },
+        })
+      ).id;
       for (const number of connected) {
         const roomId = await lookupRoom(parent.id!, number);
         if (roomId && roomId !== parent.id) {
-          await tx.deviceRoomMapping.create({ data: { deviceId: ref.id, roomId, seqNo: await next('deviceRoomMapping') } });
+          await tx.deviceRoomMapping.create({
+            data: {
+              deviceId: ref.id,
+              roomId,
+              seqNo: await next('deviceRoomMapping'),
+            },
+          });
         }
       }
     }
     for (const { ref, parent, type, connected, data } of planned.equipment) {
-      ref.id = (await tx.equipment.create({
-        data: { ...data, roomId: parent.id, equipmentTypeId: type.id, seqNo: await next('equipment') },
-        select: { id: true },
-      })).id;
+      ref.id = (
+        await tx.equipment.create({
+          data: {
+            ...data,
+            roomId: parent.id,
+            equipmentTypeId: type.id,
+            seqNo: await next('equipment'),
+          },
+          select: { id: true },
+        })
+      ).id;
       for (const number of connected) {
         const roomId = await lookupRoom(parent.id!, number);
         if (roomId && roomId !== parent.id) {
-          await tx.equipmentRoomMapping.create({ data: { equipmentId: ref.id, roomId, seqNo: await next('equipmentRoomMapping') } });
+          await tx.equipmentRoomMapping.create({
+            data: {
+              equipmentId: ref.id,
+              roomId,
+              seqNo: await next('equipmentRoomMapping'),
+            },
+          });
         }
       }
     }
     for (const { ref, parent, data } of planned.sensors) {
-      ref.id = (await tx.sensor.create({ data: { ...data, roomId: parent.id, seqNo: await next('sensor') }, select: { id: true } })).id;
+      ref.id = (
+        await tx.sensor.create({
+          data: { ...data, roomId: parent.id, seqNo: await next('sensor') },
+          select: { id: true },
+        })
+      ).id;
     }
     for (const { ref, parent, lightingId, quantity } of planned.lighting) {
-      ref.id = (await tx.lightingInstallation.create({
-        data: { lightingId, quantity, roomId: parent.id, seqNo: await next('lightingInstallation') },
-        select: { id: true },
-      })).id;
+      ref.id = (
+        await tx.lightingInstallation.create({
+          data: {
+            lightingId,
+            quantity,
+            roomId: parent.id,
+            seqNo: await next('lightingInstallation'),
+          },
+          select: { id: true },
+        })
+      ).id;
     }
   }
 }

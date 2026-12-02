@@ -22,7 +22,10 @@ export class SupportController {
 
   /** Organization admin with support control: switch support access on / off. */
   @Put('access/me')
-  setMyAccess(@Body() dto: SetSupportAccessDto, @CurrentUser() user: AuthenticatedUser) {
+  setMyAccess(
+    @Body() dto: SetSupportAccessDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.access.setAccess(user, dto.enabled, dto.hours ?? null);
   }
 

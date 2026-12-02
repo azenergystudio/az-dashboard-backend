@@ -1,4 +1,13 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 
 import { SensorsService } from './sensors.service';
 import { CreateSensorDto } from './dto/create-sensor.dto';
@@ -21,7 +30,10 @@ export class SensorsController {
 
   @Get()
   @Permissions(PermissionsList.SENSORS_READ)
-  findAll(@Query() query: SensorQueryDto, @CurrentUser() user: AuthenticatedUser) {
+  findAll(
+    @Query() query: SensorQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.sensorsService.findAll(query, user);
   }
 
@@ -33,7 +45,11 @@ export class SensorsController {
 
   @Patch(':id')
   @Permissions(PermissionsList.SENSORS_UPDATE)
-  update(@Param('id') id: string, @Body() dto: UpdateSensorDto, @CurrentUser() user: AuthenticatedUser) {
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateSensorDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.sensorsService.update(id, dto, user);
   }
 

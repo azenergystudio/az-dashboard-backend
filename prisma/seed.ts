@@ -24,7 +24,9 @@ async function main() {
   await seedPermissions(prisma);
   await seedRolePermissions(prisma);
   await seedSuperAdmin(prisma);
-  await seedVilla(prisma);
+  // Sample villa data (with the test org admin villa-admin@azenergy.local).
+  // Set SEED_SAMPLE_DATA=false to skip it.
+  if (process.env.SEED_SAMPLE_DATA !== 'false') await seedVilla(prisma);
 
   console.log('✅ All Seeders Completed');
 }

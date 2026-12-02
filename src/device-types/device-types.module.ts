@@ -4,6 +4,6 @@ import { DeviceTypesService } from './device-types.service';
 
 @Module({
   controllers: [DeviceTypesController],
-  providers: [DeviceTypesService]
+  providers: [DeviceTypesService],
 })
 export class DeviceTypesModule {}

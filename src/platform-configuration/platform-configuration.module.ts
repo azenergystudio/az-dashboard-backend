@@ -4,14 +4,8 @@ import { PlatformConfigurationController } from './platform-configuration.contro
 import { PlatformConfigurationService } from './platform-configuration.service';
 
 @Module({
-  controllers: [
-    PlatformConfigurationController,
-  ],
-  providers: [
-    PlatformConfigurationService,
-  ],
-  exports: [
-    PlatformConfigurationService,
-  ],
+  controllers: [PlatformConfigurationController],
+  providers: [PlatformConfigurationService],
+  exports: [PlatformConfigurationService],
 })
 export class PlatformConfigurationModule {}

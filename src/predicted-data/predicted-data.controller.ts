@@ -5,7 +5,10 @@ import { PermissionsList } from '../auth/constants/permissions';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
 import { PredictedDataService } from './predicted-data.service';
-import { PredictedDeleteDto, PredictedUploadDto } from './dto/predicted-upload.dto';
+import {
+  PredictedDeleteDto,
+  PredictedUploadDto,
+} from './dto/predicted-upload.dto';
 
 /**
  * Predicted (Digital Delivery) time-series data for a building:
@@ -17,26 +20,38 @@ export class PredictedDataController {
 
   @Get('status')
   @Permissions(PermissionsList.DATA_READ)
-  status(@Query('buildingId') buildingId: string, @CurrentUser() user: AuthenticatedUser) {
+  status(
+    @Query('buildingId') buildingId: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.status(user, buildingId);
   }
 
   @Post('preview')
   @Permissions(PermissionsList.IMPORTS_EXECUTE)
-  preview(@Body() dto: PredictedUploadDto, @CurrentUser() user: AuthenticatedUser) {
+  preview(
+    @Body() dto: PredictedUploadDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.preview(user, dto);
   }
 
   @Post('upload')
   @Permissions(PermissionsList.IMPORTS_EXECUTE)
-  upload(@Body() dto: PredictedUploadDto, @CurrentUser() user: AuthenticatedUser) {
+  upload(
+    @Body() dto: PredictedUploadDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.upload(user, dto);
   }
 
   /** DELETE /predicted-data?buildingId=…&kind=ASSET|ENERGY|WEATHER[&scenarioType=BASELINE|PROPOSED] */
   @Delete()
   @Permissions(PermissionsList.IMPORTS_EXECUTE)
-  remove(@Query() dto: PredictedDeleteDto, @CurrentUser() user: AuthenticatedUser) {
+  remove(
+    @Query() dto: PredictedDeleteDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.remove(user, dto);
   }
 }

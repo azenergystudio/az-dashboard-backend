@@ -1,10 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  Put,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Put } from '@nestjs/common';
 
 import { PlatformConfigurationService } from './platform-configuration.service';
 
@@ -21,12 +15,8 @@ export class PlatformConfigurationController {
 
   @Get(':deploymentId')
   @SuperAdminOnly()
-  findByDeployment(
-    @Param('deploymentId') deploymentId: string,
-  ) {
-    return this.platformConfigurationService.findByDeployment(
-      deploymentId,
-    );
+  findByDeployment(@Param('deploymentId') deploymentId: string) {
+    return this.platformConfigurationService.findByDeployment(deploymentId);
   }
 
   @Put(':deploymentId')
@@ -35,9 +25,6 @@ export class PlatformConfigurationController {
     @Param('deploymentId') deploymentId: string,
     @Body() dto: UpdatePlatformConfigurationDto,
   ) {
-    return this.platformConfigurationService.update(
-      deploymentId,
-      dto,
-    );
+    return this.platformConfigurationService.update(deploymentId, dto);
   }
 }

@@ -13,7 +13,6 @@ import { UpdateParameterDto } from './dto/update-parameter.dto';
 import { ParameterQueryDto } from './dto/parameter-query';
 import { prismaPaginate } from 'src/common/utils/prisma-pagination';
 
-
 @Injectable()
 export class ParametersService {
   constructor(private readonly prisma: PrismaService) {}
@@ -24,9 +23,7 @@ export class ParametersService {
     });
 
     if (existing) {
-      throw new ConflictException(
-        `Parameter "${dto.name}" already exists`,
-      );
+      throw new ConflictException(`Parameter "${dto.name}" already exists`);
     }
 
     const seqNo = await getNextSeqNo(this.prisma, 'parameter');
@@ -50,9 +47,7 @@ export class ParametersService {
 
     const where = {
       ...prismaQuery.where,
-      ...(query.isActive !== undefined
-        ? { isActive: query.isActive }
-        : {}),
+      ...(query.isActive !== undefined ? { isActive: query.isActive } : {}),
     };
 
     return prismaPaginate(this.prisma, this.prisma.parameter, {
@@ -67,9 +62,7 @@ export class ParametersService {
     });
 
     if (!parameter) {
-      throw new NotFoundException(
-        `Parameter with ID "${id}" not found`,
-      );
+      throw new NotFoundException(`Parameter with ID "${id}" not found`);
     }
 
     return parameter;
@@ -84,9 +77,7 @@ export class ParametersService {
       });
 
       if (existing && existing.id !== id) {
-        throw new ConflictException(
-          `Parameter "${dto.name}" already exists`,
-        );
+        throw new ConflictException(`Parameter "${dto.name}" already exists`);
       }
     }
 
@@ -103,7 +94,10 @@ export class ParametersService {
   async remove(id: string, permanent = false) {
     await this.findOne(id);
 
-    if (permanent) return this.prisma.parameter.delete({ where: { id } }).then(() => ({ id, deleted: true }));
+    if (permanent)
+      return this.prisma.parameter
+        .delete({ where: { id } })
+        .then(() => ({ id, deleted: true }));
 
     return this.prisma.parameter.update({
       where: { id },

@@ -21,16 +21,37 @@ export type FindingCategory =
   | 'HIGH_CONSUMER'
   | 'PEAK_DEMAND';
 
-export type ValueKind = 'power' | 'energy' | 'temperature' | 'flow' | 'efficiency' | 'humidity' | 'other';
+export type ValueKind =
+  | 'power'
+  | 'energy'
+  | 'temperature'
+  | 'flow'
+  | 'efficiency'
+  | 'humidity'
+  | 'other';
 
 export function valueKind(name: string, unit: string | null): ValueKind {
   const u = (unit ?? '').toLowerCase().replace(/\s/g, '');
   const n = name.toLowerCase();
-  if (n.includes('cop') || n.includes('eer') || u === 'kw/kw') return 'efficiency';
+  if (n.includes('cop') || n.includes('eer') || u === 'kw/kw')
+    return 'efficiency';
   if (u === 'kwh' || u === 'mwh' || u === 'wh') return 'energy';
   if (u === 'kw' || u === 'w' || u === 'mw') return 'power';
-  if (u.includes('°c') || u === 'c' || u === 'degc' || n.includes('temperature')) return 'temperature';
-  if (u.includes('l/s') || u.includes('m3/h') || u.includes('m³/h') || u.includes('cfm') || n.includes('flow')) return 'flow';
+  if (
+    u.includes('°c') ||
+    u === 'c' ||
+    u === 'degc' ||
+    n.includes('temperature')
+  )
+    return 'temperature';
+  if (
+    u.includes('l/s') ||
+    u.includes('m3/h') ||
+    u.includes('m³/h') ||
+    u.includes('cfm') ||
+    n.includes('flow')
+  )
+    return 'flow';
   if (u === '%' && (n.includes('humid') || n.includes('rh'))) return 'humidity';
   return 'other';
 }
@@ -88,7 +109,9 @@ const generic: Record<FindingCategory, string[]> = {
   ],
 };
 
-const byKind: Partial<Record<FindingCategory, Partial<Record<ValueKind, string[]>>>> = {
+const byKind: Partial<
+  Record<FindingCategory, Partial<Record<ValueKind, string[]>>>
+> = {
   ABOVE_PREDICTED: {
     power: [
       'Check filters, coils and fan belts — fouling raises fan and compressor power.',
@@ -98,15 +121,24 @@ const byKind: Partial<Record<FindingCategory, Partial<Record<ValueKind, string[]
     temperature: [
       'A space or supply temperature above prediction points to insufficient cooling: check the valve / damper actuator and the setpoint.',
     ],
-    flow: ['Higher airflow than design can mean a damper or VAV box stuck open, or a wrong fan speed setpoint.'],
+    flow: [
+      'Higher airflow than design can mean a damper or VAV box stuck open, or a wrong fan speed setpoint.',
+    ],
   },
   BELOW_PREDICTED: {
     power: ['Check the unit is running (trip, isolator or BMS disable).'],
-    temperature: ['Temperature below prediction may mean over-cooling: raise the setpoint or check the control valve.'],
-    flow: ['Low airflow often comes from a dirty filter, a closed damper or a slipping belt.'],
+    temperature: [
+      'Temperature below prediction may mean over-cooling: raise the setpoint or check the control valve.',
+    ],
+    flow: [
+      'Low airflow often comes from a dirty filter, a closed damper or a slipping belt.',
+    ],
   },
 };
 
-export function guidanceFor(category: FindingCategory, kind: ValueKind = 'other'): string[] {
+export function guidanceFor(
+  category: FindingCategory,
+  kind: ValueKind = 'other',
+): string[] {
   return [...(byKind[category]?.[kind] ?? []), ...generic[category]];
 }

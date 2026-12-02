@@ -1,7 +1,6 @@
-import { IsIP, IsOptional, IsString, IsUUID } from "class-validator";
+import { IsIP, IsOptional, IsString, IsUUID } from 'class-validator';
 
 export class CreateEquipmentDto {
-
   @IsString()
   tag!: string;
 

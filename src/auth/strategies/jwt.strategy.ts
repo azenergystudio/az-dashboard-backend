@@ -27,7 +27,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(request: Request, payload: JwtPayload): Promise<AuthenticatedUser> {
+  async validate(
+    request: Request,
+    payload: JwtPayload,
+  ): Promise<AuthenticatedUser> {
     const session = await this.sessionsService.findSession(payload.sessionId);
     if (!session || session.isRevoked || session.expiresAt < new Date()) {
       throw new UnauthorizedException();
@@ -47,7 +50,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     const roleName = user.role.name;
     const headerValue = request.headers[ORGANIZATION_HEADER];
     const selectedOrganizationId =
-      roleName === ROLE_NAMES.SUPER_ADMIN && typeof headerValue === 'string' && headerValue.trim()
+      roleName === ROLE_NAMES.SUPER_ADMIN &&
+      typeof headerValue === 'string' &&
+      headerValue.trim()
         ? headerValue.trim()
         : null;
 
@@ -61,7 +66,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       organizationId: user.organizationId,
       sessionId: payload.sessionId,
       selectedOrganizationId,
-      lockedOrganizationIds: roleName === ROLE_NAMES.SUPER_ADMIN ? await this.supportAccess.lockedOrganizationIds() : undefined,
+      lockedOrganizationIds:
+        roleName === ROLE_NAMES.SUPER_ADMIN
+          ? await this.supportAccess.lockedOrganizationIds()
+          : undefined,
     };
   }
 }

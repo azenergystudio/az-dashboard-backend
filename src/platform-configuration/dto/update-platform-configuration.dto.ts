@@ -1,6 +1,4 @@
-import {
-  IsObject,
-} from 'class-validator';
+import { IsObject } from 'class-validator';
 
 export class UpdatePlatformConfigurationDto {
   @IsObject()

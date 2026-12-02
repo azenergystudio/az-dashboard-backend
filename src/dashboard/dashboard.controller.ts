@@ -26,13 +26,19 @@ export class DashboardController {
     @Query('to') to: string | undefined,
     @CurrentUser() user: AuthenticatedUser,
   ) {
-    return this.dashboardService.getDashboard({ buildingId, from, to }, user as any);
+    return this.dashboardService.getDashboard(
+      { buildingId, from, to },
+      user as any,
+    );
   }
 
   /** Whole-building overview: asset counts, energy, weather, alerts, data status. */
   @Get('overview')
   @Permissions(PermissionsList.BUILDINGS_READ)
-  overview(@Query('buildingId') buildingId: string, @CurrentUser() user: AuthenticatedUser) {
+  overview(
+    @Query('buildingId') buildingId: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.overviewService.overview(user, buildingId);
   }
 }

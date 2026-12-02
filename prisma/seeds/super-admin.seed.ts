@@ -12,15 +12,14 @@ export async function seedSuperAdmin(prisma: PrismaClient) {
   if (!role) {
     throw new Error('SUPER_ADMIN role not found');
   }
+  const email = process.env.SUPER_ADMIN_EMAIL || 'admin@azes.com';
+  // Set SUPER_ADMIN_PASSWORD on any server reachable from the internet.
 
-  const hashedPassword = await bcrypt.hash(
-    'Admin@123',
-    12,
-  );
+  const hashedPassword = await bcrypt.hash(process.env.SUPER_ADMIN_PASSWORD || 'Admin@123', 12);
 
   await prisma.user.upsert({
     where: {
-      email: 'admin@azes.com',
+      email,
     },
 
     update: {
@@ -31,7 +30,7 @@ export async function seedSuperAdmin(prisma: PrismaClient) {
     create: {
       seqNo: 1,
       name: 'Super Admin',
-      email: 'admin@azes.com',
+      email,
       password: hashedPassword,
       roleId: role.id,
     },

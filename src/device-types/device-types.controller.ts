@@ -20,25 +20,17 @@ import { PermissionsList } from '../auth/constants/permissions';
 
 @Controller('device-types')
 export class DeviceTypesController {
-  constructor(
-    private readonly service: DeviceTypesService,
-  ) {}
+  constructor(private readonly service: DeviceTypesService) {}
 
   @Post()
-  @Permissions(
-    PermissionsList.DEVICE_TYPES_CREATE,
-  )
-  create(
-    @Body() dto: CreateDeviceTypeDto,
-  ) {
+  @Permissions(PermissionsList.DEVICE_TYPES_CREATE)
+  create(@Body() dto: CreateDeviceTypeDto) {
     return this.service.create(dto);
   }
 
   @Get()
   @Permissions(PermissionsList.DEVICE_TYPES_READ)
-  findAll(
-    @Query() query: DeviceTypeQueryDto,
-  ) {
+  findAll(@Query() query: DeviceTypeQueryDto) {
     return this.service.findAll(query);
   }
 
@@ -49,20 +41,13 @@ export class DeviceTypesController {
   }
 
   @Patch(':id')
-  @Permissions(
-    PermissionsList.DEVICE_TYPES_UPDATE,
-  )
-  update(
-    @Param('id') id: string,
-    @Body() dto: UpdateDeviceTypeDto,
-  ) {
+  @Permissions(PermissionsList.DEVICE_TYPES_UPDATE)
+  update(@Param('id') id: string, @Body() dto: UpdateDeviceTypeDto) {
     return this.service.update(id, dto);
   }
 
   @Delete(':id')
-  @Permissions(
-    PermissionsList.DEVICE_TYPES_DELETE,
-  )
+  @Permissions(PermissionsList.DEVICE_TYPES_DELETE)
   remove(@Param('id') id: string) {
     return this.service.remove(id);
   }

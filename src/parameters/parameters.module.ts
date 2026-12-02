@@ -4,6 +4,6 @@ import { ParametersService } from './parameters.service';
 
 @Module({
   controllers: [ParametersController],
-  providers: [ParametersService]
+  providers: [ParametersService],
 })
 export class ParametersModule {}

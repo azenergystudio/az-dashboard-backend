@@ -1,4 +1,11 @@
-import { IsNumber, IsOptional, IsString, Matches, Max, Min } from 'class-validator';
+import {
+  IsNumber,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  Min,
+} from 'class-validator';
 
 export class UploadFloorPlanDto {
   /** data:image/png;base64,.... (PNG, JPEG, WEBP or SVG, up to ~10 MB). */

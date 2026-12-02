@@ -28,7 +28,9 @@ export class DashboardService {
     const from = this.parseDate(query.from, 'from');
     const to = this.parseDate(query.to, 'to');
     if (from && to && from > to) {
-      throw new BadRequestException('from must be earlier than or equal to to.');
+      throw new BadRequestException(
+        'from must be earlier than or equal to to.',
+      );
     }
 
     // Keep the organization boundary on the server. Never trust a buildingId
@@ -101,14 +103,22 @@ export class DashboardService {
         },
       },
     };
-    const [liveRows, predictedRows] = await Promise.all([this.prisma.liveData.findMany(readingQuery), this.prisma.predictedData.findMany(readingQuery)]);
+    const [liveRows, predictedRows] = await Promise.all([
+      this.prisma.liveData.findMany(readingQuery),
+      this.prisma.predictedData.findMany(readingQuery),
+    ]);
     const readings = [
       ...liveRows.map((row) => ({ ...row, kind: 'LIVE' as const })),
-      ...predictedRows.map((row) => ({ ...row, quality: null as string | null, kind: 'PREDICTED' as const })),
+      ...predictedRows.map((row) => ({
+        ...row,
+        quality: null as string | null,
+        kind: 'PREDICTED' as const,
+      })),
     ].sort((a, b) => a.recordedAt.getTime() - b.recordedAt.getTime());
 
     const toEntity = (reading: (typeof readings)[number]) => {
-      const entity = reading.entityType === 'DEVICE' ? reading.device : reading.equipment;
+      const entity =
+        reading.entityType === 'DEVICE' ? reading.device : reading.equipment;
       return {
         entityType: reading.entityType,
         entityId: reading.deviceId ?? reading.equipmentId,
@@ -121,24 +131,42 @@ export class DashboardService {
 
     // The source records are sparse and may contain multiple metrics at one
     // timestamp. Preserve actual timestamps; do not create interpolated points.
-    const trendByTimestamp = new Map<string, {
-      timestamp: string;
-      readings: number;
-      valuesByParameter: Record<string, { parameterId: string; name: string; unit: string | null; sum: number; count: number }>;
-    }>();
+    const trendByTimestamp = new Map<
+      string,
+      {
+        timestamp: string;
+        readings: number;
+        valuesByParameter: Record<
+          string,
+          {
+            parameterId: string;
+            name: string;
+            unit: string | null;
+            sum: number;
+            count: number;
+          }
+        >;
+      }
+    >();
 
-    const parameterSummary = new Map<string, {
-      parameterId: string;
-      name: string;
-      unit: string | null;
-      readingCount: number;
-      min: number;
-      max: number;
-      latestValue: number;
-      latestAt: string;
-    }>();
+    const parameterSummary = new Map<
+      string,
+      {
+        parameterId: string;
+        name: string;
+        unit: string | null;
+        readingCount: number;
+        min: number;
+        max: number;
+        latestValue: number;
+        latestAt: string;
+      }
+    >();
 
-    const latestByEntityParameter = new Map<string, (typeof readings)[number]>();
+    const latestByEntityParameter = new Map<
+      string,
+      (typeof readings)[number]
+    >();
     const equipmentIds = new Set<string>();
     const deviceIds = new Set<string>();
 
@@ -197,7 +225,9 @@ export class DashboardService {
     }
 
     const latestPowerReadings = [...latestByEntityParameter.values()]
-      .filter((reading) => POWER_UNITS.has((reading.parameter.unit ?? '').trim().toLowerCase()))
+      .filter((reading) =>
+        POWER_UNITS.has((reading.parameter.unit ?? '').trim().toLowerCase()),
+      )
       .map((reading) => ({
         ...toEntity(reading),
         parameterId: reading.parameter.id,
@@ -222,16 +252,18 @@ export class DashboardService {
       })),
     }));
 
-    const entityLatest = [...latestByEntityParameter.values()].map((reading) => ({
-      ...toEntity(reading),
-      parameterId: reading.parameter.id,
-      parameter: reading.parameter.name,
-      value: reading.value,
-      unit: reading.parameter.unit,
-      quality: reading.quality,
-      source: reading.source,
-      recordedAt: reading.recordedAt.toISOString(),
-    }));
+    const entityLatest = [...latestByEntityParameter.values()].map(
+      (reading) => ({
+        ...toEntity(reading),
+        parameterId: reading.parameter.id,
+        parameter: reading.parameter.name,
+        value: reading.value,
+        unit: reading.parameter.unit,
+        quality: reading.quality,
+        source: reading.source,
+        recordedAt: reading.recordedAt.toISOString(),
+      }),
+    );
 
     const latestTimestamp = readings.length
       ? readings[readings.length - 1].recordedAt.toISOString()
@@ -247,7 +279,8 @@ export class DashboardService {
         organization: building.organization,
       },
       period: {
-        from: from?.toISOString() ?? (readings[0]?.recordedAt.toISOString() ?? null),
+        from:
+          from?.toISOString() ?? readings[0]?.recordedAt.toISOString() ?? null,
         to: to?.toISOString() ?? latestTimestamp,
         appliedFrom: from?.toISOString() ?? null,
         appliedTo: to?.toISOString() ?? null,
@@ -268,11 +301,14 @@ export class DashboardService {
         currentPowerUnavailableReason:
           'A total cannot be calculated safely until device/equipment meter overlap is defined.',
         energyCost: null,
-        energyCostUnavailableReason: 'No energy tariff is configured in the available schema/data.',
+        energyCostUnavailableReason:
+          'No energy tariff is configured in the available schema/data.',
         renewableSharePercent: null,
-        renewableShareUnavailableReason: 'No renewable generation and total-energy measurements are available.',
+        renewableShareUnavailableReason:
+          'No renewable generation and total-energy measurements are available.',
         emissionsKgCo2e: null,
-        emissionsUnavailableReason: 'No emissions factor and validated energy consumption are available.',
+        emissionsUnavailableReason:
+          'No emissions factor and validated energy consumption are available.',
       },
       trends: {
         // One point per real recorded timestamp. Values are grouped by parameter
@@ -283,25 +319,34 @@ export class DashboardService {
         .sort((a, b) => a.name.localeCompare(b.name))
         .map((item) => ({ ...item, latestAt: item.latestAt })),
       latestPowerReadings,
-      latestReadings: entityLatest.sort((a, b) => b.recordedAt.localeCompare(a.recordedAt)),
+      latestReadings: entityLatest.sort((a, b) =>
+        b.recordedAt.localeCompare(a.recordedAt),
+      ),
       equipment: {
         count: equipmentIds.size,
-        latestReadings: entityLatest.filter((item) => item.entityType === 'EQUIPMENT'),
+        latestReadings: entityLatest.filter(
+          (item) => item.entityType === 'EQUIPMENT',
+        ),
       },
       devices: {
         count: deviceIds.size,
-        latestReadings: entityLatest.filter((item) => item.entityType === 'DEVICE'),
+        latestReadings: entityLatest.filter(
+          (item) => item.entityType === 'DEVICE',
+        ),
       },
       alerts: {
         items: [],
-        unavailableReason: 'No alert/alarm model or alert records are available in the current schema.',
+        unavailableReason:
+          'No alert/alarm model or alert records are available in the current schema.',
       },
       environmentalImpact: {
         emissionsKgCo2e: null,
-        unavailableReason: 'Cannot calculate without validated energy consumption and an emissions factor.',
+        unavailableReason:
+          'Cannot calculate without validated energy consumption and an emissions factor.',
       },
       dataQuality: {
-        readingsWithoutQuality: readings.filter((reading) => !reading.quality).length,
+        readingsWithoutQuality: readings.filter((reading) => !reading.quality)
+          .length,
         sourceCounts: readings.reduce<Record<string, number>>(
           (counts, reading) => {
             counts[reading.source] = (counts[reading.source] ?? 0) + 1;
@@ -314,12 +359,17 @@ export class DashboardService {
     };
   }
 
-  private parseDate(value: string | undefined, field: string): Date | undefined {
+  private parseDate(
+    value: string | undefined,
+    field: string,
+  ): Date | undefined {
     if (value === undefined || value.trim() === '') return undefined;
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) {
-      throw new BadRequestException(`${field} must be a valid ISO-8601 date/time.`);
+      throw new BadRequestException(
+        `${field} must be a valid ISO-8601 date/time.`,
+      );
     }
-    return date
+    return date;
   }
 }

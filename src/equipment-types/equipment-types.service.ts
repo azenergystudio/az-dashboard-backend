@@ -9,7 +9,7 @@ import { getNextSeqNo } from 'src/common/utils/sequence.util';
 import { buildPrismaQuery } from 'src/common/utils/prisma-query.util';
 import { prismaPaginate } from 'src/common/utils/prisma-pagination';
 
-import { CreateEquipmentTypeDto } from './dto/create-equipment-type.dto';  
+import { CreateEquipmentTypeDto } from './dto/create-equipment-type.dto';
 import { EquipmentTypeQueryDto } from './dto/equipment-type-query.dto';
 import { UpdateEquipmentTypeDto } from './dto/update-equipment-type-query.dto';
 
@@ -113,7 +113,10 @@ export class EquipmentTypesService {
   async remove(id: string, permanent = false) {
     await this.findOne(id);
 
-    if (permanent) return this.prisma.equipmentType.delete({ where: { id } }).then(() => ({ id, deleted: true }));
+    if (permanent)
+      return this.prisma.equipmentType
+        .delete({ where: { id } })
+        .then(() => ({ id, deleted: true }));
 
     return this.prisma.equipmentType.update({
       where: {

@@ -4,6 +4,6 @@ import { ParameterTemplatesService } from './parameter-templates.service';
 
 @Module({
   controllers: [ParameterTemplatesController],
-  providers: [ParameterTemplatesService]
+  providers: [ParameterTemplatesService],
 })
 export class ParameterTemplatesModule {}

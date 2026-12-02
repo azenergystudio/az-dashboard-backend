@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { createReadStream, existsSync, mkdirSync } from 'fs';
 import { unlink, writeFile } from 'fs/promises';
 import { join, resolve } from 'path';
@@ -22,7 +26,10 @@ const MAX_BYTES = 10 * 1024 * 1024;
  */
 @Injectable()
 export class FloorPlanStorage {
-  private readonly root = resolve(process.env.UPLOAD_DIR ?? join(process.cwd(), 'uploads'), 'floor-plans');
+  private readonly root = resolve(
+    process.env.UPLOAD_DIR ?? join(process.cwd(), 'uploads'),
+    'floor-plans',
+  );
 
   constructor() {
     if (!existsSync(this.root)) mkdirSync(this.root, { recursive: true });
@@ -37,7 +44,10 @@ export class FloorPlanStorage {
 
     const buffer = Buffer.from(match[2], 'base64');
     if (!buffer.length) throw new BadRequestException('The image is empty.');
-    if (buffer.length > MAX_BYTES) throw new BadRequestException('Floor plan images must be 10 MB or smaller.');
+    if (buffer.length > MAX_BYTES)
+      throw new BadRequestException(
+        'Floor plan images must be 10 MB or smaller.',
+      );
 
     const fileName = `${floorId}-${randomUUID()}.${extension}`;
     await writeFile(join(this.root, fileName), buffer);
@@ -47,7 +57,8 @@ export class FloorPlanStorage {
   open(fileName: string) {
     const safe = fileName.replace(/[^a-zA-Z0-9._-]/g, '');
     const path = join(this.root, safe);
-    if (!safe || !existsSync(path)) throw new NotFoundException('Floor plan image not found.');
+    if (!safe || !existsSync(path))
+      throw new NotFoundException('Floor plan image not found.');
     return createReadStream(path);
   }
 

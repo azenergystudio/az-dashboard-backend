@@ -4,6 +4,6 @@ import { EquipmentTypesService } from './equipment-types.service';
 
 @Module({
   controllers: [EquipmentTypesController],
-  providers: [EquipmentTypesService]
+  providers: [EquipmentTypesService],
 })
 export class EquipmentTypesModule {}

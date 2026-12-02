@@ -39,10 +39,7 @@ export class LightingController {
 
   @Patch(':id')
   @Permissions(PermissionsList.LIGHTING_UPDATE)
-  update(
-    @Param('id') id: string,
-    @Body() dto: UpdateLightingDto,
-  ) {
+  update(@Param('id') id: string, @Body() dto: UpdateLightingDto) {
     return this.lightingService.update(id, dto);
   }
 

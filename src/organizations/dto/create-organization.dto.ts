@@ -1,4 +1,13 @@
-import { IsBoolean, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsEmail,
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 
 import { DatabaseMode } from '../../generated/prisma/client';
 
@@ -37,7 +46,8 @@ export class CreateOrganizationDto {
   @IsOptional()
   @IsString()
   @Matches(/^[a-z][a-z0-9_]{2,62}$/, {
-    message: 'databaseName must start with a letter and contain only lowercase letters, digits and underscores (3-63 chars).',
+    message:
+      'databaseName must start with a letter and contain only lowercase letters, digits and underscores (3-63 chars).',
   })
   databaseName?: string;
 

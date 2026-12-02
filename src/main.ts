@@ -8,7 +8,9 @@ import { PrismaService } from './prisma/prisma.service';
 import { activityLogMiddleware } from './support/activity-log.middleware';
 
 // PredictedData.id / LiveData.id / IngestionKey.totalReadings are BIGINT: serialize them as strings in JSON.
-(BigInt.prototype as unknown as { toJSON: () => string }).toJSON = function (this: bigint) {
+(BigInt.prototype as unknown as { toJSON: () => string }).toJSON = function (
+  this: bigint,
+) {
   return this.toString();
 };
 
@@ -17,21 +19,34 @@ async function bootstrap() {
 
   // CSV imports and floor-plan images are sent as JSON.
   app.useBodyParser('json', { limit: process.env.BODY_LIMIT ?? '25mb' });
-  app.useBodyParser('urlencoded', { limit: process.env.BODY_LIMIT ?? '25mb', extended: true });
+  app.useBodyParser('urlencoded', {
+    limit: process.env.BODY_LIMIT ?? '25mb',
+    extended: true,
+  });
 
   // Accept both spellings; the shipped .env used CORS_ORIGIN while the code read
   // CORS_ORIGINS, so CORS silently fell back to localhost only.
-  const allowedOrigins = (process.env.CORS_ORIGINS ?? process.env.CORS_ORIGIN ?? '')
+  const allowedOrigins = (
+    process.env.CORS_ORIGINS ??
+    process.env.CORS_ORIGIN ??
+    ''
+  )
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
 
   app.enableCors({
-    origin: allowedOrigins.length > 0 ? allowedOrigins : 'http://localhost:5173',
+    origin:
+      allowedOrigins.length > 0 ? allowedOrigins : 'http://localhost:5173',
     credentials: true,
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     // X-Organization-Id: organization selected by a super admin in the sidebar.
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Organization-Id', 'X-Api-Key'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Organization-Id',
+      'X-Api-Key',
+    ],
   });
 
   app.useGlobalPipes(

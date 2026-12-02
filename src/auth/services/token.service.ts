@@ -17,21 +17,15 @@ export class TokenService {
 
   async generateRefreshToken(payload: JwtPayload) {
     return this.jwtService.signAsync(payload, {
-      secret: this.configService.getOrThrow(
-        'JWT_REFRESH_SECRET',
-      ),
-      expiresIn: this.configService.getOrThrow(
-        'JWT_REFRESH_EXPIRES_IN',
-      ),
+      secret: this.configService.getOrThrow('JWT_REFRESH_SECRET'),
+      expiresIn: this.configService.getOrThrow('JWT_REFRESH_EXPIRES_IN'),
     });
   }
 
   async generateTokens(payload: JwtPayload) {
-    const accessToken =
-      await this.generateAccessToken(payload);
+    const accessToken = await this.generateAccessToken(payload);
 
-    const refreshToken =
-      await this.generateRefreshToken(payload);
+    const refreshToken = await this.generateRefreshToken(payload);
 
     return {
       accessToken,
@@ -40,20 +34,13 @@ export class TokenService {
   }
 
   async verifyAccessToken(token: string) {
-    return this.jwtService.verifyAsync<JwtPayload>(
-      token,
-    );
+    return this.jwtService.verifyAsync<JwtPayload>(token);
   }
 
   async verifyRefreshToken(token: string) {
-    return this.jwtService.verifyAsync<JwtPayload>(
-      token,
-      {
-        secret: this.configService.getOrThrow(
-          'JWT_REFRESH_SECRET',
-        ),
-      },
-    );
+    return this.jwtService.verifyAsync<JwtPayload>(token, {
+      secret: this.configService.getOrThrow('JWT_REFRESH_SECRET'),
+    });
   }
 
   decode(token: string) {

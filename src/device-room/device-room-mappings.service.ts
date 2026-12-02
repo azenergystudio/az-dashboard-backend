@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { buildPrismaQuery } from 'src/common/utils/prisma-query.util';
@@ -30,7 +35,9 @@ export class DeviceRoomMappingsService {
     const device = await this.tenancy.assertDevice(user, dto.deviceId);
     await this.tenancy.assertRoom(user, dto.roomId);
     if (device.roomId === dto.roomId) {
-      throw new BadRequestException('The device is already physically installed in this room.');
+      throw new BadRequestException(
+        'The device is already physically installed in this room.',
+      );
     }
 
     const exists = await this.prisma.deviceRoomMapping.findFirst({
@@ -39,7 +46,10 @@ export class DeviceRoomMappingsService {
     if (exists) throw new ConflictException('Mapping already exists');
 
     const seqNo = await getNextSeqNo(this.prisma, 'deviceRoomMapping');
-    return this.prisma.deviceRoomMapping.create({ data: { seqNo, ...dto }, include: mappingInclude });
+    return this.prisma.deviceRoomMapping.create({
+      data: { seqNo, ...dto },
+      include: mappingInclude,
+    });
   }
 
   private scope(user: AuthenticatedUser, organizationId?: string) {
@@ -49,14 +59,25 @@ export class DeviceRoomMappingsService {
 
   async findAll(query: DeviceRoomMappingQueryDto, user: AuthenticatedUser) {
     const prismaQuery = buildPrismaQuery(query);
-    const where: Record<string, any> = { ...prismaQuery.where, ...this.scope(user, query.organizationId) };
+    const where: Record<string, any> = {
+      ...prismaQuery.where,
+      ...this.scope(user, query.organizationId),
+    };
     if (query.deviceId) where.deviceId = query.deviceId;
     if (query.roomId) where.roomId = query.roomId;
     if (query.floorId) where.room = { floorId: query.floorId };
-    if (query.buildingId) where.room = { ...(where.room ?? {}), floor: { buildingId: query.buildingId } };
+    if (query.buildingId)
+      where.room = {
+        ...(where.room ?? {}),
+        floor: { buildingId: query.buildingId },
+      };
 
     const [items, total] = await this.prisma.$transaction([
-      this.prisma.deviceRoomMapping.findMany({ ...prismaQuery, where, include: mappingInclude }),
+      this.prisma.deviceRoomMapping.findMany({
+        ...prismaQuery,
+        where,
+        include: mappingInclude,
+      }),
       this.prisma.deviceRoomMapping.count({ where }),
     ]);
     return paginate(items, total, query.page, query.limit);

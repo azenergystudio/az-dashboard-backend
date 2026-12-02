@@ -31,9 +31,16 @@ const VIEWER_PERMISSIONS: string[] = [
  * granted PER PERSON by a super admin on the User Permissions page, so
  * Client A's admin and Client B's admin can differ.
  */
-const ORGANIZATION_ADMIN_PERMISSIONS: string[] = [...VIEWER_PERMISSIONS, P.USERS_READ];
+const ORGANIZATION_ADMIN_PERMISSIONS: string[] = [
+  ...VIEWER_PERMISSIONS,
+  P.USERS_READ,
+];
 
-async function assign(prisma: PrismaClient, roleName: string, names: string[] | 'ALL') {
+async function assign(
+  prisma: PrismaClient,
+  roleName: string,
+  names: string[] | 'ALL',
+) {
   const role = await prisma.role.findUnique({ where: { name: roleName } });
   if (!role) return;
 
@@ -43,7 +50,9 @@ async function assign(prisma: PrismaClient, roleName: string, names: string[] | 
 
   for (const permission of permissions) {
     await prisma.rolePermission.upsert({
-      where: { roleId_permissionId: { roleId: role.id, permissionId: permission.id } },
+      where: {
+        roleId_permissionId: { roleId: role.id, permissionId: permission.id },
+      },
       update: {},
       create: { roleId: role.id, permissionId: permission.id },
     });
@@ -52,7 +61,11 @@ async function assign(prisma: PrismaClient, roleName: string, names: string[] | 
 
 export async function seedRolePermissions(prisma: PrismaClient) {
   await assign(prisma, ROLES.SUPER_ADMIN, 'ALL');
-  await assign(prisma, ROLES.ORGANIZATION_ADMIN, ORGANIZATION_ADMIN_PERMISSIONS);
+  await assign(
+    prisma,
+    ROLES.ORGANIZATION_ADMIN,
+    ORGANIZATION_ADMIN_PERMISSIONS,
+  );
   await assign(prisma, ROLES.USER, VIEWER_PERMISSIONS);
 
   console.log('✅ Role Permissions Seeded');

@@ -1,11 +1,26 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 
 import { Public } from '../auth/decorators/public.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Permissions } from '../auth/decorators/permissions.decorator';
 import { PermissionsList } from '../auth/constants/permissions';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
-import { CreateIngestionKeyDto, IngestionKeyQueryDto, LiveIngestDto } from './dto/ingestion.dto';
+import {
+  CreateIngestionKeyDto,
+  IngestionKeyQueryDto,
+  LiveIngestDto,
+} from './dto/ingestion.dto';
 import { IngestKeyGuard } from './ingest-key.guard';
 import { IngestionService } from './ingestion.service';
 
@@ -24,13 +39,19 @@ export class IngestionController {
 
   @Get('ingestion-keys')
   @Permissions(PermissionsList.IMPORTS_EXECUTE)
-  list(@Query() query: IngestionKeyQueryDto, @CurrentUser() user: AuthenticatedUser) {
+  list(
+    @Query() query: IngestionKeyQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.listKeys(user, query.organizationId);
   }
 
   @Post('ingestion-keys')
   @Permissions(PermissionsList.IMPORTS_EXECUTE)
-  create(@Body() dto: CreateIngestionKeyDto, @CurrentUser() user: AuthenticatedUser) {
+  create(
+    @Body() dto: CreateIngestionKeyDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.createKey(user, dto);
   }
 

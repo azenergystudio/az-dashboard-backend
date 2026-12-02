@@ -7,7 +7,11 @@ import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interfa
 import { AlertsService } from '../analytics/alerts.service';
 import { EnergyService } from '../analytics/energy.service';
 import { ALL_READINGS } from '../readings/reading-tables';
-import { Diagnosis, DiagnosisScope, DiagnosisService } from './diagnosis.service';
+import {
+  Diagnosis,
+  DiagnosisScope,
+  DiagnosisService,
+} from './diagnosis.service';
 import { ChatMessage, LlmClient, ToolDefinition } from './llm.client';
 import { ChatDto } from './dto/ai.dto';
 
@@ -33,11 +37,15 @@ const TOOLS: ToolDefinition[] = [
     type: 'function',
     function: {
       name: 'list_assets',
-      description: 'List devices and equipment in the building with tag, name, type, floor and room. Use to find the id of an item the user mentions.',
+      description:
+        'List devices and equipment in the building with tag, name, type, floor and room. Use to find the id of an item the user mentions.',
       parameters: {
         type: 'object',
         properties: {
-          search: { type: 'string', description: 'Part of a tag, name, type or room (optional).' },
+          search: {
+            type: 'string',
+            description: 'Part of a tag, name, type or room (optional).',
+          },
           kind: { type: 'string', enum: ['device', 'equipment', 'any'] },
         },
       },
@@ -47,8 +55,13 @@ const TOOLS: ToolDefinition[] = [
     type: 'function',
     function: {
       name: 'get_parameters',
-      description: 'Parameters (points) of one device or equipment, with latest live and predicted values.',
-      parameters: { type: 'object', properties: { entityId: { type: 'string' } }, required: ['entityId'] },
+      description:
+        'Parameters (points) of one device or equipment, with latest live and predicted values.',
+      parameters: {
+        type: 'object',
+        properties: { entityId: { type: 'string' } },
+        required: ['entityId'],
+      },
     },
   },
   {
@@ -62,8 +75,14 @@ const TOOLS: ToolDefinition[] = [
         properties: {
           entityId: { type: 'string' },
           from: { type: 'string', description: 'ISO date, e.g. 2026-01-01' },
-          to: { type: 'string', description: 'ISO date (exclusive end), e.g. 2027-01-01' },
-          parameter: { type: 'string', description: 'Part of the parameter name (optional).' },
+          to: {
+            type: 'string',
+            description: 'ISO date (exclusive end), e.g. 2027-01-01',
+          },
+          parameter: {
+            type: 'string',
+            description: 'Part of the parameter name (optional).',
+          },
         },
         required: ['entityId', 'from', 'to'],
       },
@@ -73,10 +92,23 @@ const TOOLS: ToolDefinition[] = [
     type: 'function',
     function: {
       name: 'get_building_energy',
-      description: 'Building energy summary from the energy model: totals, baseline vs proposed, end-use breakdown, peak demand, and live status.',
+      description:
+        'Building energy summary from the energy model: totals, baseline vs proposed, end-use breakdown, peak demand, and live status.',
       parameters: {
         type: 'object',
-        properties: { period: { type: 'string', enum: ['today', 'daily', 'weekly', 'monthly', 'yearly', 'cumulative'] } },
+        properties: {
+          period: {
+            type: 'string',
+            enum: [
+              'today',
+              'daily',
+              'weekly',
+              'monthly',
+              'yearly',
+              'cumulative',
+            ],
+          },
+        },
       },
     },
   },
@@ -84,7 +116,8 @@ const TOOLS: ToolDefinition[] = [
     type: 'function',
     function: {
       name: 'get_alerts',
-      description: 'Current alerts for the building (live vs predicted deviations, data quality, missing live data).',
+      description:
+        'Current alerts for the building (live vs predicted deviations, data quality, missing live data).',
       parameters: { type: 'object', properties: {} },
     },
   },
@@ -92,12 +125,16 @@ const TOOLS: ToolDefinition[] = [
     type: 'function',
     function: {
       name: 'run_diagnosis',
-      description: 'Run the rule-based diagnosis for the whole building or one device / equipment item.',
+      description:
+        'Run the rule-based diagnosis for the whole building or one device / equipment item.',
       parameters: {
         type: 'object',
         properties: {
           scope: { type: 'string', enum: ['building', 'device', 'equipment'] },
-          entityId: { type: 'string', description: 'Required for device / equipment.' },
+          entityId: {
+            type: 'string',
+            description: 'Required for device / equipment.',
+          },
         },
         required: ['scope'],
       },
@@ -107,7 +144,8 @@ const TOOLS: ToolDefinition[] = [
     type: 'function',
     function: {
       name: 'get_data_range',
-      description: 'First and last timestamps of live and predicted data stored for the building.',
+      description:
+        'First and last timestamps of live and predicted data stored for the building.',
       parameters: { type: 'object', properties: {} },
     },
   },
@@ -130,15 +168,33 @@ export class AiService {
     return this.llm.status();
   }
 
-  async diagnose(user: AuthenticatedUser, input: { scope: DiagnosisScope; buildingId?: string; entityId?: string; explain?: boolean }): Promise<Diagnosis> {
-    const result = await this.diagnosis.run(user, input.scope, input.buildingId, input.entityId);
+  async diagnose(
+    user: AuthenticatedUser,
+    input: {
+      scope: DiagnosisScope;
+      buildingId?: string;
+      entityId?: string;
+      explain?: boolean;
+    },
+  ): Promise<Diagnosis> {
+    const result = await this.diagnosis.run(
+      user,
+      input.scope,
+      input.buildingId,
+      input.entityId,
+    );
     if (input.explain !== false && this.llm.enabled) {
       try {
         const compact = {
           target: result.target,
           healthScore: result.healthScore,
           counts: result.counts,
-          findings: result.findings.slice(0, 40).map(({ recommendations, id, ...rest }) => ({ ...rest, firstChecks: recommendations.slice(0, 2) })),
+          findings: result.findings
+            .slice(0, 15)
+            .map(({ recommendations, id, ...rest }) => ({
+              ...rest,
+              firstChecks: recommendations.slice(0, 2),
+            })),
           insights: result.insights,
         };
         const answer = await this.llm.complete([
@@ -158,69 +214,151 @@ export class AiService {
     await this.tenancy.assertBuilding(user, dto.buildingId);
     const status = this.llm.status();
     if (!status.enabled) {
-      return { configured: false, answer: status.reason, toolsUsed: [] as string[] };
+      return {
+        configured: false,
+        answer: status.reason,
+        toolsUsed: [] as string[],
+      };
     }
 
-    const building = await this.prisma.building.findUnique({ where: { id: dto.buildingId }, select: { name: true, timezone: true } });
+    const building = await this.prisma.building.findUnique({
+      where: { id: dto.buildingId },
+      select: { name: true, timezone: true },
+    });
     let context = `Building: ${building?.name ?? dto.buildingId} (timezone ${building?.timezone ?? 'unknown'}). Today is ${new Date().toISOString().slice(0, 10)}.`;
     if (dto.entityId) {
-      const item = await this.describeEntity(user, dto.buildingId, dto.entityId);
-      if (item) context += ` The user is looking at ${item.entity_type.toLowerCase()} ${item.tag ?? item.name} (id ${item.id}).`;
+      const item = await this.describeEntity(
+        user,
+        dto.buildingId,
+        dto.entityId,
+      );
+      if (item)
+        context += ` The user is looking at ${item.entity_type.toLowerCase()} ${item.tag ?? item.name} (id ${item.id}).`;
     }
 
     const messages: ChatMessage[] = [
       { role: 'system', content: `${SYSTEM_PROMPT}\n${context}` },
-      ...dto.messages.slice(-12).map((m) => ({ role: m.role, content: m.content }) as ChatMessage),
+      ...dto.messages
+        .slice(-12)
+        .map((m) => ({ role: m.role, content: m.content }) as ChatMessage),
     ];
     const toolsUsed: string[] = [];
 
     for (let round = 0; round <= MAX_TOOL_ROUNDS; round += 1) {
-      const reply = await this.llm.complete(messages, round < MAX_TOOL_ROUNDS ? TOOLS : undefined);
+      const reply = await this.llm.complete(
+        messages,
+        round < MAX_TOOL_ROUNDS ? TOOLS : undefined,
+      );
       if (!reply.toolCalls.length) {
         return { configured: true, answer: reply.content ?? '', toolsUsed };
       }
-      messages.push({ role: 'assistant', content: reply.content ?? null, tool_calls: reply.toolCalls });
+      messages.push({
+        role: 'assistant',
+        content: reply.content ?? null,
+        tool_calls: reply.toolCalls,
+      });
       for (const call of reply.toolCalls) {
         toolsUsed.push(call.function.name);
         let output: unknown;
         try {
-          const args = call.function.arguments ? JSON.parse(call.function.arguments) : {};
-          output = await this.runTool(user, dto.buildingId, call.function.name, args);
+          const args = call.function.arguments
+            ? JSON.parse(call.function.arguments)
+            : {};
+          output = await this.runTool(
+            user,
+            dto.buildingId,
+            call.function.name,
+            args,
+          );
         } catch (error) {
           output = { error: (error as Error).message };
         }
         let text = JSON.stringify(output);
-        if (text.length > MAX_TOOL_RESULT_CHARS) text = `${text.slice(0, MAX_TOOL_RESULT_CHARS)}… (truncated)`;
+        if (text.length > MAX_TOOL_RESULT_CHARS)
+          text = `${text.slice(0, MAX_TOOL_RESULT_CHARS)}… (truncated)`;
         messages.push({ role: 'tool', tool_call_id: call.id, content: text });
       }
     }
-    return { configured: true, answer: 'I could not finish this question within the allowed number of data lookups. Try a narrower question.', toolsUsed };
+    return {
+      configured: true,
+      answer:
+        'I could not finish this question within the allowed number of data lookups. Try a narrower question.',
+      toolsUsed,
+    };
   }
 
   // ---------------------------------------------------------------- tools
 
-  private async runTool(user: AuthenticatedUser, buildingId: string, name: string, args: Record<string, any>) {
+  private async runTool(
+    user: AuthenticatedUser,
+    buildingId: string,
+    name: string,
+    args: Record<string, any>,
+  ) {
     switch (name) {
       case 'list_assets':
-        return this.listAssets(buildingId, String(args.search ?? ''), String(args.kind ?? 'any'));
+        return this.listAssets(
+          buildingId,
+          String(args.search ?? ''),
+          String(args.kind ?? 'any'),
+        );
       case 'get_parameters':
         return this.parameters(user, buildingId, String(args.entityId));
       case 'get_statistics':
-        return this.statistics(user, buildingId, String(args.entityId), String(args.from), String(args.to), args.parameter ? String(args.parameter) : undefined);
+        return this.statistics(
+          user,
+          buildingId,
+          String(args.entityId),
+          String(args.from),
+          String(args.to),
+          args.parameter ? String(args.parameter) : undefined,
+        );
       case 'get_building_energy': {
-        const summary: any = await this.energy.summary(user, buildingId, args.period);
+        const summary: any = await this.energy.summary(
+          user,
+          buildingId,
+          args.period,
+        );
         // The series is long; the model only needs totals and breakdowns.
         const { series, weather, building, ...rest } = summary ?? {};
-        return { ...rest, building: building ? { name: building.name, floorArea: building.grossFloorArea ?? null } : null, seriesPoints: Array.isArray(series) ? series.length : 0 };
+        return {
+          ...rest,
+          building: building
+            ? {
+                name: building.name,
+                floorArea: building.grossFloorArea ?? null,
+              }
+            : null,
+          seriesPoints: Array.isArray(series) ? series.length : 0,
+        };
       }
       case 'get_alerts': {
-        const result: any = await this.alerts.list(user, buildingId, { limit: 50 });
+        const result: any = await this.alerts.list(user, buildingId, {
+          limit: 50,
+        });
         return result;
       }
       case 'run_diagnosis': {
-        const scope = (['building', 'device', 'equipment'].includes(args.scope) ? args.scope : 'building') as DiagnosisScope;
-        const result = await this.diagnosis.run(user, scope, buildingId, args.entityId);
-        return { ...result, findings: result.findings.slice(0, 30).map(({ recommendations, ...rest }) => ({ ...rest, firstCheck: recommendations[0] })) };
+        const scope = (
+          ['building', 'device', 'equipment'].includes(args.scope)
+            ? args.scope
+            : 'building'
+        ) as DiagnosisScope;
+        const result = await this.diagnosis.run(
+          user,
+          scope,
+          buildingId,
+          args.entityId,
+        );
+        return {
+          ...result,
+          findings: result.findings
+            .slice(0, 30)
+            .map(({ recommendations, ...rest }) => ({
+              ...rest,
+              firstCheck: recommendations[0],
+            })),
+        };
       }
       case 'get_data_range':
         return this.dataRange(buildingId);
@@ -229,17 +367,41 @@ export class AiService {
     }
   }
 
-  private async describeEntity(user: AuthenticatedUser, buildingId: string, entityId: string) {
+  private async describeEntity(
+    user: AuthenticatedUser,
+    buildingId: string,
+    entityId: string,
+  ) {
     const rows = await this.listAssets(buildingId, '', 'any', entityId);
     return rows[0] ?? null;
   }
 
-  private async listAssets(buildingId: string, search: string, kind: string, id?: string) {
+  private async listAssets(
+    buildingId: string,
+    search: string,
+    kind: string,
+    id?: string,
+  ) {
     const like = `%${search.trim()}%`;
     const filter = Prisma.sql`AND (${search.trim() === ''} OR x."tag" ILIKE ${like} OR x."name" ILIKE ${like} OR x.type_name ILIKE ${like} OR x.room ILIKE ${like})`;
     const idFilter = id ? Prisma.sql`AND x."id" = ${id}` : Prisma.empty;
-    const kindFilter = kind === 'device' ? Prisma.sql`AND x.entity_type = 'DEVICE'` : kind === 'equipment' ? Prisma.sql`AND x.entity_type = 'EQUIPMENT'` : Prisma.empty;
-    return this.prisma.$queryRaw<{ entity_type: string; id: string; tag: string | null; name: string | null; type_name: string | null; room: string | null; floor: string | null }[]>`
+    const kindFilter =
+      kind === 'device'
+        ? Prisma.sql`AND x.entity_type = 'DEVICE'`
+        : kind === 'equipment'
+          ? Prisma.sql`AND x.entity_type = 'EQUIPMENT'`
+          : Prisma.empty;
+    return this.prisma.$queryRaw<
+      {
+        entity_type: string;
+        id: string;
+        tag: string | null;
+        name: string | null;
+        type_name: string | null;
+        room: string | null;
+        floor: string | null;
+      }[]
+    >`
       SELECT * FROM (
         SELECT 'DEVICE' AS entity_type, d."id", d."tag", d."name", dt."name" AS type_name, r."name" AS room, f."name" AS floor
         FROM "Device" d JOIN "Room" r ON r."id" = d."roomId" JOIN "Floor" f ON f."id" = r."floorId"
@@ -255,18 +417,39 @@ export class AiService {
   }
 
   /** The item must exist in this building (and therefore in the user's organization). */
-  private async entityInBuilding(user: AuthenticatedUser, buildingId: string, entityId: string) {
+  private async entityInBuilding(
+    user: AuthenticatedUser,
+    buildingId: string,
+    entityId: string,
+  ) {
     const rows = await this.listAssets(buildingId, '', 'any', entityId);
-    if (!rows.length) throw new BadRequestException('That item is not in this building. Use list_assets to find its id.');
+    if (!rows.length)
+      throw new BadRequestException(
+        'That item is not in this building. Use list_assets to find its id.',
+      );
     const item = rows[0];
-    if (item.entity_type === 'DEVICE') await this.tenancy.assertDevice(user, entityId);
+    if (item.entity_type === 'DEVICE')
+      await this.tenancy.assertDevice(user, entityId);
     else await this.tenancy.assertEquipment(user, entityId);
     return item;
   }
 
-  private async parameters(user: AuthenticatedUser, buildingId: string, entityId: string) {
+  private async parameters(
+    user: AuthenticatedUser,
+    buildingId: string,
+    entityId: string,
+  ) {
     const item = await this.entityInBuilding(user, buildingId, entityId);
-    const rows = await this.prisma.$queryRaw<{ name: string; unit: string | null; kind: string; value: number; recorded_at: Date; end_use: string | null }[]>`
+    const rows = await this.prisma.$queryRaw<
+      {
+        name: string;
+        unit: string | null;
+        kind: string;
+        value: number;
+        recorded_at: Date;
+        end_use: string | null;
+      }[]
+    >`
       SELECT p."name", p."unit", l."kind", l."value"::float AS value, l."recordedAt" AS recorded_at,
              (SELECT eu."name" FROM "AssetParameter" a LEFT JOIN "EnergyEndUse" eu ON eu."id" = a."endUseId"
                WHERE a."parameterId" = l."parameterId" AND COALESCE(a."deviceId", a."equipmentId") = l."entityId" LIMIT 1) AS end_use
@@ -276,13 +459,42 @@ export class AiService {
     return { item, parameters: rows };
   }
 
-  private async statistics(user: AuthenticatedUser, buildingId: string, entityId: string, fromInput: string, toInput: string, parameter?: string) {
+  private async statistics(
+    user: AuthenticatedUser,
+    buildingId: string,
+    entityId: string,
+    fromInput: string,
+    toInput: string,
+    parameter?: string,
+  ) {
     const item = await this.entityInBuilding(user, buildingId, entityId);
     const from = new Date(fromInput);
     const to = new Date(toInput);
-    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || from >= to) throw new BadRequestException('from / to must be valid dates with from before to.');
-    const parameterFilter = parameter ? Prisma.sql`AND p."name" ILIKE ${`%${parameter}%`}` : Prisma.empty;
-    const rows = await this.prisma.$queryRaw<{ parameter: string; unit: string | null; kind: string; count: number; min: number; max: number; avg: number; first: Date; last: Date; kwh: number | null }[]>`
+    if (
+      Number.isNaN(from.getTime()) ||
+      Number.isNaN(to.getTime()) ||
+      from >= to
+    )
+      throw new BadRequestException(
+        'from / to must be valid dates with from before to.',
+      );
+    const parameterFilter = parameter
+      ? Prisma.sql`AND p."name" ILIKE ${`%${parameter}%`}`
+      : Prisma.empty;
+    const rows = await this.prisma.$queryRaw<
+      {
+        parameter: string;
+        unit: string | null;
+        kind: string;
+        count: number;
+        min: number;
+        max: number;
+        avg: number;
+        first: Date;
+        last: Date;
+        kwh: number | null;
+      }[]
+    >`
       WITH hourly AS (
         SELECT t."parameterId", LOWER(t."kind") AS kind,
                date_trunc('hour', t."recordedAt") AS hour, AVG(t."value") AS v, COUNT(*) AS n, MIN(t."value") AS mn, MAX(t."value") AS mx,
@@ -306,12 +518,25 @@ export class AiService {
   }
 
   private async dataRange(buildingId: string) {
-    const rows = await this.prisma.$queryRaw<{ kind: string; first: Date | null; last: Date | null; parameters: number }[]>`
+    const rows = await this.prisma.$queryRaw<
+      {
+        kind: string;
+        first: Date | null;
+        last: Date | null;
+        parameters: number;
+      }[]
+    >`
       SELECT l."kind", MIN(l."recordedAt") AS first, MAX(l."recordedAt") AS last, COUNT(*)::int AS parameters
       FROM "LatestValue" l WHERE l."buildingId" = ${buildingId} GROUP BY 1`;
-    const [first] = await this.prisma.$queryRaw<{ live_first: Date | null; predicted_first: Date | null }[]>`
+    const [first] = await this.prisma.$queryRaw<
+      { live_first: Date | null; predicted_first: Date | null }[]
+    >`
       SELECT (SELECT MIN(t."recordedAt") FROM "LiveData" t WHERE t."buildingId" = ${buildingId}) AS live_first,
              (SELECT MIN(t."recordedAt") FROM "PredictedData" t WHERE t."buildingId" = ${buildingId}) AS predicted_first`;
-    return { latestPerKind: rows, firstLive: first?.live_first ?? null, firstPredicted: first?.predicted_first ?? null };
+    return {
+      latestPerKind: rows,
+      firstLive: first?.live_first ?? null,
+      firstPredicted: first?.predicted_first ?? null,
+    };
   }
 }

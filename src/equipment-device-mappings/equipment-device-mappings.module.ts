@@ -4,6 +4,6 @@ import { EquipmentDeviceMappingsService } from './equipment-device-mappings.serv
 
 @Module({
   controllers: [EquipmentDeviceMappingsController],
-  providers: [EquipmentDeviceMappingsService]
+  providers: [EquipmentDeviceMappingsService],
 })
 export class EquipmentDeviceMappingsModule {}

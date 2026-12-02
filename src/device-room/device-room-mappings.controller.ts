@@ -1,4 +1,12 @@
-import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 
 import { DeviceRoomMappingsService } from './device-room-mappings.service';
 import { CreateDeviceRoomMappingDto } from './dto/create-device-room-mapping.dto';
@@ -14,13 +22,19 @@ export class DeviceRoomMappingsController {
 
   @Post()
   @Permissions(PermissionsList.DEVICES_UPDATE)
-  create(@Body() dto: CreateDeviceRoomMappingDto, @CurrentUser() user: AuthenticatedUser) {
+  create(
+    @Body() dto: CreateDeviceRoomMappingDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.create(dto, user);
   }
 
   @Get()
   @Permissions(PermissionsList.DEVICES_READ)
-  findAll(@Query() query: DeviceRoomMappingQueryDto, @CurrentUser() user: AuthenticatedUser) {
+  findAll(
+    @Query() query: DeviceRoomMappingQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.findAll(query, user);
   }
 

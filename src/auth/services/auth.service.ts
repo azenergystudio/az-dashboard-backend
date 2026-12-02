@@ -30,35 +30,30 @@ export class AuthService {
   async login(loginDto: LoginDto): Promise<LoginResponse> {
     const user = await this.validateUser(loginDto);
 
-    const session = await this.sessionsService.createPendingSession(
-      user.id,
+    const session = await this.sessionsService.createPendingSession(user.id);
+
+    const tokens = await this.tokenService.generateTokens({
+      sub: user.id,
+      email: user.email,
+      roleId: user.roleId,
+      roleName: user.role.name,
+      organizationId: user.organizationId,
+      sessionId: session.id,
+    });
+
+    const hashedRefreshToken = await this.passwordService.hash(
+      tokens.refreshToken,
     );
-
-    const tokens =
-      await this.tokenService.generateTokens({
-        sub: user.id,
-        email: user.email,
-        roleId: user.roleId,
-        roleName: user.role.name,
-        organizationId: user.organizationId,
-        sessionId: session.id,
-      });
-
-    const hashedRefreshToken =
-      await this.passwordService.hash(tokens.refreshToken);
 
     await this.sessionsService.updateRefreshToken(
       session.id,
       hashedRefreshToken,
     );
-    
 
     return {
       accessToken: tokens.accessToken,
       refreshToken: tokens.refreshToken,
-      expiresIn: this.configService.getOrThrow(
-        'JWT_EXPIRES_IN',
-      ),
+      expiresIn: this.configService.getOrThrow('JWT_EXPIRES_IN'),
 
       user: {
         id: user.id,
@@ -81,32 +76,25 @@ export class AuthService {
   }
 
   async refresh(refreshToken: string) {
-  const payload =
-    await this.tokenService.verifyRefreshToken(refreshToken);
+    const payload = await this.tokenService.verifyRefreshToken(refreshToken);
 
-  const session =
-    await this.sessionsService.findSession(payload.sessionId);
+    const session = await this.sessionsService.findSession(payload.sessionId);
 
-  if (!session)
-    throw new UnauthorizedException();
+    if (!session) throw new UnauthorizedException();
 
-  const valid =
-    await this.passwordService.compare(
+    const valid = await this.passwordService.compare(
       refreshToken,
       session.refreshToken,
     );
 
-  if (!valid)
-    throw new UnauthorizedException();
+    if (!valid) throw new UnauthorizedException();
 
-  const user =
-    await this.usersService.findById(payload.sub);
+    const user = await this.usersService.findById(payload.sub);
 
-  if (!user || !user.isActive || !user.role.isActive)
-    throw new UnauthorizedException();
+    if (!user || !user.isActive || !user.role.isActive)
+      throw new UnauthorizedException();
 
-  const tokenPair =
-    await this.tokenService.generateTokens({
+    const tokenPair = await this.tokenService.generateTokens({
       sub: user.id,
       email: user.email,
       roleId: user.roleId,
@@ -114,174 +102,153 @@ export class AuthService {
       organizationId: user.organizationId,
       sessionId: session.id,
     });
-  
-  await this.sessionsService.updateRefreshToken(
-    session.id,
-    await this.passwordService.hash(tokenPair.refreshToken),
-  );
 
-  return tokenPair;
-}
+    await this.sessionsService.updateRefreshToken(
+      session.id,
+      await this.passwordService.hash(tokenPair.refreshToken),
+    );
+
+    return tokenPair;
+  }
 
   private async validateUser(loginDto: LoginDto) {
-    const user =
-      await this.usersService.findByEmail(loginDto.email);
+    const user = await this.usersService.findByEmail(loginDto.email);
     if (!user) {
-      throw new UnauthorizedException(
-        'Invalid email or password',
-      );
+      throw new UnauthorizedException('Invalid email or password');
     }
 
-    const passwordMatches =
-      await this.passwordService.compare(
-        loginDto.password,
-        user.password,
-      );
+    const passwordMatches = await this.passwordService.compare(
+      loginDto.password,
+      user.password,
+    );
 
     if (!passwordMatches) {
-      throw new UnauthorizedException(
-        'Invalid email or password',
-      );
+      throw new UnauthorizedException('Invalid email or password');
     }
 
     if (!user.isActive) {
-      throw new ForbiddenException(
-        'User account is inactive',
-      );
+      throw new ForbiddenException('User account is inactive');
     }
 
     if (!user.role.isActive) {
-      throw new ForbiddenException(
-        'User role is inactive',
-      );
+      throw new ForbiddenException('User role is inactive');
     }
 
-    if (
-      user.organization &&
-      !user.organization.isActive
-    ) {
-      throw new ForbiddenException(
-        'Organization is inactive',
-      );
+    if (user.organization && !user.organization.isActive) {
+      throw new ForbiddenException('Organization is inactive');
     }
 
     return user;
   }
 
   async logout(sessionId: string) {
-  await this.sessionsService.deleteSession(sessionId);
+    await this.sessionsService.deleteSession(sessionId);
 
-  return {
-    message: 'Logged out successfully',
-  };
-}
-async me(id: string) {
-  const user = await this.prisma.user.findUnique({
-    where: {
-      id,
-    },
-    select: {
-      id: true,
-      seqNo: true,
-      name: true,
-      email: true,
-      roleId: true,
-      organizationId: true,
-      isActive: true,
-      createdAt: true,
-      updatedAt: true,
+    return {
+      message: 'Logged out successfully',
+    };
+  }
+  async me(id: string) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id,
+      },
+      select: {
+        id: true,
+        seqNo: true,
+        name: true,
+        email: true,
+        roleId: true,
+        organizationId: true,
+        isActive: true,
+        createdAt: true,
+        updatedAt: true,
 
-      role: {
-        select: {
-          id: true,
-          name: true,
-          isActive: true,
+        role: {
+          select: {
+            id: true,
+            name: true,
+            isActive: true,
 
-          permissions: {
-            where: {
-              permission: {
-                isActive: true,
+            permissions: {
+              where: {
+                permission: {
+                  isActive: true,
+                },
               },
-            },
-            select: {
-              permission: {
-                select: {
-                  id: true,
-                  name: true,
-                  module: true,
-                  description: true,
+              select: {
+                permission: {
+                  select: {
+                    id: true,
+                    name: true,
+                    module: true,
+                    description: true,
+                  },
                 },
               },
             },
           },
         },
-      },
 
-      organization: true,
+        organization: true,
 
-      permissions: {
-        where: {
-          permission: {
-            isActive: true,
+        permissions: {
+          where: {
+            permission: {
+              isActive: true,
+            },
           },
-        },
-        select: {
-          permission: {
-            select: {
-              id: true,
-              name: true,
-              module: true,
-              description: true,
+          select: {
+            permission: {
+              select: {
+                id: true,
+                name: true,
+                module: true,
+                description: true,
+              },
             },
           },
         },
       },
-    },
-  });
+    });
 
-  if (!user) {
-    throw new NotFoundException(`User with ID "${id}" not found`);
-  }
-
-  const permissionsMap = new Map<
-    string,
-    {
-      id: string;
-      name: string;
-      module: typeof user.role.permissions[number]['permission']['module'];
-      description: string | null;
+    if (!user) {
+      throw new NotFoundException(`User with ID "${id}" not found`);
     }
-  >();
 
-  // Role permissions
-  for (const item of user.role.permissions) {
-    permissionsMap.set(
-      item.permission.id,
-      item.permission,
-    );
+    const permissionsMap = new Map<
+      string,
+      {
+        id: string;
+        name: string;
+        module: (typeof user.role.permissions)[number]['permission']['module'];
+        description: string | null;
+      }
+    >();
+
+    // Role permissions
+    for (const item of user.role.permissions) {
+      permissionsMap.set(item.permission.id, item.permission);
+    }
+
+    // User-specific permissions
+    for (const item of user.permissions) {
+      permissionsMap.set(item.permission.id, item.permission);
+    }
+
+    return {
+      ...user,
+
+      // Don't expose the internal permission mapping structure.
+      permissions: Array.from(permissionsMap.values()),
+
+      // Role still contains its normal role information,
+      // but don't expose its internal RolePermission mapping.
+      role: {
+        id: user.role.id,
+        name: user.role.name,
+        isActive: user.role.isActive,
+      },
+    };
   }
-
-  // User-specific permissions
-  for (const item of user.permissions) {
-    permissionsMap.set(
-      item.permission.id,
-      item.permission,
-    );
-  }
-
-  return {
-    ...user,
-
-    // Don't expose the internal permission mapping structure.
-    permissions: Array.from(permissionsMap.values()),
-
-    // Role still contains its normal role information,
-    // but don't expose its internal RolePermission mapping.
-    role: {
-      id: user.role.id,
-      name: user.role.name,
-      isActive: user.role.isActive,
-    },
-  };
-}
 }

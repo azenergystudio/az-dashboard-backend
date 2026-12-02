@@ -33,7 +33,10 @@ export class DatabaseProvisioningService {
   // ------------------------------------------------------------ connections
 
   private adminUrl() {
-    return this.config.get<string>('PROVISION_DATABASE_URL') ?? this.config.getOrThrow<string>('DATABASE_URL');
+    return (
+      this.config.get<string>('PROVISION_DATABASE_URL') ??
+      this.config.getOrThrow<string>('DATABASE_URL')
+    );
   }
 
   /** Connection string of the dedicated database. */
@@ -73,28 +76,58 @@ export class DatabaseProvisioningService {
 
   // -------------------------------------------------------------- provision
 
-  async provision(databaseName: string, organizationId: string, copySuperAdmins = true) {
+  async provision(
+    databaseName: string,
+    organizationId: string,
+    copySuperAdmins = true,
+  ) {
     this.assertName(databaseName);
 
     const created = await this.createDatabaseIfMissing(databaseName);
-    const target = new Client({ connectionString: this.stripSchemaParam(this.targetUrl(databaseName)) });
+    const target = new Client({
+      connectionString: this.stripSchemaParam(this.targetUrl(databaseName)),
+    });
     const source = new Client({ connectionString: this.sourceUrl() });
     await target.connect();
     await source.connect();
 
     try {
       const migrations = await this.applyMigrations(target);
-      const reference = await this.copyTables(source, target, this.referenceTables(), organizationId);
-      const organization = await this.copyTables(source, target, [{ table: 'Organization', where: '"id" = $1' }], organizationId);
-      const admins: Record<string, number> = copySuperAdmins ? await this.copyTables(source, target, this.superAdminTables(), organizationId) : {};
+      const reference = await this.copyTables(
+        source,
+        target,
+        this.referenceTables(),
+        organizationId,
+      );
+      const organization = await this.copyTables(
+        source,
+        target,
+        [{ table: 'Organization', where: '"id" = $1' }],
+        organizationId,
+      );
+      const admins: Record<string, number> = copySuperAdmins
+        ? await this.copyTables(
+            source,
+            target,
+            this.superAdminTables(),
+            organizationId,
+          )
+        : {};
 
       return {
         databaseName,
         created,
         migrationsApplied: migrations,
-        copied: { ...reference, ...organization, ...(copySuperAdmins ? { superAdmins: admins.User ?? 0 } : {}) },
+        copied: {
+          ...reference,
+          ...organization,
+          ...(copySuperAdmins ? { superAdmins: admins.User ?? 0 } : {}),
+        },
         superAdminsCopied: copySuperAdmins,
-        connectionHint: this.targetUrl(databaseName).replace(/\/\/([^:]+):[^@]+@/, '//$1:****@'),
+        connectionHint: this.targetUrl(databaseName).replace(
+          /\/\/([^:]+):[^@]+@/,
+          '//$1:****@',
+        ),
       };
     } finally {
       await target.end().catch(() => undefined);
@@ -102,9 +135,15 @@ export class DatabaseProvisioningService {
     }
   }
 
-  async syncOrganization(databaseName: string, organizationId: string, copySuperAdmins = true) {
+  async syncOrganization(
+    databaseName: string,
+    organizationId: string,
+    copySuperAdmins = true,
+  ) {
     this.assertName(databaseName);
-    const target = new Client({ connectionString: this.stripSchemaParam(this.targetUrl(databaseName)) });
+    const target = new Client({
+      connectionString: this.stripSchemaParam(this.targetUrl(databaseName)),
+    });
     const source = new Client({ connectionString: this.sourceUrl() });
     await target.connect();
     await source.connect();
@@ -115,10 +154,19 @@ export class DatabaseProvisioningService {
       const copied = await this.copyTables(
         source,
         target,
-        [...this.referenceTables(), ...this.organizationTables(), ...(copySuperAdmins ? this.superAdminTables() : [])],
+        [
+          ...this.referenceTables(),
+          ...this.organizationTables(),
+          ...(copySuperAdmins ? this.superAdminTables() : []),
+        ],
         organizationId,
       );
-      return { databaseName, migrationsApplied: migrations, copied, syncedAt: new Date().toISOString() };
+      return {
+        databaseName,
+        migrationsApplied: migrations,
+        copied,
+        syncedAt: new Date().toISOString(),
+      };
     } finally {
       await target.end().catch(() => undefined);
       await source.end().catch(() => undefined);
@@ -126,10 +174,15 @@ export class DatabaseProvisioningService {
   }
 
   private async createDatabaseIfMissing(databaseName: string) {
-    const admin = new Client({ connectionString: this.maintenanceUrl(databaseName) });
+    const admin = new Client({
+      connectionString: this.maintenanceUrl(databaseName),
+    });
     await admin.connect();
     try {
-      const exists = await admin.query('SELECT 1 FROM pg_database WHERE datname = $1', [databaseName]);
+      const exists = await admin.query(
+        'SELECT 1 FROM pg_database WHERE datname = $1',
+        [databaseName],
+      );
       if (exists.rowCount) return false;
       // Identifier validated by assertName(); CREATE DATABASE cannot be parameterised.
       await admin.query(`CREATE DATABASE "${databaseName}"`);
@@ -146,7 +199,8 @@ export class DatabaseProvisioningService {
    */
   private async applyMigrations(client: Client) {
     const directory = join(process.cwd(), 'prisma', 'migrations');
-    if (!existsSync(directory)) throw new Error(`Migrations folder not found at ${directory}`);
+    if (!existsSync(directory))
+      throw new Error(`Migrations folder not found at ${directory}`);
 
     await client.query(`
       CREATE TABLE IF NOT EXISTS "_prisma_migrations" (
@@ -161,13 +215,19 @@ export class DatabaseProvisioningService {
       )`);
 
     const applied = new Set(
-      (await client.query('SELECT migration_name FROM "_prisma_migrations" WHERE finished_at IS NOT NULL')).rows.map(
-        (row: { migration_name: string }) => row.migration_name,
-      ),
+      (
+        await client.query(
+          'SELECT migration_name FROM "_prisma_migrations" WHERE finished_at IS NOT NULL',
+        )
+      ).rows.map((row: { migration_name: string }) => row.migration_name),
     );
 
     const names = readdirSync(directory, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && existsSync(join(directory, entry.name, 'migration.sql')))
+      .filter(
+        (entry) =>
+          entry.isDirectory() &&
+          existsSync(join(directory, entry.name, 'migration.sql')),
+      )
       .map((entry) => entry.name)
       .sort();
 
@@ -188,7 +248,9 @@ export class DatabaseProvisioningService {
         appliedNow.push(name);
       } catch (error) {
         await client.query('ROLLBACK');
-        throw new Error(`Migration ${name} failed: ${(error as Error).message}`);
+        throw new Error(
+          `Migration ${name} failed: ${(error as Error).message}`,
+        );
       }
     }
     return appliedNow;
@@ -239,7 +301,10 @@ export class DatabaseProvisioningService {
       { table: 'Organization', where: `"id" = $1` },
       // Organization users. Platform super admins: see superAdminTables().
       { table: 'User', where: `"organizationId" = $1` },
-      { table: 'UserPermission', where: `"userId" IN (SELECT "id" FROM "User" WHERE "organizationId" = $1)` },
+      {
+        table: 'UserPermission',
+        where: `"userId" IN (SELECT "id" FROM "User" WHERE "organizationId" = $1)`,
+      },
       { table: 'Building', where: `"organizationId" = $1` },
       { table: 'Floor', where: `"id" IN (${floors})` },
       { table: 'Room', where: `"id" IN (${rooms})` },
@@ -247,24 +312,59 @@ export class DatabaseProvisioningService {
       { table: 'Equipment', where: `"id" IN (${equipment})` },
       { table: 'EquipmentDevice', where: `"equipmentId" IN (${equipment})` },
       { table: 'DeviceRoomMapping', where: `"deviceId" IN (${devices})` },
-      { table: 'EquipmentRoomMapping', where: `"equipmentId" IN (${equipment})` },
+      {
+        table: 'EquipmentRoomMapping',
+        where: `"equipmentId" IN (${equipment})`,
+      },
       { table: 'LightingInstallation', where: `"roomId" IN (${rooms})` },
       { table: 'Sensor', where: `"roomId" IN (${rooms})` },
-      { table: 'PredictedData', where: `("deviceId" IN (${devices}) OR "equipmentId" IN (${equipment}))`, orderBy: '"id"' },
-      { table: 'LiveData', where: `("deviceId" IN (${devices}) OR "equipmentId" IN (${equipment}))`, orderBy: '"id"' },
+      {
+        table: 'PredictedData',
+        where: `("deviceId" IN (${devices}) OR "equipmentId" IN (${equipment}))`,
+        orderBy: '"id"',
+      },
+      {
+        table: 'LiveData',
+        where: `("deviceId" IN (${devices}) OR "equipmentId" IN (${equipment}))`,
+        orderBy: '"id"',
+      },
       { table: 'WeatherStation', where: `"organizationId" = $1` },
-      { table: 'WeatherReading', where: `"weatherStationId" IN (${stations})`, orderBy: '"seqNo"' },
+      {
+        table: 'WeatherReading',
+        where: `"weatherStationId" IN (${stations})`,
+        orderBy: '"seqNo"',
+      },
       { table: 'EnergyScenario', where: `"organizationId" = $1` },
-      { table: 'EnergyScenarioResult', where: `"scenarioId" IN (${scenarios})`, orderBy: '"seqNo"' },
-      { table: 'AssetParameter', where: `("deviceId" IN (${devices}) OR "equipmentId" IN (${equipment}))` },
-      { table: 'LatestValue', where: `("deviceId" IN (${devices}) OR "equipmentId" IN (${equipment}))` },
+      {
+        table: 'EnergyScenarioResult',
+        where: `"scenarioId" IN (${scenarios})`,
+        orderBy: '"seqNo"',
+      },
+      {
+        table: 'AssetParameter',
+        where: `("deviceId" IN (${devices}) OR "equipmentId" IN (${equipment}))`,
+      },
+      {
+        table: 'LatestValue',
+        where: `("deviceId" IN (${devices}) OR "equipmentId" IN (${equipment}))`,
+      },
     ];
   }
 
-  private async copyTables(source: Client, target: Client, specs: CopySpec[], organizationId: string) {
+  private async copyTables(
+    source: Client,
+    target: Client,
+    specs: CopySpec[],
+    organizationId: string,
+  ) {
     const counts: Record<string, number> = {};
     for (const spec of specs) {
-      counts[spec.table] = await this.copyTable(source, target, spec, organizationId);
+      counts[spec.table] = await this.copyTable(
+        source,
+        target,
+        spec,
+        organizationId,
+      );
     }
     // Rows were copied with their seqNo values: move database sequences past them
     // so new rows written in the client database do not collide.
@@ -282,7 +382,12 @@ export class DatabaseProvisioningService {
   }
 
   /** Upserts rows by primary key in batches. */
-  private async copyTable(source: Client, target: Client, spec: CopySpec, organizationId: string) {
+  private async copyTable(
+    source: Client,
+    target: Client,
+    spec: CopySpec,
+    organizationId: string,
+  ) {
     const batchSize = 1000;
     const usesParam = Boolean(spec.where?.includes('$1'));
     let offset = 0;
@@ -293,7 +398,10 @@ export class DatabaseProvisioningService {
         `SELECT * FROM "${spec.table}"` +
         (spec.where ? ` WHERE ${spec.where}` : '') +
         ` ORDER BY ${spec.orderBy ?? '"id"'} LIMIT ${batchSize} OFFSET ${offset}`;
-      const { rows } = await source.query(sql, usesParam ? [organizationId] : []);
+      const { rows } = await source.query(
+        sql,
+        usesParam ? [organizationId] : [],
+      );
       if (!rows.length) break;
 
       const columns = Object.keys(rows[0]);
@@ -309,7 +417,10 @@ export class DatabaseProvisioningService {
           const value = row[column];
           // JSON columns: pg would turn JS arrays into Postgres arrays.
           values.push(
-            value !== null && typeof value === 'object' && !(value instanceof Date) && !Buffer.isBuffer(value)
+            value !== null &&
+              typeof value === 'object' &&
+              !(value instanceof Date) &&
+              !Buffer.isBuffer(value)
               ? JSON.stringify(value)
               : value,
           );

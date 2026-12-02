@@ -6,7 +6,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { SupportAccessService, supportLockedError } from '../support/support-access.service';
+import {
+  SupportAccessService,
+  supportLockedError,
+} from '../support/support-access.service';
 import * as bcrypt from 'bcrypt';
 
 import { Prisma } from '../generated/prisma/client';
@@ -46,12 +49,17 @@ export class UsersService {
     private readonly configService: ConfigService,
     private readonly supportAccess: SupportAccessService,
   ) {
-    this.bcryptRounds = Number(this.configService.get<string>('BCRYPT_ROUNDS') ?? 12);
+    this.bcryptRounds = Number(
+      this.configService.get<string>('BCRYPT_ROUNDS') ?? 12,
+    );
   }
 
   /** Internal (includes the password hash). Never return directly from an API. */
   async findByEmail(email: string) {
-    return this.prisma.user.findUnique({ where: { email: email.trim().toLowerCase() }, include: userInclude });
+    return this.prisma.user.findUnique({
+      where: { email: email.trim().toLowerCase() },
+      include: userInclude,
+    });
   }
 
   /** Internal (includes the password hash). Never return directly from an API. */
@@ -70,21 +78,34 @@ export class UsersService {
     supportControl: true,
     createdAt: true,
     updatedAt: true,
-    role: { select: { id: true, name: true, description: true, isActive: true } },
-    organization: { select: { id: true, name: true, slug: true, isActive: true } },
+    role: {
+      select: { id: true, name: true, description: true, isActive: true },
+    },
+    organization: {
+      select: { id: true, name: true, slug: true, isActive: true },
+    },
     permissions: { include: { permission: true } },
   } as const;
 
   private async getRole(roleId: string) {
-    const role = await this.prisma.role.findUnique({ where: { id: roleId }, select: { id: true, name: true, isActive: true } });
-    if (!role) throw new BadRequestException('The specified role does not exist');
-    if (!role.isActive) throw new BadRequestException('The specified role is inactive');
+    const role = await this.prisma.role.findUnique({
+      where: { id: roleId },
+      select: { id: true, name: true, isActive: true },
+    });
+    if (!role)
+      throw new BadRequestException('The specified role does not exist');
+    if (!role.isActive)
+      throw new BadRequestException('The specified role is inactive');
     return role;
   }
 
   private async getRoleByName(name: string) {
-    const role = await this.prisma.role.findUnique({ where: { name }, select: { id: true, name: true, isActive: true } });
-    if (!role || !role.isActive) throw new BadRequestException(`Role ${name} is not available`);
+    const role = await this.prisma.role.findUnique({
+      where: { name },
+      select: { id: true, name: true, isActive: true },
+    });
+    if (!role || !role.isActive)
+      throw new BadRequestException(`Role ${name} is not available`);
     return role;
   }
 
@@ -93,8 +114,12 @@ export class UsersService {
       where: { id: organizationId },
       select: { id: true, isActive: true },
     });
-    if (!organization) throw new BadRequestException('The specified organization does not exist');
-    if (!organization.isActive) throw new BadRequestException('The specified organization is inactive');
+    if (!organization)
+      throw new BadRequestException(
+        'The specified organization does not exist',
+      );
+    if (!organization.isActive)
+      throw new BadRequestException('The specified organization is inactive');
   }
 
   /**
@@ -116,18 +141,27 @@ export class UsersService {
       }
 
       if (!requestedOrganizationId) {
-        throw new BadRequestException('An organization is required for organization admins and users.');
+        throw new BadRequestException(
+          'An organization is required for organization admins and users.',
+        );
       }
       await this.validateOrganization(requestedOrganizationId);
       return { role, organizationId: requestedOrganizationId };
     }
 
     if (currentUser.roleName === ROLE_NAMES.ORGANIZATION_ADMIN) {
-      if (!currentUser.organizationId) throw new ForbiddenException('You are not assigned to any organization');
+      if (!currentUser.organizationId)
+        throw new ForbiddenException(
+          'You are not assigned to any organization',
+        );
 
-      const role = requestedRoleId ? await this.getRole(requestedRoleId) : await this.getRoleByName(ROLE_NAMES.USER);
+      const role = requestedRoleId
+        ? await this.getRole(requestedRoleId)
+        : await this.getRoleByName(ROLE_NAMES.USER);
       if (!ORG_ADMIN_ASSIGNABLE_ROLES.includes(role.name)) {
-        throw new ForbiddenException('You can only create users with the User role.');
+        throw new ForbiddenException(
+          'You can only create users with the User role.',
+        );
       }
       return { role, organizationId: currentUser.organizationId };
     }
@@ -136,14 +170,26 @@ export class UsersService {
   }
 
   /** Throws unless the acting user may manage the target user. */
-  private async assertCanManage(currentUser: AuthenticatedUser, targetId: string) {
+  private async assertCanManage(
+    currentUser: AuthenticatedUser,
+    targetId: string,
+  ) {
     const target = await this.prisma.user.findUnique({
       where: { id: targetId },
-      select: { id: true, organizationId: true, role: { select: { name: true } } },
+      select: {
+        id: true,
+        organizationId: true,
+        role: { select: { name: true } },
+      },
     });
-    if (!target) throw new NotFoundException(`User with ID "${targetId}" not found`);
+    if (!target)
+      throw new NotFoundException(`User with ID "${targetId}" not found`);
     if (isSuperAdmin(currentUser)) {
-      if (target.organizationId && currentUser.lockedOrganizationIds?.includes(target.organizationId)) throw supportLockedError();
+      if (
+        target.organizationId &&
+        currentUser.lockedOrganizationIds?.includes(target.organizationId)
+      )
+        throw supportLockedError();
       return target;
     }
 
@@ -162,10 +208,20 @@ export class UsersService {
 
   async create(dto: CreateUserDto, currentUser: AuthenticatedUser) {
     const email = dto.email.trim().toLowerCase();
-    const existingUser = await this.prisma.user.findUnique({ where: { email }, select: { id: true } });
-    if (existingUser) throw new ConflictException(`A user with email "${email}" already exists`);
+    const existingUser = await this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+    if (existingUser)
+      throw new ConflictException(
+        `A user with email "${email}" already exists`,
+      );
 
-    const { role, organizationId } = await this.resolveRoleAndOrganization(currentUser, dto.roleId, dto.organizationId);
+    const { role, organizationId } = await this.resolveRoleAndOrganization(
+      currentUser,
+      dto.roleId,
+      dto.organizationId,
+    );
     const hashedPassword = await bcrypt.hash(dto.password, this.bcryptRounds);
     const seqNo = await getNextSeqNo(this.prisma, 'user');
 
@@ -179,13 +235,21 @@ export class UsersService {
           roleId: role.id,
           organizationId,
           // Support control: only a super admin can give it, and only to organization admins.
-          supportControl: isSuperAdmin(currentUser) && role.name === ROLE_NAMES.ORGANIZATION_ADMIN && dto.supportControl === true,
+          supportControl:
+            isSuperAdmin(currentUser) &&
+            role.name === ROLE_NAMES.ORGANIZATION_ADMIN &&
+            dto.supportControl === true,
         },
         select: this.safeUserSelect,
       });
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new ConflictException(`A user with email "${email}" already exists`);
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException(
+          `A user with email "${email}" already exists`,
+        );
       }
       throw error;
     }
@@ -196,24 +260,39 @@ export class UsersService {
     const where: Prisma.UserWhereInput = { ...(prismaQuery.where ?? {}) };
 
     if (isSuperAdmin(currentUser)) {
-      const organizationId = query.organizationId ?? currentUser.selectedOrganizationId ?? undefined;
+      const organizationId =
+        query.organizationId ?? currentUser.selectedOrganizationId ?? undefined;
       const locked = currentUser.lockedOrganizationIds ?? [];
-      if (organizationId && locked.includes(organizationId)) throw supportLockedError();
+      if (organizationId && locked.includes(organizationId))
+        throw supportLockedError();
       if (organizationId) where.organizationId = organizationId;
       // Organizations with support access off are hidden (super admins themselves stay visible).
-      else if (locked.length) where.OR = [{ organizationId: null }, { organizationId: { notIn: locked } }];
-    } else if (currentUser.roleName === ROLE_NAMES.ORGANIZATION_ADMIN && currentUser.organizationId) {
+      else if (locked.length)
+        where.OR = [
+          { organizationId: null },
+          { organizationId: { notIn: locked } },
+        ];
+    } else if (
+      currentUser.roleName === ROLE_NAMES.ORGANIZATION_ADMIN &&
+      currentUser.organizationId
+    ) {
       where.organizationId = currentUser.organizationId;
       where.role = { name: { not: ROLE_NAMES.SUPER_ADMIN } };
     } else {
-      throw new ForbiddenException('You do not have permission to access user management');
+      throw new ForbiddenException(
+        'You do not have permission to access user management',
+      );
     }
 
     if (query.roleId) where.roleId = query.roleId;
     if (query.isActive !== undefined) where.isActive = query.isActive;
 
     const [users, total] = await this.prisma.$transaction([
-      this.prisma.user.findMany({ ...prismaQuery, where, select: this.safeUserSelect }),
+      this.prisma.user.findMany({
+        ...prismaQuery,
+        where,
+        select: this.safeUserSelect,
+      }),
       this.prisma.user.count({ where }),
     ]);
     return paginate(users, total, query.page, query.limit);
@@ -221,7 +300,10 @@ export class UsersService {
 
   async findOne(id: string, currentUser: AuthenticatedUser) {
     await this.assertCanManage(currentUser, id);
-    const user = await this.prisma.user.findUnique({ where: { id }, select: this.safeUserSelect });
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: this.safeUserSelect,
+    });
     if (!user) throw new NotFoundException(`User with ID "${id}" not found`);
     return user;
   }
@@ -233,12 +315,24 @@ export class UsersService {
     if (dto.name !== undefined) data.name = dto.name.trim();
 
     if (dto.supportControl !== undefined) {
-      if (!isSuperAdmin(currentUser)) throw new ForbiddenException('Only a super admin can change support control.');
-      const current = await this.prisma.user.findUniqueOrThrow({ where: { id }, select: { supportControl: true, organizationId: true } });
-      if (current.supportControl && !dto.supportControl && current.organizationId) {
+      if (!isSuperAdmin(currentUser))
+        throw new ForbiddenException(
+          'Only a super admin can change support control.',
+        );
+      const current = await this.prisma.user.findUniqueOrThrow({
+        where: { id },
+        select: { supportControl: true, organizationId: true },
+      });
+      if (
+        current.supportControl &&
+        !dto.supportControl &&
+        current.organizationId
+      ) {
         const status = await this.supportAccess.status(current.organizationId);
         if (!status.open) {
-          throw new ForbiddenException('Support control can only be removed while the organization has support access switched on. Ask the organization admin to switch it on first.');
+          throw new ForbiddenException(
+            'Support control can only be removed while the organization has support access switched on. Ask the organization admin to switch it on first.',
+          );
         }
       }
       data.supportControl = dto.supportControl;
@@ -246,12 +340,19 @@ export class UsersService {
 
     if (dto.email !== undefined) {
       const email = dto.email.trim().toLowerCase();
-      const duplicate = await this.prisma.user.findUnique({ where: { email }, select: { id: true } });
-      if (duplicate && duplicate.id !== id) throw new ConflictException(`A user with email "${email}" already exists`);
+      const duplicate = await this.prisma.user.findUnique({
+        where: { email },
+        select: { id: true },
+      });
+      if (duplicate && duplicate.id !== id)
+        throw new ConflictException(
+          `A user with email "${email}" already exists`,
+        );
       data.email = email;
     }
 
-    if (dto.password) data.password = await bcrypt.hash(dto.password, this.bcryptRounds);
+    if (dto.password)
+      data.password = await bcrypt.hash(dto.password, this.bcryptRounds);
 
     // Role / organization changes.
     //  - Super admin: any role, any organization.
@@ -259,25 +360,44 @@ export class UsersService {
     //    own organization, but never demote an Organization admin to User.
     let newRoleName: string | null = null;
     if (dto.roleId !== undefined || dto.organizationId !== undefined) {
-      const current = await this.prisma.user.findUniqueOrThrow({ where: { id }, select: { roleId: true, role: { select: { name: true } } } });
+      const current = await this.prisma.user.findUniqueOrThrow({
+        where: { id },
+        select: { roleId: true, role: { select: { name: true } } },
+      });
       if (isSuperAdmin(currentUser)) {
         const roleId = dto.roleId ?? current.roleId;
-        const organizationId = dto.organizationId !== undefined ? dto.organizationId : target.organizationId;
-        const resolved = await this.resolveRoleAndOrganization(currentUser, roleId, organizationId);
+        const organizationId =
+          dto.organizationId !== undefined
+            ? dto.organizationId
+            : target.organizationId;
+        const resolved = await this.resolveRoleAndOrganization(
+          currentUser,
+          roleId,
+          organizationId,
+        );
         data.roleId = resolved.role.id;
         data.organizationId = resolved.organizationId;
         newRoleName = resolved.role.name;
       } else {
-        if (dto.organizationId !== undefined && dto.organizationId !== target.organizationId) {
-          throw new ForbiddenException('Only a super admin can move a user to another organization.');
+        if (
+          dto.organizationId !== undefined &&
+          dto.organizationId !== target.organizationId
+        ) {
+          throw new ForbiddenException(
+            'Only a super admin can move a user to another organization.',
+          );
         }
         if (dto.roleId !== undefined && dto.roleId !== current.roleId) {
           const role = await this.getRole(dto.roleId);
           if (current.role.name === ROLE_NAMES.ORGANIZATION_ADMIN) {
-            throw new ForbiddenException('An organization admin cannot be changed back to a user. Ask a super admin.');
+            throw new ForbiddenException(
+              'An organization admin cannot be changed back to a user. Ask a super admin.',
+            );
           }
           if (role.name !== ROLE_NAMES.ORGANIZATION_ADMIN) {
-            throw new ForbiddenException('You can only promote a user to organization admin.');
+            throw new ForbiddenException(
+              'You can only promote a user to organization admin.',
+            );
           }
           data.roleId = role.id;
           newRoleName = role.name;
@@ -286,29 +406,47 @@ export class UsersService {
     }
 
     try {
-      const updated = await this.prisma.user.update({ where: { id }, data, select: this.safeUserSelect });
+      const updated = await this.prisma.user.update({
+        where: { id },
+        data,
+        select: this.safeUserSelect,
+      });
       this.supportAccess.invalidate();
       // Users and super admins have no individual permissions: users get the
       // read permissions of their role, super admins get everything.
       if (newRoleName && newRoleName !== ROLE_NAMES.ORGANIZATION_ADMIN) {
         await this.prisma.userPermission.deleteMany({ where: { userId: id } });
-        await this.prisma.user.update({ where: { id }, data: { supportControl: false } });
+        await this.prisma.user.update({
+          where: { id },
+          data: { supportControl: false },
+        });
       }
       return updated;
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
         throw new ConflictException('A user with this email already exists');
       }
       throw error;
     }
   }
 
-  async updateStatus(id: string, dto: UpdateUserStatusDto, currentUser: AuthenticatedUser) {
+  async updateStatus(
+    id: string,
+    dto: UpdateUserStatusDto,
+    currentUser: AuthenticatedUser,
+  ) {
     if (id === currentUser.id && dto.isActive === false) {
       throw new BadRequestException('You cannot deactivate your own account.');
     }
     await this.assertCanManage(currentUser, id);
-    return this.prisma.user.update({ where: { id }, data: { isActive: dto.isActive }, select: this.safeUserSelect });
+    return this.prisma.user.update({
+      where: { id },
+      data: { isActive: dto.isActive },
+      select: this.safeUserSelect,
+    });
   }
 
   /**
@@ -316,9 +454,17 @@ export class UsersService {
    * everything that depends on it. A permanent delete cannot be undone.
    */
   async remove(id: string, currentUser: AuthenticatedUser, permanent = false) {
-    if (id === currentUser.id) throw new BadRequestException('You cannot delete your own account.');
+    if (id === currentUser.id)
+      throw new BadRequestException('You cannot delete your own account.');
     await this.assertCanManage(currentUser, id);
-    if (permanent) return this.prisma.user.delete({ where: { id } }).then(() => ({ id, deleted: true }));
-    return this.prisma.user.update({ where: { id }, data: { isActive: false }, select: this.safeUserSelect });
+    if (permanent)
+      return this.prisma.user
+        .delete({ where: { id } })
+        .then(() => ({ id, deleted: true }));
+    return this.prisma.user.update({
+      where: { id },
+      data: { isActive: false },
+      select: this.safeUserSelect,
+    });
   }
 }

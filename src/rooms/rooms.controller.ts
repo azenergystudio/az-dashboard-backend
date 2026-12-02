@@ -1,4 +1,13 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 
 import { RoomsService } from './rooms.service';
 import { CreateRoomDto } from './dto/create-room.dto';
@@ -23,7 +32,10 @@ export class RoomsController {
 
   @Get()
   @Permissions(PermissionsList.ROOMS_READ)
-  findAll(@Query() query: RoomQueryDto, @CurrentUser() user: AuthenticatedUser) {
+  findAll(
+    @Query() query: RoomQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.roomsService.findAll(query, user);
   }
 
@@ -35,13 +47,21 @@ export class RoomsController {
 
   @Patch(':id')
   @Permissions(PermissionsList.ROOMS_UPDATE)
-  update(@Param('id') id: string, @Body() dto: UpdateRoomDto, @CurrentUser() user: AuthenticatedUser) {
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateRoomDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.roomsService.update(id, dto, user);
   }
 
   @Delete(':id')
   @Permissions(PermissionsList.ROOMS_DELETE)
-  remove(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser, @Query('permanent') permanent?: string) {
+  remove(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('permanent') permanent?: string,
+  ) {
     return this.roomsService.remove(id, user, permanent === 'true');
   }
 }

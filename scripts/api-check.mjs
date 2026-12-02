@@ -9,9 +9,12 @@
  * once as an organization admin / user to check permissions as well.
  * Exit code is 1 when any call returns 404 or 5xx.
  */
-const [email, password, base = process.env.API_URL ?? 'http://localhost:3001'] = process.argv.slice(2);
+const [email, password, base = process.env.API_URL ?? 'http://localhost:3001'] =
+  process.argv.slice(2);
 if (!email || !password) {
-  console.error('Usage: node scripts/api-check.mjs <email> <password> [apiUrl]');
+  console.error(
+    'Usage: node scripts/api-check.mjs <email> <password> [apiUrl]',
+  );
   process.exit(2);
 }
 
@@ -26,7 +29,10 @@ async function call(path, { method = 'GET', body, expect } = {}) {
   try {
     const response = await fetch(base + path, {
       method,
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: body ? JSON.stringify(body) : undefined,
     });
     status = response.status;
@@ -36,7 +42,11 @@ async function call(path, { method = 'GET', body, expect } = {}) {
     } catch {
       data = text;
     }
-    if (status >= 400) note = typeof data === 'object' && data ? String(data.message ?? '') : String(data).slice(0, 120);
+    if (status >= 400)
+      note =
+        typeof data === 'object' && data
+          ? String(data.message ?? '')
+          : String(data).slice(0, 120);
   } catch (error) {
     note = `network error: ${error.message}`;
   }
@@ -45,10 +55,24 @@ async function call(path, { method = 'GET', body, expect } = {}) {
   return data;
 }
 
-const first = (value) => (Array.isArray(value) ? value[0] : Array.isArray(value?.data) ? value.data[0] : undefined);
-const q = (params) => '?' + new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '')).toString();
+const first = (value) =>
+  Array.isArray(value)
+    ? value[0]
+    : Array.isArray(value?.data)
+      ? value.data[0]
+      : undefined;
+const q = (params) =>
+  '?' +
+  new URLSearchParams(
+    Object.entries(params).filter(
+      ([, v]) => v !== undefined && v !== null && v !== '',
+    ),
+  ).toString();
 
-const login = await call('/auth/login', { method: 'POST', body: { email, password } });
+const login = await call('/auth/login', {
+  method: 'POST',
+  body: { email, password },
+});
 token = login?.accessToken ?? '';
 if (!token) {
   console.error(`Login failed (${results[0].status}): ${results[0].note}`);
@@ -64,7 +88,9 @@ const b = building?.id;
 const floor = first(await call('/floors' + q({ buildingId: b, limit: 5 })));
 const room = first(await call('/rooms' + q({ buildingId: b, limit: 5 })));
 const device = first(await call('/devices' + q({ buildingId: b, limit: 5 })));
-const equipment = first(await call('/equipments' + q({ buildingId: b, limit: 5 })));
+const equipment = first(
+  await call('/equipments' + q({ buildingId: b, limit: 5 })),
+);
 const role = first(await call('/roles'));
 const user = first(await call('/users' + q({ limit: 5 })));
 const permission = first(await call('/permissions' + q({ limit: 5 })));
@@ -72,7 +98,9 @@ const parameter = first(await call('/parameters' + q({ limit: 5 })));
 const deviceType = first(await call('/device-types' + q({ limit: 5 })));
 const equipmentType = first(await call('/equipment-types' + q({ limit: 5 })));
 const lighting = first(await call('/lighting' + q({ limit: 5 })));
-const installation = first(await call('/lighting-installations' + q({ buildingId: b, limit: 5 })));
+const installation = first(
+  await call('/lighting-installations' + q({ buildingId: b, limit: 5 })),
+);
 const sensor = first(await call('/sensors' + q({ buildingId: b, limit: 5 })));
 const deployment = first(await call('/deployments' + q({ limit: 5 })));
 const template = first(await call('/parameter-templates' + q({ limit: 5 })));
@@ -83,7 +111,9 @@ if (isSuper) {
   await call('/support/activity' + q({ limit: 5 }));
   await call('/support/health');
 }
-const drm = first(await call('/device-room-mappings' + q({ buildingId: b, limit: 5 })));
+const drm = first(
+  await call('/device-room-mappings' + q({ buildingId: b, limit: 5 })),
+);
 
 if (org) await call(`/organizations/${org.id}`);
 if (b) {
@@ -103,7 +133,10 @@ if (b) {
   await call('/ingestion-keys' + q({ buildingId: b }));
   await call('/imports/columns');
   await call('/ai/status');
-  await call('/ai/diagnose', { method: 'POST', body: { buildingId: b, scope: 'building', explain: false } });
+  await call('/ai/diagnose', {
+    method: 'POST',
+    body: { buildingId: b, scope: 'building', explain: false },
+  });
 }
 if (floor) {
   await call(`/floors/${floor.id}`);
@@ -119,12 +152,43 @@ for (const [kind, item, entityType] of [
   await call(`/${kind}/${item.id}/rooms`);
   await call(`/${kind}/${item.id}/parameters`);
   if (kind === 'equipments') await call(`/equipments/${item.id}/devices`);
-  const range = await call('/readings/range' + q({ buildingId: b, entityType, entityId: item.id }));
+  const range = await call(
+    '/readings/range' + q({ buildingId: b, entityType, entityId: item.id }),
+  );
   const to = range?.to ?? range?.max ?? new Date().toISOString();
   const from = new Date(new Date(to).getTime() - 7 * 86400000).toISOString();
-  await call('/readings' + q({ buildingId: b, entityType, entityId: item.id, from, to, limit: 50, order: 'desc' }));
-  await call('/readings/series' + q({ buildingId: b, entityType, entityId: item.id, from, to, bucketSeconds: '3600' }));
-  await call('/ai/diagnose', { method: 'POST', body: { buildingId: b, scope: entityType === 'DEVICE' ? 'device' : 'equipment', entityId: item.id, explain: false } });
+  await call(
+    '/readings' +
+      q({
+        buildingId: b,
+        entityType,
+        entityId: item.id,
+        from,
+        to,
+        limit: 50,
+        order: 'desc',
+      }),
+  );
+  await call(
+    '/readings/series' +
+      q({
+        buildingId: b,
+        entityType,
+        entityId: item.id,
+        from,
+        to,
+        bucketSeconds: '3600',
+      }),
+  );
+  await call('/ai/diagnose', {
+    method: 'POST',
+    body: {
+      buildingId: b,
+      scope: entityType === 'DEVICE' ? 'device' : 'equipment',
+      entityId: item.id,
+      explain: false,
+    },
+  });
 }
 if (role) await call(`/role-permissions/${role.id}`);
 if (isSuper) await call('/role-permissions');
@@ -146,13 +210,26 @@ if (deployment) {
 if (drm) await call(`/device-room-mappings/${drm.id}`);
 
 // ---------------------------------------------------------------- report
-const colour = (status) => (status >= 500 || status === 0 || status === 404 ? '\x1b[31m' : status >= 400 ? '\x1b[33m' : '\x1b[32m');
-console.log(`\nAPI check as ${me?.email} (${me?.role?.name}) against ${base}\n`);
+const colour = (status) =>
+  status >= 500 || status === 0 || status === 404
+    ? '\x1b[31m'
+    : status >= 400
+      ? '\x1b[33m'
+      : '\x1b[32m';
+console.log(
+  `\nAPI check as ${me?.email} (${me?.role?.name}) against ${base}\n`,
+);
 for (const r of results) {
-  console.log(`${colour(r.status)}${String(r.status || 'ERR').padEnd(4)}\x1b[0m ${r.method.padEnd(6)} ${r.path.padEnd(70)} ${String(r.ms).padStart(5)} ms  ${r.note}`);
+  console.log(
+    `${colour(r.status)}${String(r.status || 'ERR').padEnd(4)}\x1b[0m ${r.method.padEnd(6)} ${r.path.padEnd(70)} ${String(r.ms).padStart(5)} ms  ${r.note}`,
+  );
 }
-const broken = results.filter((r) => r.status === 0 || r.status === 404 || r.status >= 500);
+const broken = results.filter(
+  (r) => r.status === 0 || r.status === 404 || r.status >= 500,
+);
 const denied = results.filter((r) => r.status === 401 || r.status === 403);
 const invalid = results.filter((r) => r.status === 400);
-console.log(`\n${results.length} calls · ${broken.length} broken (404/5xx) · ${denied.length} not permitted for this role · ${invalid.length} rejected input`);
+console.log(
+  `\n${results.length} calls · ${broken.length} broken (404/5xx) · ${denied.length} not permitted for this role · ${invalid.length} rejected input`,
+);
 process.exit(broken.length ? 1 : 0);

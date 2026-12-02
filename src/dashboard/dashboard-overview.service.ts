@@ -19,9 +19,20 @@ export class DashboardOverviewService {
     if (!buildingId) throw new BadRequestException('buildingId is required.');
     await this.tenancy.assertBuilding(user, buildingId);
 
-    const inBuilding = { room: { floor: { buildingId, isActive: true }, isActive: true } };
+    const inBuilding = {
+      room: { floor: { buildingId, isActive: true }, isActive: true },
+    };
 
-    const [building, floors, rooms, devices, equipment, sensors, lighting, readingStats] = await Promise.all([
+    const [
+      building,
+      floors,
+      rooms,
+      devices,
+      equipment,
+      sensors,
+      lighting,
+      readingStats,
+    ] = await Promise.all([
       this.prisma.building.findUniqueOrThrow({
         where: { id: buildingId },
         select: {
@@ -48,23 +59,54 @@ export class DashboardOverviewService {
             where: { isActive: true },
             select: {
               polygon: true,
-              _count: { select: { devices: { where: { isActive: true } }, equipment: { where: { isActive: true } } } },
+              _count: {
+                select: {
+                  devices: { where: { isActive: true } },
+                  equipment: { where: { isActive: true } },
+                },
+              },
             },
           },
         },
       }),
-      this.prisma.room.count({ where: { floor: { buildingId, isActive: true }, isActive: true } }),
+      this.prisma.room.count({
+        where: { floor: { buildingId, isActive: true }, isActive: true },
+      }),
       this.prisma.device.count({ where: { ...inBuilding, isActive: true } }),
       this.prisma.equipment.count({ where: { ...inBuilding, isActive: true } }),
       this.prisma.sensor.count({ where: inBuilding }),
-      this.prisma.lightingInstallation.aggregate({ where: inBuilding, _sum: { quantity: true }, _count: true }),
+      this.prisma.lightingInstallation.aggregate({
+        where: inBuilding,
+        _sum: { quantity: true },
+        _count: true,
+      }),
       Promise.all([
-        this.prisma.liveData.aggregate({ where: { buildingId }, _count: true, _max: { recordedAt: true }, _min: { recordedAt: true } }),
-        this.prisma.predictedData.aggregate({ where: { buildingId }, _count: true, _max: { recordedAt: true }, _min: { recordedAt: true } }),
+        this.prisma.liveData.aggregate({
+          where: { buildingId },
+          _count: true,
+          _max: { recordedAt: true },
+          _min: { recordedAt: true },
+        }),
+        this.prisma.predictedData.aggregate({
+          where: { buildingId },
+          _count: true,
+          _max: { recordedAt: true },
+          _min: { recordedAt: true },
+        }),
       ]).then(([live, predicted]) => ({
         _count: live._count + predicted._count,
-        _min: { recordedAt: [live._min.recordedAt, predicted._min.recordedAt].filter(Boolean).sort((x, y) => x!.getTime() - y!.getTime())[0] ?? null },
-        _max: { recordedAt: [live._max.recordedAt, predicted._max.recordedAt].filter(Boolean).sort((x, y) => y!.getTime() - x!.getTime())[0] ?? null },
+        _min: {
+          recordedAt:
+            [live._min.recordedAt, predicted._min.recordedAt]
+              .filter(Boolean)
+              .sort((x, y) => x!.getTime() - y!.getTime())[0] ?? null,
+        },
+        _max: {
+          recordedAt:
+            [live._max.recordedAt, predicted._max.recordedAt]
+              .filter(Boolean)
+              .sort((x, y) => y!.getTime() - x!.getTime())[0] ?? null,
+        },
       })),
     ]);
 
@@ -90,9 +132,19 @@ export class DashboardOverviewService {
         floorNumber: floor.floorNumber,
         hasPlanImage: Boolean(floor.planImagePath),
         rooms: floor._count.rooms,
-        mappedRooms: floor.rooms.filter((room) => Array.isArray(room.polygon) && (room.polygon as unknown[]).length > 2).length,
-        devices: floor.rooms.reduce((sum, room) => sum + room._count.devices, 0),
-        equipment: floor.rooms.reduce((sum, room) => sum + room._count.equipment, 0),
+        mappedRooms: floor.rooms.filter(
+          (room) =>
+            Array.isArray(room.polygon) &&
+            (room.polygon as unknown[]).length > 2,
+        ).length,
+        devices: floor.rooms.reduce(
+          (sum, room) => sum + room._count.devices,
+          0,
+        ),
+        equipment: floor.rooms.reduce(
+          (sum, room) => sum + room._count.equipment,
+          0,
+        ),
       })),
       data: {
         readings: readingStats._count,

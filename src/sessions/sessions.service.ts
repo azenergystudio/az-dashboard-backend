@@ -3,9 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class SessionsService {
-  constructor(
-    private readonly prisma: PrismaService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async createPendingSession(userId: string) {
     return this.prisma.userSession.create({
@@ -13,18 +11,12 @@ export class SessionsService {
         userId,
         refreshToken: '__PENDING__',
 
-        expiresAt: new Date(
-          Date.now() +
-            30 * 24 * 60 * 60 * 1000,
-        ),
+        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
       },
     });
   }
 
-  async updateRefreshToken(
-    sessionId: string,
-    hashedToken: string,
-  ) {
+  async updateRefreshToken(sessionId: string, hashedToken: string) {
     return this.prisma.userSession.update({
       where: {
         id: sessionId,

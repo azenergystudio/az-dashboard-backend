@@ -24,13 +24,11 @@ import { SessionsModule } from 'src/sessions/sessions.module';
     SessionsModule,
     UsersModule,
     JwtModule.registerAsync({
-
       imports: [ConfigModule],
 
       inject: [ConfigService],
 
       useFactory: (config: ConfigService) => ({
-
         secret: config.getOrThrow('JWT_SECRET') as StringValue,
 
         signOptions: {
@@ -42,14 +40,20 @@ import { SessionsModule } from 'src/sessions/sessions.module';
 
   controllers: [AuthController],
 
-  providers: [  AuthService,
-  PasswordService,
-  TokenService,
-  SessionService,
-  JwtStrategy,],
+  providers: [
+    AuthService,
+    PasswordService,
+    TokenService,
+    SessionService,
+    JwtStrategy,
+  ],
 
-  exports: [JwtModule, AuthService,   PasswordService,
-  TokenService,
-  SessionService,],
+  exports: [
+    JwtModule,
+    AuthService,
+    PasswordService,
+    TokenService,
+    SessionService,
+  ],
 })
 export class AuthModule {}

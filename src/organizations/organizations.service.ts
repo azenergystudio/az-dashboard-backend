@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 
 import { SupportAccessService } from '../support/support-access.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -26,7 +31,12 @@ export class OrganizationsService {
   ) {}
 
   private generateSlug(name: string) {
-    return name.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '').replace(/-+/g, '-');
+    return name
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '-')
+      .replace(/[^\w-]/g, '')
+      .replace(/-+/g, '-');
   }
 
   private defaultDatabaseName(slug: string) {
@@ -53,17 +63,27 @@ export class OrganizationsService {
     if (await this.prisma.organization.findFirst({ where: { name } })) {
       throw new ConflictException('Organization name already exists');
     }
-    if (email && (await this.prisma.organization.findFirst({ where: { email } }))) {
+    if (
+      email &&
+      (await this.prisma.organization.findFirst({ where: { email } }))
+    ) {
       throw new ConflictException('Organization email already exists');
     }
 
     const slug = await this.uniqueSlug(name);
     const databaseMode = dto.databaseMode ?? DatabaseMode.SHARED;
     const databaseName =
-      databaseMode === DatabaseMode.DEDICATED ? dto.databaseName ?? this.defaultDatabaseName(slug) : null;
+      databaseMode === DatabaseMode.DEDICATED
+        ? (dto.databaseName ?? this.defaultDatabaseName(slug))
+        : null;
 
-    if (databaseName && (await this.prisma.organization.findFirst({ where: { databaseName } }))) {
-      throw new ConflictException('Another organization already uses this database name');
+    if (
+      databaseName &&
+      (await this.prisma.organization.findFirst({ where: { databaseName } }))
+    ) {
+      throw new ConflictException(
+        'Another organization already uses this database name',
+      );
     }
 
     const seqNo = await getNextSeqNo(this.prisma, 'organization');
@@ -76,10 +96,13 @@ export class OrganizationsService {
         address: dto.address,
         logo: dto.logo,
         slug,
-        ...(dto.copySuperAdmins !== undefined ? { copySuperAdmins: dto.copySuperAdmins } : {}),
+        ...(dto.copySuperAdmins !== undefined
+          ? { copySuperAdmins: dto.copySuperAdmins }
+          : {}),
         databaseMode,
         databaseName,
-        databaseStatus: databaseMode === DatabaseMode.DEDICATED ? 'NOT_PROVISIONED' : null,
+        databaseStatus:
+          databaseMode === DatabaseMode.DEDICATED ? 'NOT_PROVISIONED' : null,
         copySuperAdmins: dto.copySuperAdmins ?? true,
       },
       include: organizationInclude,
@@ -88,9 +111,11 @@ export class OrganizationsService {
     // Create the dedicated database right away. A failure is recorded on the
     // organization (databaseStatus=FAILED) and can be retried from the UI.
     if (databaseMode === DatabaseMode.DEDICATED) {
-      const result = await this.provisionDatabase(organization.id).catch((error: Error) => ({
-        error: error.message,
-      }));
+      const result = await this.provisionDatabase(organization.id).catch(
+        (error: Error) => ({
+          error: error.message,
+        }),
+      );
       const refreshed = await this.prisma.organization.findUniqueOrThrow({
         where: { id: organization.id },
         include: organizationInclude,
@@ -108,13 +133,22 @@ export class OrganizationsService {
     if (query.isActive !== undefined) where.isActive = query.isActive;
 
     const [data, total] = await this.prisma.$transaction([
-      this.prisma.organization.findMany({ ...prismaQuery, where, include: organizationInclude }),
+      this.prisma.organization.findMany({
+        ...prismaQuery,
+        where,
+        include: organizationInclude,
+      }),
       this.prisma.organization.count({ where }),
     ]);
     // Super admins see every organization, with a flag when support access is off.
-    const locked = isSuperAdmin(user) ? await this.supportAccess.lockedOrganizationIds() : [];
+    const locked = isSuperAdmin(user)
+      ? await this.supportAccess.lockedOrganizationIds()
+      : [];
     return paginate(
-      data.map((organization) => ({ ...organization, supportLocked: locked.includes(organization.id) })),
+      data.map((organization) => ({
+        ...organization,
+        supportLocked: locked.includes(organization.id),
+      })),
       total,
       query.page,
       query.limit,
@@ -125,8 +159,12 @@ export class OrganizationsService {
     if (user && !isSuperAdmin(user) && user.organizationId !== id) {
       throw new NotFoundException('Organization not found');
     }
-    if (user && isSuperAdmin(user)) await this.supportAccess.assertSuperAdminMayOpen(id);
-    const organization = await this.prisma.organization.findUnique({ where: { id }, include: organizationInclude });
+    if (user && isSuperAdmin(user))
+      await this.supportAccess.assertSuperAdminMayOpen(id);
+    const organization = await this.prisma.organization.findUnique({
+      where: { id },
+      include: organizationInclude,
+    });
     if (!organization) throw new NotFoundException('Organization not found');
     return organization;
   }
@@ -137,22 +175,42 @@ export class OrganizationsService {
     const name = dto.name?.trim();
     const email = dto.email?.trim().toLowerCase();
 
-    if (name && (await this.prisma.organization.findFirst({ where: { name, NOT: { id } } }))) {
+    if (
+      name &&
+      (await this.prisma.organization.findFirst({
+        where: { name, NOT: { id } },
+      }))
+    ) {
       throw new ConflictException('Organization name already exists');
     }
-    if (email && (await this.prisma.organization.findFirst({ where: { email, NOT: { id } } }))) {
+    if (
+      email &&
+      (await this.prisma.organization.findFirst({
+        where: { email, NOT: { id } },
+      }))
+    ) {
       throw new ConflictException('Organization email already exists');
     }
 
     // Switching storage mode after a dedicated database exists would orphan it.
-    if (dto.databaseMode && dto.databaseMode !== current.databaseMode && current.databaseStatus && current.databaseStatus !== 'NOT_PROVISIONED' && current.databaseStatus !== 'FAILED') {
-      throw new BadRequestException('The dedicated database is already provisioned; the storage mode can no longer be changed here.');
+    if (
+      dto.databaseMode &&
+      dto.databaseMode !== current.databaseMode &&
+      current.databaseStatus &&
+      current.databaseStatus !== 'NOT_PROVISIONED' &&
+      current.databaseStatus !== 'FAILED'
+    ) {
+      throw new BadRequestException(
+        'The dedicated database is already provisioned; the storage mode can no longer be changed here.',
+      );
     }
 
     const databaseMode = dto.databaseMode ?? current.databaseMode;
     const databaseName =
       databaseMode === DatabaseMode.DEDICATED
-        ? dto.databaseName ?? current.databaseName ?? this.defaultDatabaseName(current.slug)
+        ? (dto.databaseName ??
+          current.databaseName ??
+          this.defaultDatabaseName(current.slug))
         : null;
 
     return this.prisma.organization.update({
@@ -166,7 +224,9 @@ export class OrganizationsService {
         databaseMode,
         databaseName,
         databaseStatus:
-          databaseMode === DatabaseMode.DEDICATED ? current.databaseStatus ?? 'NOT_PROVISIONED' : null,
+          databaseMode === DatabaseMode.DEDICATED
+            ? (current.databaseStatus ?? 'NOT_PROVISIONED')
+            : null,
       },
       include: organizationInclude,
     });
@@ -179,16 +239,27 @@ export class OrganizationsService {
   async remove(id: string, permanent = false) {
     await this.supportAccess.assertSuperAdminMayOpen(id);
     await this.findOne(id);
-    if (permanent) return this.prisma.organization.delete({ where: { id } }).then(() => ({ id, deleted: true }));
-    return this.prisma.organization.update({ where: { id }, data: { isActive: false } });
+    if (permanent)
+      return this.prisma.organization
+        .delete({ where: { id } })
+        .then(() => ({ id, deleted: true }));
+    return this.prisma.organization.update({
+      where: { id },
+      data: { isActive: false },
+    });
   }
 
   // ---------------------------------------------------------------- database
 
   private async getDedicated(id: string) {
     const organization = await this.findOne(id);
-    if (organization.databaseMode !== DatabaseMode.DEDICATED || !organization.databaseName) {
-      throw new BadRequestException('This organization uses the shared database. Switch it to DEDICATED first.');
+    if (
+      organization.databaseMode !== DatabaseMode.DEDICATED ||
+      !organization.databaseName
+    ) {
+      throw new BadRequestException(
+        'This organization uses the shared database. Switch it to DEDICATED first.',
+      );
     }
     return { ...organization, databaseName: organization.databaseName };
   }
@@ -196,31 +267,55 @@ export class OrganizationsService {
   async provisionDatabase(id: string) {
     const organization = await this.getDedicated(id);
     try {
-      const result = await this.provisioning.provision(organization.databaseName, organization.id, organization.copySuperAdmins);
+      const result = await this.provisioning.provision(
+        organization.databaseName,
+        organization.id,
+        organization.copySuperAdmins,
+      );
       await this.prisma.organization.update({
         where: { id },
-        data: { databaseStatus: 'PROVISIONED', databaseProvisionedAt: new Date(), databaseLastError: null },
+        data: {
+          databaseStatus: 'PROVISIONED',
+          databaseProvisionedAt: new Date(),
+          databaseLastError: null,
+        },
       });
       return result;
     } catch (error) {
       await this.prisma.organization.update({
         where: { id },
-        data: { databaseStatus: 'FAILED', databaseLastError: (error as Error).message.slice(0, 1000) },
+        data: {
+          databaseStatus: 'FAILED',
+          databaseLastError: (error as Error).message.slice(0, 1000),
+        },
       });
-      throw new BadRequestException(`Database provisioning failed: ${(error as Error).message}`);
+      throw new BadRequestException(
+        `Database provisioning failed: ${(error as Error).message}`,
+      );
     }
   }
 
   async syncDatabase(id: string) {
     const organization = await this.getDedicated(id);
-    if (!organization.databaseStatus || ['NOT_PROVISIONED', 'FAILED'].includes(organization.databaseStatus)) {
+    if (
+      !organization.databaseStatus ||
+      ['NOT_PROVISIONED', 'FAILED'].includes(organization.databaseStatus)
+    ) {
       await this.provisionDatabase(id);
     }
     try {
-      const result = await this.provisioning.syncOrganization(organization.databaseName, organization.id, organization.copySuperAdmins);
+      const result = await this.provisioning.syncOrganization(
+        organization.databaseName,
+        organization.id,
+        organization.copySuperAdmins,
+      );
       await this.prisma.organization.update({
         where: { id },
-        data: { databaseStatus: 'SYNCED', databaseSyncedAt: new Date(), databaseLastError: null },
+        data: {
+          databaseStatus: 'SYNCED',
+          databaseSyncedAt: new Date(),
+          databaseLastError: null,
+        },
       });
       return result;
     } catch (error) {
@@ -228,7 +323,9 @@ export class OrganizationsService {
         where: { id },
         data: { databaseLastError: (error as Error).message.slice(0, 1000) },
       });
-      throw new BadRequestException(`Database sync failed: ${(error as Error).message}`);
+      throw new BadRequestException(
+        `Database sync failed: ${(error as Error).message}`,
+      );
     }
   }
 }

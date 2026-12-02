@@ -1,4 +1,13 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 
 import { EquipmentsService } from './equipments.service';
 import { CreateEquipmentDto } from './dto/create-equipments.dto';
@@ -15,13 +24,19 @@ export class EquipmentsController {
 
   @Post()
   @Permissions(PermissionsList.EQUIPMENTS_CREATE)
-  create(@Body() dto: CreateEquipmentDto, @CurrentUser() user: AuthenticatedUser) {
+  create(
+    @Body() dto: CreateEquipmentDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.equipmentsService.create(dto, user);
   }
 
   @Get()
   @Permissions(PermissionsList.EQUIPMENTS_READ)
-  findAll(@Query() query: EquipmentQueryDto, @CurrentUser() user: AuthenticatedUser) {
+  findAll(
+    @Query() query: EquipmentQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.equipmentsService.findAll(query, user);
   }
 
@@ -33,13 +48,21 @@ export class EquipmentsController {
 
   @Patch(':id')
   @Permissions(PermissionsList.EQUIPMENTS_UPDATE)
-  update(@Param('id') id: string, @Body() dto: UpdateEquipmentDto, @CurrentUser() user: AuthenticatedUser) {
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateEquipmentDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.equipmentsService.update(id, dto, user);
   }
 
   @Delete(':id')
   @Permissions(PermissionsList.EQUIPMENTS_DELETE)
-  remove(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser, @Query('permanent') permanent?: string) {
+  remove(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('permanent') permanent?: string,
+  ) {
     return this.equipmentsService.remove(id, user, permanent === 'true');
   }
 }

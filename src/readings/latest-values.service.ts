@@ -56,7 +56,8 @@ export class LatestValuesService {
 
   /** Recompute latest values of one kind for a building (after bulk uploads / deletes). */
   async rebuild(buildingId: string, kind: ReadingKind, db: any = this.prisma) {
-    const quality = kind === 'LIVE' ? Prisma.sql`t."quality"` : Prisma.sql`NULL::text`;
+    const quality =
+      kind === 'LIVE' ? Prisma.sql`t."quality"` : Prisma.sql`NULL::text`;
     await db.$executeRaw`DELETE FROM "LatestValue" WHERE "buildingId" = ${buildingId} AND "kind" = ${kind}`;
     await db.$executeRaw`
       INSERT INTO "LatestValue" ("id", "buildingId", "entityType", "entityId", "deviceId", "equipmentId", "parameterId", "kind", "value", "quality", "source", "recordedAt", "updatedAt")

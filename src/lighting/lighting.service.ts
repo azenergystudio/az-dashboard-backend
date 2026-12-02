@@ -63,14 +63,10 @@ export class LightingService {
       };
     }
 
-    return prismaPaginate(
-      this.prisma,
-      this.prisma.lighting,
-      {
-        ...pagination,
-        where,
-      },
-    );
+    return prismaPaginate(this.prisma, this.prisma.lighting, {
+      ...pagination,
+      where,
+    });
   }
 
   async findOne(id: string) {
@@ -127,7 +123,10 @@ export class LightingService {
   async remove(id: string, permanent = false) {
     await this.ensureExists(id);
 
-    if (permanent) return this.prisma.lighting.delete({ where: { id } }).then(() => ({ id, deleted: true }));
+    if (permanent)
+      return this.prisma.lighting
+        .delete({ where: { id } })
+        .then(() => ({ id, deleted: true }));
 
     return this.prisma.lighting.update({
       where: { id },

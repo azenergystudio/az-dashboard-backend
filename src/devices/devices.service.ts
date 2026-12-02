@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { buildPrismaQuery } from 'src/common/utils/prisma-query.util';
@@ -28,7 +32,9 @@ export const roomLocationSelect = {
 const deviceInclude = {
   deviceType: { select: { id: true, name: true } },
   room: { select: roomLocationSelect },
-  connectedRooms: { select: { room: { select: { id: true, name: true, roomNumber: true } } } },
+  connectedRooms: {
+    select: { room: { select: { id: true, name: true, roomNumber: true } } },
+  },
 } as const;
 
 /**
@@ -38,7 +44,12 @@ const deviceInclude = {
  */
 export function applyLocationFilters(
   where: Record<string, any>,
-  query: { buildingId?: string; floorId?: string; roomId?: string; includeMapped?: boolean },
+  query: {
+    buildingId?: string;
+    floorId?: string;
+    roomId?: string;
+    includeMapped?: boolean;
+  },
   mappedRelation?: 'connectedRooms',
 ) {
   const physical: Record<string, any> = {};
@@ -52,8 +63,14 @@ export function applyLocationFilters(
     physical.room = room;
   }
 
-  if (query.includeMapped && mappedRelation && (query.roomId || query.floorId)) {
-    const mappedRoom: Record<string, any> = query.roomId ? { id: query.roomId } : { floorId: query.floorId };
+  if (
+    query.includeMapped &&
+    mappedRelation &&
+    (query.roomId || query.floorId)
+  ) {
+    const mappedRoom: Record<string, any> = query.roomId
+      ? { id: query.roomId }
+      : { floorId: query.floorId };
     where.AND = [
       ...(where.AND ?? []),
       { OR: [physical, { [mappedRelation]: { some: { room: mappedRoom } } }] },
@@ -73,7 +90,10 @@ export class DevicesService {
   ) {}
 
   private async assertDeviceType(id: string) {
-    const type = await this.prisma.deviceType.findUnique({ where: { id }, select: { id: true } });
+    const type = await this.prisma.deviceType.findUnique({
+      where: { id },
+      select: { id: true },
+    });
     if (!type) throw new NotFoundException('Device type not found');
   }
 
@@ -91,11 +111,20 @@ export class DevicesService {
     if (dto.serialNumber) await this.assertSerialFree(dto.serialNumber);
 
     const seqNo = await getNextSeqNo(this.prisma, 'device');
-    return this.prisma.device.create({ data: { seqNo, ...dto }, include: deviceInclude });
+    return this.prisma.device.create({
+      data: { seqNo, ...dto },
+      include: deviceInclude,
+    });
   }
 
   async findAll(query: DeviceQueryDto, user: AuthenticatedUser) {
-    const prismaQuery = buildPrismaQuery(query, ['tag', 'name', 'manufacturer', 'model', 'serialNumber']);
+    const prismaQuery = buildPrismaQuery(query, [
+      'tag',
+      'name',
+      'manufacturer',
+      'model',
+      'serialNumber',
+    ]);
     const where: Record<string, any> = {
       ...prismaQuery.where,
       ...this.tenancy.inRoomWhere(user, query.organizationId),
@@ -104,7 +133,11 @@ export class DevicesService {
     if (query.deviceTypeId) where.deviceTypeId = query.deviceTypeId;
     if (query.isActive !== undefined) where.isActive = query.isActive;
 
-    return prismaPaginate(this.prisma, this.prisma.device, { ...prismaQuery, where, include: deviceInclude });
+    return prismaPaginate(this.prisma, this.prisma.device, {
+      ...prismaQuery,
+      where,
+      include: deviceInclude,
+    });
   }
 
   async findOne(id: string, user: AuthenticatedUser) {
@@ -122,7 +155,11 @@ export class DevicesService {
     if (dto.deviceTypeId) await this.assertDeviceType(dto.deviceTypeId);
     if (dto.serialNumber) await this.assertSerialFree(dto.serialNumber, id);
 
-    return this.prisma.device.update({ where: { id }, data: dto, include: deviceInclude });
+    return this.prisma.device.update({
+      where: { id },
+      data: dto,
+      include: deviceInclude,
+    });
   }
 
   /** Soft delete: telemetry history is kept (a hard delete cascaded and erased it). */
@@ -132,8 +169,15 @@ export class DevicesService {
    */
   async remove(id: string, user: AuthenticatedUser, permanent = false) {
     await this.findOne(id, user);
-    if (permanent) await this.tenancy.assertMayDeletePermanently(user, { entityId: id });
-    if (permanent) return this.prisma.device.delete({ where: { id } }).then(() => ({ id, deleted: true }));
-    return this.prisma.device.update({ where: { id }, data: { isActive: false } });
+    if (permanent)
+      await this.tenancy.assertMayDeletePermanently(user, { entityId: id });
+    if (permanent)
+      return this.prisma.device
+        .delete({ where: { id } })
+        .then(() => ({ id, deleted: true }));
+    return this.prisma.device.update({
+      where: { id },
+      data: { isActive: false },
+    });
   }
 }

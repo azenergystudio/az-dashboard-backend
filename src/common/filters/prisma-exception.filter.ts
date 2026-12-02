@@ -1,4 +1,11 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
 
 /**
  * Turns database errors into clear messages instead of "500 Internal server error":
@@ -22,7 +29,8 @@ export class PrismaExceptionFilter implements ExceptionFilter {
       return response.status(HttpStatus.CONFLICT).json({
         statusCode: 409,
         error: 'Conflict',
-        message: 'This record is still used by other records, so it cannot be deleted permanently. Deactivate it instead, or delete the records that use it first.',
+        message:
+          'This record is still used by other records, so it cannot be deleted permanently. Deactivate it instead, or delete the records that use it first.',
       });
     }
     if (code === 'P2002') {
@@ -30,13 +38,21 @@ export class PrismaExceptionFilter implements ExceptionFilter {
       return response.status(HttpStatus.CONFLICT).json({
         statusCode: 409,
         error: 'Conflict',
-        message: `A record with the same ${Array.isArray(target) ? target.join(', ') : target ?? 'value'} already exists.`,
+        message: `A record with the same ${Array.isArray(target) ? target.join(', ') : (target ?? 'value')} already exists.`,
       });
     }
     if (code === 'P2025') {
-      return response.status(HttpStatus.NOT_FOUND).json({ statusCode: 404, error: 'Not Found', message: 'Record not found.' });
+      return response
+        .status(HttpStatus.NOT_FOUND)
+        .json({
+          statusCode: 404,
+          error: 'Not Found',
+          message: 'Record not found.',
+        });
     }
     this.logger.error(exception?.message ?? exception, exception?.stack);
-    return response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ statusCode: 500, message: 'Internal server error' });
+    return response
+      .status(HttpStatus.INTERNAL_SERVER_ERROR)
+      .json({ statusCode: 500, message: 'Internal server error' });
   }
 }

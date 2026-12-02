@@ -19,9 +19,7 @@ import { PermissionsList } from '../auth/constants/permissions';
 
 @Controller('parameters')
 export class ParametersController {
-  constructor(
-    private readonly parametersService: ParametersService,
-  ) {}
+  constructor(private readonly parametersService: ParametersService) {}
 
   @Post()
   @Permissions(PermissionsList.PARAMETERS_CREATE)
@@ -43,10 +41,7 @@ export class ParametersController {
 
   @Patch(':id')
   @Permissions(PermissionsList.PARAMETERS_UPDATE)
-  update(
-    @Param('id') id: string,
-    @Body() dto: UpdateParameterDto,
-  ) {
+  update(@Param('id') id: string, @Body() dto: UpdateParameterDto) {
     return this.parametersService.update(id, dto);
   }
 

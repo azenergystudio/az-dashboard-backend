@@ -1,4 +1,10 @@
-import { IsDateString, IsEnum, IsIn, IsOptional, IsString } from 'class-validator';
+import {
+  IsDateString,
+  IsEnum,
+  IsIn,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import { AssetKind } from '../../generated/prisma/enums';
 
 export class ReadingsQueryDto {

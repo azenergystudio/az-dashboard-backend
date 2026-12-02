@@ -16,28 +16,20 @@ import { getNextSeqNo } from 'src/common/utils/sequence.util';
 
 @Injectable()
 export class DeviceTypesService {
-  constructor(
-    private readonly prisma: PrismaService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async create(dto: CreateDeviceTypeDto) {
-    const exists =
-      await this.prisma.deviceType.findUnique({
-        where: {
-          name: dto.name,
-        },
-      });
+    const exists = await this.prisma.deviceType.findUnique({
+      where: {
+        name: dto.name,
+      },
+    });
 
     if (exists) {
-      throw new ConflictException(
-        'Device type already exists',
-      );
+      throw new ConflictException('Device type already exists');
     }
 
-    const seqNo = await getNextSeqNo(
-      this.prisma,
-      'deviceType',
-    );
+    const seqNo = await getNextSeqNo(this.prisma, 'deviceType');
 
     return this.prisma.deviceType.create({
       data: {
@@ -48,64 +40,43 @@ export class DeviceTypesService {
   }
 
   async findAll(query: DeviceTypeQueryDto) {
-    const prismaQuery =
-      buildPrismaQuery(query, [
-        'name',
-        'description',
-      ]);
+    const prismaQuery = buildPrismaQuery(query, ['name', 'description']);
 
-    const [items, total] =
-      await this.prisma.$transaction([
-        this.prisma.deviceType.findMany(
-          prismaQuery,
-        ),
-        this.prisma.deviceType.count({
-          where: prismaQuery.where,
-        }),
-      ]);
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.deviceType.findMany(prismaQuery),
+      this.prisma.deviceType.count({
+        where: prismaQuery.where,
+      }),
+    ]);
 
-    return paginate(
-      items,
-      total,
-      query.page,
-      query.limit,
-    );
+    return paginate(items, total, query.page, query.limit);
   }
 
   async findOne(id: string) {
-    const deviceType =
-      await this.prisma.deviceType.findUnique({
-        where: { id },
-      });
+    const deviceType = await this.prisma.deviceType.findUnique({
+      where: { id },
+    });
 
     if (!deviceType) {
-      throw new NotFoundException(
-        'Device type not found',
-      );
+      throw new NotFoundException('Device type not found');
     }
 
     return deviceType;
   }
 
-  async update(
-    id: string,
-    dto: UpdateDeviceTypeDto,
-  ) {
+  async update(id: string, dto: UpdateDeviceTypeDto) {
     await this.findOne(id);
 
     if (dto.name) {
-      const exists =
-        await this.prisma.deviceType.findFirst({
-          where: {
-            name: dto.name,
-            NOT: { id },
-          },
-        });
+      const exists = await this.prisma.deviceType.findFirst({
+        where: {
+          name: dto.name,
+          NOT: { id },
+        },
+      });
 
       if (exists) {
-        throw new ConflictException(
-          'Device type already exists',
-        );
+        throw new ConflictException('Device type already exists');
       }
     }
 

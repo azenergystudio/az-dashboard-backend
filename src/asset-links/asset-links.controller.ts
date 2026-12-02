@@ -1,4 +1,13 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Permissions } from '../auth/decorators/permissions.decorator';
@@ -28,63 +37,98 @@ export class AssetLinksController {
 
   @Put('devices/:id/rooms')
   @Permissions(PermissionsList.DEVICES_UPDATE)
-  setDeviceRooms(@Param('id') id: string, @Body() dto: SetRoomsDto, @CurrentUser() user: AuthenticatedUser) {
+  setDeviceRooms(
+    @Param('id') id: string,
+    @Body() dto: SetRoomsDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.setRooms(user, 'device', id, dto.roomIds);
   }
 
   @Get('devices/:id/parameters')
   @Permissions(PermissionsList.DEVICES_READ)
-  deviceParameters(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+  deviceParameters(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.getParameters(user, 'device', id);
   }
 
   @Put('devices/:id/parameters')
   @Permissions(PermissionsList.DEVICES_UPDATE)
-  setDeviceParameters(@Param('id') id: string, @Body() dto: SetAssetParametersDto, @CurrentUser() user: AuthenticatedUser) {
+  setDeviceParameters(
+    @Param('id') id: string,
+    @Body() dto: SetAssetParametersDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.setParameters(user, 'device', id, dto);
   }
 
   // Equipment
   @Get('equipments/:id/rooms')
   @Permissions(PermissionsList.EQUIPMENTS_READ)
-  equipmentRooms(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+  equipmentRooms(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.getRooms(user, 'equipment', id);
   }
 
   @Put('equipments/:id/rooms')
   @Permissions(PermissionsList.EQUIPMENTS_UPDATE)
-  setEquipmentRooms(@Param('id') id: string, @Body() dto: SetRoomsDto, @CurrentUser() user: AuthenticatedUser) {
+  setEquipmentRooms(
+    @Param('id') id: string,
+    @Body() dto: SetRoomsDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.setRooms(user, 'equipment', id, dto.roomIds);
   }
 
   @Get('equipments/:id/devices')
   @Permissions(PermissionsList.EQUIPMENTS_READ)
-  equipmentDevices(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+  equipmentDevices(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.getEquipmentDevices(user, id);
   }
 
   @Put('equipments/:id/devices')
   @Permissions(PermissionsList.EQUIPMENTS_UPDATE)
-  setEquipmentDevices(@Param('id') id: string, @Body() dto: SetDevicesDto, @CurrentUser() user: AuthenticatedUser) {
+  setEquipmentDevices(
+    @Param('id') id: string,
+    @Body() dto: SetDevicesDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.setEquipmentDevices(user, id, dto.deviceIds);
   }
 
   @Get('equipments/:id/parameters')
   @Permissions(PermissionsList.EQUIPMENTS_READ)
-  equipmentParameters(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+  equipmentParameters(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.getParameters(user, 'equipment', id);
   }
 
   @Put('equipments/:id/parameters')
   @Permissions(PermissionsList.EQUIPMENTS_UPDATE)
-  setEquipmentParameters(@Param('id') id: string, @Body() dto: SetAssetParametersDto, @CurrentUser() user: AuthenticatedUser) {
+  setEquipmentParameters(
+    @Param('id') id: string,
+    @Body() dto: SetAssetParametersDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.setParameters(user, 'equipment', id, dto);
   }
 
   // Building-wide parameter map + end-use catalog
   @Get('asset-parameters')
   @Permissions(PermissionsList.DEVICES_READ)
-  buildingParameters(@Query('buildingId') buildingId: string, @CurrentUser() user: AuthenticatedUser) {
+  buildingParameters(
+    @Query('buildingId') buildingId: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.buildingParameters(user, buildingId);
   }
 
@@ -97,37 +141,55 @@ export class AssetLinksController {
   // Single-row mapping APIs
   @Get('equipment-device-mappings')
   @Permissions(PermissionsList.EQUIPMENTS_READ)
-  listEquipmentDevices(@Query() query: MappingQueryDto, @CurrentUser() user: AuthenticatedUser) {
+  listEquipmentDevices(
+    @Query() query: MappingQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.listEquipmentDevices(user, query);
   }
 
   @Post('equipment-device-mappings')
   @Permissions(PermissionsList.EQUIPMENTS_UPDATE)
-  addEquipmentDevice(@Body() dto: CreateEquipmentDeviceDto, @CurrentUser() user: AuthenticatedUser) {
+  addEquipmentDevice(
+    @Body() dto: CreateEquipmentDeviceDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.addEquipmentDevice(user, dto.equipmentId, dto.deviceId);
   }
 
   @Delete('equipment-device-mappings/:id')
   @Permissions(PermissionsList.EQUIPMENTS_UPDATE)
-  removeEquipmentDevice(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+  removeEquipmentDevice(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.removeEquipmentDevice(user, id);
   }
 
   @Get('equipment-room-mappings')
   @Permissions(PermissionsList.EQUIPMENTS_READ)
-  listEquipmentRooms(@Query() query: MappingQueryDto, @CurrentUser() user: AuthenticatedUser) {
+  listEquipmentRooms(
+    @Query() query: MappingQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.listEquipmentRooms(user, query);
   }
 
   @Post('equipment-room-mappings')
   @Permissions(PermissionsList.EQUIPMENTS_UPDATE)
-  addEquipmentRoom(@Body() dto: CreateEquipmentRoomDto, @CurrentUser() user: AuthenticatedUser) {
+  addEquipmentRoom(
+    @Body() dto: CreateEquipmentRoomDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.addEquipmentRoom(user, dto.equipmentId, dto.roomId);
   }
 
   @Delete('equipment-room-mappings/:id')
   @Permissions(PermissionsList.EQUIPMENTS_UPDATE)
-  removeEquipmentRoom(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+  removeEquipmentRoom(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
     return this.service.removeEquipmentRoom(user, id);
   }
 }

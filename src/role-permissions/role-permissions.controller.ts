@@ -23,19 +23,15 @@ export class RolePermissionsController {
   ) {}
 
   @Get()
-
   @SuperAdminOnly()
   findAll() {
     return this.rolePermissionsService.findAll();
   }
 
   @Get(':roleId')
-
   @SuperAdminOnly()
   findByRole(@Param('roleId') roleId: string) {
-    return this.rolePermissionsService.findByRole(
-      roleId,
-    );
+    return this.rolePermissionsService.findByRole(roleId);
   }
 
   @Post(':roleId')
@@ -44,10 +40,7 @@ export class RolePermissionsController {
     @Param('roleId') roleId: string,
     @Body() dto: AddRolePermissionDto,
   ) {
-    return this.rolePermissionsService.addPermission(
-      roleId,
-      dto,
-    );
+    return this.rolePermissionsService.addPermission(roleId, dto);
   }
 
   @Put(':roleId')
@@ -56,10 +49,7 @@ export class RolePermissionsController {
     @Param('roleId') roleId: string,
     @Body() dto: UpdateRolePermissionsDto,
   ) {
-    return this.rolePermissionsService.replacePermissions(
-      roleId,
-      dto,
-    );
+    return this.rolePermissionsService.replacePermissions(roleId, dto);
   }
 
   @Delete(':roleId/:permissionId')
@@ -68,9 +58,6 @@ export class RolePermissionsController {
     @Param('roleId') roleId: string,
     @Param('permissionId') permissionId: string,
   ) {
-    return this.rolePermissionsService.removePermission(
-      roleId,
-      permissionId,
-    );
+    return this.rolePermissionsService.removePermission(roleId, permissionId);
   }
 }

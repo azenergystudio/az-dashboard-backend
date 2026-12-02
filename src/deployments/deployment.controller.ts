@@ -20,51 +20,35 @@ import { PermissionsList } from '../auth/constants/permissions';
 
 @Controller('deployments')
 export class DeploymentController {
-  constructor(
-    private readonly deploymentService: DeploymentService,
-  ) {}
+  constructor(private readonly deploymentService: DeploymentService) {}
 
   @Post()
   @SuperAdminOnly()
-  create(
-    @Body() dto: CreateDeploymentDto,
-  ) {
+  create(@Body() dto: CreateDeploymentDto) {
     return this.deploymentService.create(dto);
   }
 
   @Get()
   @SuperAdminOnly()
-  findAll(
-    @Query() query: DeploymentQueryDto,
-  ) {
+  findAll(@Query() query: DeploymentQueryDto) {
     return this.deploymentService.findAll(query);
   }
 
   @Get(':id')
   @SuperAdminOnly()
-  findOne(
-    @Param('id') id: string,
-  ) {
+  findOne(@Param('id') id: string) {
     return this.deploymentService.findOne(id);
   }
 
   @Patch(':id')
   @SuperAdminOnly()
-  update(
-    @Param('id') id: string,
-    @Body() dto: UpdateDeploymentDto,
-  ) {
-    return this.deploymentService.update(
-      id,
-      dto,
-    );
+  update(@Param('id') id: string, @Body() dto: UpdateDeploymentDto) {
+    return this.deploymentService.update(id, dto);
   }
 
   @Delete(':id')
   @SuperAdminOnly()
-  remove(
-    @Param('id') id: string,
-  ) {
+  remove(@Param('id') id: string) {
     return this.deploymentService.remove(id);
   }
 }
