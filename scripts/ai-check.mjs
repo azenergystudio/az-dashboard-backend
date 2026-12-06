@@ -29,6 +29,8 @@ const base = (process.env.AI_BASE_URL ?? '').trim().replace(/\/+$/, '');
 const model = process.env.AI_MODEL || 'qwen3:8b';
 const key = process.env.AI_API_KEY;
 const timeout = Number(process.env.AI_TIMEOUT_MS ?? 120000) || 120000;
+const effort = (process.env.AI_REASONING_EFFORT ?? '').trim();
+const extra = effort ? { reasoning_effort: effort } : {};
 const [
   email,
   password,
@@ -125,6 +127,7 @@ try {
       messages: [{ role: 'user', content: 'Reply with exactly: OK' }],
       temperature: 0,
       stream: false,
+      ...extra,
     },
     auth,
   );
@@ -182,6 +185,7 @@ try {
       tool_choice: 'auto',
       temperature: 0.2,
       stream: false,
+      ...extra,
     },
     auth,
   );
@@ -194,6 +198,8 @@ try {
     bad(
       `model did not call the tool (HTTP ${r.status}). Use a model with tool support, e.g. qwen3:8b / qwen3:14b / gpt-oss:20b.`,
     );
+    const said = r.data?.choices?.[0]?.message?.content ?? JSON.stringify(r.data).slice(0, 300);
+    info(`model replied instead: ${String(said).replace(/\s+/g, ' ').slice(0, 300)}`);
   }
 } catch (error) {
   bad(`failed: ${error.message}`);
@@ -257,7 +263,11 @@ if (email && password) {
         );
     }
   } catch (error) {
-    bad(error.message);
+    bad(
+      error.message === 'fetch failed'
+        ? `no answer from ${apiUrl} — is the backend running (npm run start:dev)?`
+        : error.message,
+    );
   }
 }
 

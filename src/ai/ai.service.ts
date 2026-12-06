@@ -13,19 +13,29 @@ import {
   DiagnosisService,
 } from './diagnosis.service';
 import { ChatMessage, LlmClient, ToolDefinition } from './llm.client';
+import { OptimizationService } from './optimization.service';
 import { ChatDto } from './dto/ai.dto';
 
-const MAX_TOOL_ROUNDS = 6;
-const MAX_TOOL_RESULT_CHARS = 12000;
+// Lower both on slow (CPU-only) machines: fewer and shorter model calls.
+const maxToolRounds = () => Number(process.env.AI_MAX_TOOL_ROUNDS) || 6;
+const maxToolResultChars = () =>
+  Number(process.env.AI_MAX_TOOL_RESULT_CHARS) || 12000;
 
-const SYSTEM_PROMPT = `You are the energy and building-systems assistant of AZ Energy Studio.
-You answer questions about ONE building, using only the tools provided. Rules:
-- Always call a tool to get numbers; never invent values, equipment or dates.
-- "Predicted" values come from the design energy model; "live" values come from the BMS. Say which one you are quoting.
-- If the data needed is missing, say so plainly and say what would be needed.
-- Give units (kW, kWh, °C …) and the period a figure covers.
-- Keep answers short and practical: the answer first, then 2–4 supporting points or next steps.
-- You are read-only: you cannot change setpoints, schedules or settings.`;
+const SYSTEM_PROMPT = `You are an experienced energy and HVAC engineer at AZ Energy Studio. You advise the facilities team of ONE building, like a consultant: clear, practical and friendly.
+
+How to work:
+- Get every figure from the tools. Never invent values, equipment, dates or savings.
+- When the user asks how to optimise, save, reduce, improve or "optimise the data / energy / voltage / devices", they mean the building's REAL equipment and energy use, not this dashboard. First call get_energy_optimization; then, if useful, look closer at the top item.
+- Turn the findings into concrete actions on the real equipment: schedules, setpoints, controls, sequences, maintenance, electrical supply. Use the "howToFix" measures plus your own engineering knowledge.
+- Say whether figures are live (measured) or predicted (design model), and for which period.
+- If something is not measured (for example voltage or power factor), say which meter or BMS point would be needed.
+- You are read-only: tell the user what to change; you cannot change settings yourself.
+
+How to write:
+- Never mention tool or function names, ids, JSON or field names. Refer to equipment by its tag and name.
+- Use Markdown. Start with one or two sentences of overview. Then a numbered list of actions, most valuable first. For each action: **a bold title**, which equipment, why (the figure), how to do it, and the estimated saving when known.
+- Finish with one line separating quick wins (no cost) from longer-term work, and note that savings are estimates.
+- Keep it concise. Answer in the user's language.`;
 
 const DIAGNOSIS_PROMPT = `You are an HVAC and energy engineer. Explain the diagnosis below to a facilities manager.
 Write: one sentence on overall condition; then the most important issues (max 5) in priority order, each with the likely cause and the first thing to check; then one line on data gaps if any.
@@ -33,6 +43,38 @@ Use only the facts in the diagnosis JSON. Do not invent readings. Plain text, sh
 
 /** Read-only tools the model may call. Each runs inside the user's building after a tenancy check. */
 const TOOLS: ToolDefinition[] = [
+  {
+    type: 'function',
+    function: {
+      name: 'get_energy_optimization',
+      description:
+        'Energy-optimisation analysis of the building, computed from the stored data: biggest consumers, night / weekend and always-on loads, base load, peak demand, measured vs design energy, efficiency (COP) and voltage / power factor when measured, with estimated savings and engineering measures. Call this FIRST for any question about optimising, saving or reducing energy, cost, demand or voltage.',
+      parameters: {
+        type: 'object',
+        properties: {
+          days: {
+            type: 'number',
+            description:
+              'Number of days to analyse, ending at the latest data (default 30).',
+          },
+          from: {
+            type: 'string',
+            description: 'ISO start date (optional, instead of days).',
+          },
+          to: {
+            type: 'string',
+            description: 'ISO end date, exclusive (optional).',
+          },
+          dataKind: {
+            type: 'string',
+            enum: ['live', 'predicted'],
+            description:
+              'Default: live when the building has live data, otherwise predicted.',
+          },
+        },
+      },
+    },
+  },
   {
     type: 'function',
     function: {
@@ -151,6 +193,24 @@ const TOOLS: ToolDefinition[] = [
   },
 ];
 
+/** Small models sometimes name the tools; replace them with plain words. */
+const TOOL_WORDS: Record<string, string> = {
+  get_energy_optimization: 'the energy analysis',
+  list_assets: 'the equipment list',
+  get_parameters: 'the equipment readings',
+  get_statistics: 'the statistics',
+  get_building_energy: 'the building energy summary',
+  get_alerts: 'the alerts',
+  run_diagnosis: 'a diagnosis',
+  get_data_range: 'the data range',
+};
+function humanize(text: string) {
+  return text.replace(
+    /`?\b(get_energy_optimization|list_assets|get_parameters|get_statistics|get_building_energy|get_alerts|run_diagnosis|get_data_range)\b(\(\))?`?/g,
+    (_match, name: string) => TOOL_WORDS[name] ?? name,
+  );
+}
+
 @Injectable()
 export class AiService {
   private readonly logger = new Logger(AiService.name);
@@ -162,6 +222,7 @@ export class AiService {
     private readonly diagnosis: DiagnosisService,
     private readonly energy: EnergyService,
     private readonly alerts: AlertsService,
+    private readonly optimization: OptimizationService,
   ) {}
 
   status() {
@@ -244,13 +305,17 @@ export class AiService {
     ];
     const toolsUsed: string[] = [];
 
-    for (let round = 0; round <= MAX_TOOL_ROUNDS; round += 1) {
+    for (let round = 0; round <= maxToolRounds(); round += 1) {
       const reply = await this.llm.complete(
         messages,
-        round < MAX_TOOL_ROUNDS ? TOOLS : undefined,
+        round < maxToolRounds() ? TOOLS : undefined,
       );
       if (!reply.toolCalls.length) {
-        return { configured: true, answer: reply.content ?? '', toolsUsed };
+        return {
+          configured: true,
+          answer: humanize(reply.content ?? ''),
+          toolsUsed,
+        };
       }
       messages.push({
         role: 'assistant',
@@ -274,8 +339,8 @@ export class AiService {
           output = { error: (error as Error).message };
         }
         let text = JSON.stringify(output);
-        if (text.length > MAX_TOOL_RESULT_CHARS)
-          text = `${text.slice(0, MAX_TOOL_RESULT_CHARS)}… (truncated)`;
+        if (text.length > maxToolResultChars())
+          text = `${text.slice(0, maxToolResultChars())}… (truncated)`;
         messages.push({ role: 'tool', tool_call_id: call.id, content: text });
       }
     }
@@ -296,6 +361,13 @@ export class AiService {
     args: Record<string, any>,
   ) {
     switch (name) {
+      case 'get_energy_optimization':
+        return this.optimization.analyze(buildingId, {
+          days: args.days ? Number(args.days) : undefined,
+          from: args.from ? String(args.from) : undefined,
+          to: args.to ? String(args.to) : undefined,
+          dataKind: args.dataKind ? String(args.dataKind) : undefined,
+        });
       case 'list_assets':
         return this.listAssets(
           buildingId,

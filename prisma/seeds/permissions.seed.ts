@@ -406,12 +406,17 @@ const permissions = [
 ];
 
 export async function seedPermissions(prisma: PrismaClient) {
-  const permissionData = permissions.map((permission, index) => ({
-    seqNo: index + 1,
-    ...permission,
-  }));
+  // Some migrations insert permissions too (e.g. parameter-templates.*), so on a
+  // new database seqNo values may already be taken: new rows continue after the
+  // highest existing seqNo instead of using fixed numbers.
+  const existing = await prisma.permission.findMany({
+    select: { name: true, seqNo: true },
+  });
+  const known = new Set(existing.map((permission) => permission.name));
+  let nextSeqNo =
+    existing.reduce((max, permission) => Math.max(max, permission.seqNo), 0) + 1;
 
-  for (const permission of permissionData) {
+  for (const permission of permissions) {
     await prisma.permission.upsert({
       where: {
         name: permission.name,
@@ -423,9 +428,11 @@ export async function seedPermissions(prisma: PrismaClient) {
       },
       create: {
         ...permission,
+        seqNo: known.has(permission.name) ? 0 : nextSeqNo++,
         isActive: true,
       },
     });
+    known.add(permission.name);
   }
 
   console.log('✅ Permissions Seeded');

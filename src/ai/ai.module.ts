@@ -5,10 +5,11 @@ import { AiController } from './ai.controller';
 import { AiService } from './ai.service';
 import { DiagnosisService } from './diagnosis.service';
 import { LlmClient } from './llm.client';
+import { OptimizationService } from './optimization.service';
 
 @Module({
   imports: [AnalyticsModule],
   controllers: [AiController],
-  providers: [AiService, DiagnosisService, LlmClient],
+  providers: [AiService, DiagnosisService, LlmClient, OptimizationService],
 })
 export class AiModule {}
