@@ -30,6 +30,8 @@ export type BuildingAvgAggregateOutputType = {
   seqNo: number | null
   grossFloorArea: number | null
   netFloorArea: number | null
+  tenantArea: number | null
+  landlordArea: number | null
   latitude: number | null
   longitude: number | null
 }
@@ -38,6 +40,8 @@ export type BuildingSumAggregateOutputType = {
   seqNo: number | null
   grossFloorArea: number | null
   netFloorArea: number | null
+  tenantArea: number | null
+  landlordArea: number | null
   latitude: number | null
   longitude: number | null
 }
@@ -48,6 +52,8 @@ export type BuildingMinAggregateOutputType = {
   buildingType: string | null
   grossFloorArea: number | null
   netFloorArea: number | null
+  tenantArea: number | null
+  landlordArea: number | null
   name: string | null
   description: string | null
   latitude: number | null
@@ -65,6 +71,8 @@ export type BuildingMaxAggregateOutputType = {
   buildingType: string | null
   grossFloorArea: number | null
   netFloorArea: number | null
+  tenantArea: number | null
+  landlordArea: number | null
   name: string | null
   description: string | null
   latitude: number | null
@@ -82,6 +90,8 @@ export type BuildingCountAggregateOutputType = {
   buildingType: number
   grossFloorArea: number
   netFloorArea: number
+  tenantArea: number
+  landlordArea: number
   name: number
   description: number
   latitude: number
@@ -99,6 +109,8 @@ export type BuildingAvgAggregateInputType = {
   seqNo?: true
   grossFloorArea?: true
   netFloorArea?: true
+  tenantArea?: true
+  landlordArea?: true
   latitude?: true
   longitude?: true
 }
@@ -107,6 +119,8 @@ export type BuildingSumAggregateInputType = {
   seqNo?: true
   grossFloorArea?: true
   netFloorArea?: true
+  tenantArea?: true
+  landlordArea?: true
   latitude?: true
   longitude?: true
 }
@@ -117,6 +131,8 @@ export type BuildingMinAggregateInputType = {
   buildingType?: true
   grossFloorArea?: true
   netFloorArea?: true
+  tenantArea?: true
+  landlordArea?: true
   name?: true
   description?: true
   latitude?: true
@@ -134,6 +150,8 @@ export type BuildingMaxAggregateInputType = {
   buildingType?: true
   grossFloorArea?: true
   netFloorArea?: true
+  tenantArea?: true
+  landlordArea?: true
   name?: true
   description?: true
   latitude?: true
@@ -151,6 +169,8 @@ export type BuildingCountAggregateInputType = {
   buildingType?: true
   grossFloorArea?: true
   netFloorArea?: true
+  tenantArea?: true
+  landlordArea?: true
   name?: true
   description?: true
   latitude?: true
@@ -255,6 +275,8 @@ export type BuildingGroupByOutputType = {
   buildingType: string | null
   grossFloorArea: number | null
   netFloorArea: number | null
+  tenantArea: number | null
+  landlordArea: number | null
   name: string
   description: string | null
   latitude: number | null
@@ -295,6 +317,8 @@ export type BuildingWhereInput = {
   buildingType?: Prisma.StringNullableFilter<"Building"> | string | null
   grossFloorArea?: Prisma.FloatNullableFilter<"Building"> | number | null
   netFloorArea?: Prisma.FloatNullableFilter<"Building"> | number | null
+  tenantArea?: Prisma.FloatNullableFilter<"Building"> | number | null
+  landlordArea?: Prisma.FloatNullableFilter<"Building"> | number | null
   name?: Prisma.StringFilter<"Building"> | string
   description?: Prisma.StringNullableFilter<"Building"> | string | null
   latitude?: Prisma.FloatNullableFilter<"Building"> | number | null
@@ -312,6 +336,12 @@ export type BuildingWhereInput = {
   ingestionKeys?: Prisma.IngestionKeyListRelationFilter
   predictedData?: Prisma.PredictedDataListRelationFilter
   liveData?: Prisma.LiveDataListRelationFilter
+  emissionFactors?: Prisma.EmissionFactorListRelationFilter
+  utilityTariffs?: Prisma.UtilityTariffListRelationFilter
+  utilityBills?: Prisma.UtilityBillListRelationFilter
+  calibrationResults?: Prisma.CalibrationResultListRelationFilter
+  benchmarks?: Prisma.BenchmarkListRelationFilter
+  liveImportBatches?: Prisma.LiveImportBatchListRelationFilter
 }
 
 export type BuildingOrderByWithRelationInput = {
@@ -320,6 +350,8 @@ export type BuildingOrderByWithRelationInput = {
   buildingType?: Prisma.SortOrderInput | Prisma.SortOrder
   grossFloorArea?: Prisma.SortOrderInput | Prisma.SortOrder
   netFloorArea?: Prisma.SortOrderInput | Prisma.SortOrder
+  tenantArea?: Prisma.SortOrderInput | Prisma.SortOrder
+  landlordArea?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   latitude?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -337,6 +369,12 @@ export type BuildingOrderByWithRelationInput = {
   ingestionKeys?: Prisma.IngestionKeyOrderByRelationAggregateInput
   predictedData?: Prisma.PredictedDataOrderByRelationAggregateInput
   liveData?: Prisma.LiveDataOrderByRelationAggregateInput
+  emissionFactors?: Prisma.EmissionFactorOrderByRelationAggregateInput
+  utilityTariffs?: Prisma.UtilityTariffOrderByRelationAggregateInput
+  utilityBills?: Prisma.UtilityBillOrderByRelationAggregateInput
+  calibrationResults?: Prisma.CalibrationResultOrderByRelationAggregateInput
+  benchmarks?: Prisma.BenchmarkOrderByRelationAggregateInput
+  liveImportBatches?: Prisma.LiveImportBatchOrderByRelationAggregateInput
 }
 
 export type BuildingWhereUniqueInput = Prisma.AtLeast<{
@@ -349,6 +387,8 @@ export type BuildingWhereUniqueInput = Prisma.AtLeast<{
   buildingType?: Prisma.StringNullableFilter<"Building"> | string | null
   grossFloorArea?: Prisma.FloatNullableFilter<"Building"> | number | null
   netFloorArea?: Prisma.FloatNullableFilter<"Building"> | number | null
+  tenantArea?: Prisma.FloatNullableFilter<"Building"> | number | null
+  landlordArea?: Prisma.FloatNullableFilter<"Building"> | number | null
   name?: Prisma.StringFilter<"Building"> | string
   description?: Prisma.StringNullableFilter<"Building"> | string | null
   latitude?: Prisma.FloatNullableFilter<"Building"> | number | null
@@ -366,6 +406,12 @@ export type BuildingWhereUniqueInput = Prisma.AtLeast<{
   ingestionKeys?: Prisma.IngestionKeyListRelationFilter
   predictedData?: Prisma.PredictedDataListRelationFilter
   liveData?: Prisma.LiveDataListRelationFilter
+  emissionFactors?: Prisma.EmissionFactorListRelationFilter
+  utilityTariffs?: Prisma.UtilityTariffListRelationFilter
+  utilityBills?: Prisma.UtilityBillListRelationFilter
+  calibrationResults?: Prisma.CalibrationResultListRelationFilter
+  benchmarks?: Prisma.BenchmarkListRelationFilter
+  liveImportBatches?: Prisma.LiveImportBatchListRelationFilter
 }, "id" | "seqNo" | "organizationId_name">
 
 export type BuildingOrderByWithAggregationInput = {
@@ -374,6 +420,8 @@ export type BuildingOrderByWithAggregationInput = {
   buildingType?: Prisma.SortOrderInput | Prisma.SortOrder
   grossFloorArea?: Prisma.SortOrderInput | Prisma.SortOrder
   netFloorArea?: Prisma.SortOrderInput | Prisma.SortOrder
+  tenantArea?: Prisma.SortOrderInput | Prisma.SortOrder
+  landlordArea?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   latitude?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -399,6 +447,8 @@ export type BuildingScalarWhereWithAggregatesInput = {
   buildingType?: Prisma.StringNullableWithAggregatesFilter<"Building"> | string | null
   grossFloorArea?: Prisma.FloatNullableWithAggregatesFilter<"Building"> | number | null
   netFloorArea?: Prisma.FloatNullableWithAggregatesFilter<"Building"> | number | null
+  tenantArea?: Prisma.FloatNullableWithAggregatesFilter<"Building"> | number | null
+  landlordArea?: Prisma.FloatNullableWithAggregatesFilter<"Building"> | number | null
   name?: Prisma.StringWithAggregatesFilter<"Building"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Building"> | string | null
   latitude?: Prisma.FloatNullableWithAggregatesFilter<"Building"> | number | null
@@ -416,6 +466,8 @@ export type BuildingCreateInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -432,6 +484,12 @@ export type BuildingCreateInput = {
   ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutBuildingInput
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutBuildingInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingUncheckedCreateInput = {
@@ -440,6 +498,8 @@ export type BuildingUncheckedCreateInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -456,6 +516,12 @@ export type BuildingUncheckedCreateInput = {
   ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutBuildingInput
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutBuildingInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkUncheckedCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingUpdateInput = {
@@ -464,6 +530,8 @@ export type BuildingUpdateInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -480,6 +548,12 @@ export type BuildingUpdateInput = {
   ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutBuildingNestedInput
   predictedData?: Prisma.PredictedDataUpdateManyWithoutBuildingNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingUncheckedUpdateInput = {
@@ -488,6 +562,8 @@ export type BuildingUncheckedUpdateInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -504,6 +580,12 @@ export type BuildingUncheckedUpdateInput = {
   ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutBuildingNestedInput
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutBuildingNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUncheckedUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingCreateManyInput = {
@@ -512,6 +594,8 @@ export type BuildingCreateManyInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -529,6 +613,8 @@ export type BuildingUpdateManyMutationInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -545,6 +631,8 @@ export type BuildingUncheckedUpdateManyInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -577,6 +665,8 @@ export type BuildingCountOrderByAggregateInput = {
   buildingType?: Prisma.SortOrder
   grossFloorArea?: Prisma.SortOrder
   netFloorArea?: Prisma.SortOrder
+  tenantArea?: Prisma.SortOrder
+  landlordArea?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
@@ -592,6 +682,8 @@ export type BuildingAvgOrderByAggregateInput = {
   seqNo?: Prisma.SortOrder
   grossFloorArea?: Prisma.SortOrder
   netFloorArea?: Prisma.SortOrder
+  tenantArea?: Prisma.SortOrder
+  landlordArea?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
   longitude?: Prisma.SortOrder
 }
@@ -602,6 +694,8 @@ export type BuildingMaxOrderByAggregateInput = {
   buildingType?: Prisma.SortOrder
   grossFloorArea?: Prisma.SortOrder
   netFloorArea?: Prisma.SortOrder
+  tenantArea?: Prisma.SortOrder
+  landlordArea?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
@@ -619,6 +713,8 @@ export type BuildingMinOrderByAggregateInput = {
   buildingType?: Prisma.SortOrder
   grossFloorArea?: Prisma.SortOrder
   netFloorArea?: Prisma.SortOrder
+  tenantArea?: Prisma.SortOrder
+  landlordArea?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
@@ -634,6 +730,8 @@ export type BuildingSumOrderByAggregateInput = {
   seqNo?: Prisma.SortOrder
   grossFloorArea?: Prisma.SortOrder
   netFloorArea?: Prisma.SortOrder
+  tenantArea?: Prisma.SortOrder
+  landlordArea?: Prisma.SortOrder
   latitude?: Prisma.SortOrder
   longitude?: Prisma.SortOrder
 }
@@ -800,12 +898,98 @@ export type BuildingUpdateOneWithoutIngestionKeysNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BuildingUpdateToOneWithWhereWithoutIngestionKeysInput, Prisma.BuildingUpdateWithoutIngestionKeysInput>, Prisma.BuildingUncheckedUpdateWithoutIngestionKeysInput>
 }
 
+export type BuildingCreateNestedOneWithoutEmissionFactorsInput = {
+  create?: Prisma.XOR<Prisma.BuildingCreateWithoutEmissionFactorsInput, Prisma.BuildingUncheckedCreateWithoutEmissionFactorsInput>
+  connectOrCreate?: Prisma.BuildingCreateOrConnectWithoutEmissionFactorsInput
+  connect?: Prisma.BuildingWhereUniqueInput
+}
+
+export type BuildingUpdateOneRequiredWithoutEmissionFactorsNestedInput = {
+  create?: Prisma.XOR<Prisma.BuildingCreateWithoutEmissionFactorsInput, Prisma.BuildingUncheckedCreateWithoutEmissionFactorsInput>
+  connectOrCreate?: Prisma.BuildingCreateOrConnectWithoutEmissionFactorsInput
+  upsert?: Prisma.BuildingUpsertWithoutEmissionFactorsInput
+  connect?: Prisma.BuildingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BuildingUpdateToOneWithWhereWithoutEmissionFactorsInput, Prisma.BuildingUpdateWithoutEmissionFactorsInput>, Prisma.BuildingUncheckedUpdateWithoutEmissionFactorsInput>
+}
+
+export type BuildingCreateNestedOneWithoutUtilityTariffsInput = {
+  create?: Prisma.XOR<Prisma.BuildingCreateWithoutUtilityTariffsInput, Prisma.BuildingUncheckedCreateWithoutUtilityTariffsInput>
+  connectOrCreate?: Prisma.BuildingCreateOrConnectWithoutUtilityTariffsInput
+  connect?: Prisma.BuildingWhereUniqueInput
+}
+
+export type BuildingUpdateOneRequiredWithoutUtilityTariffsNestedInput = {
+  create?: Prisma.XOR<Prisma.BuildingCreateWithoutUtilityTariffsInput, Prisma.BuildingUncheckedCreateWithoutUtilityTariffsInput>
+  connectOrCreate?: Prisma.BuildingCreateOrConnectWithoutUtilityTariffsInput
+  upsert?: Prisma.BuildingUpsertWithoutUtilityTariffsInput
+  connect?: Prisma.BuildingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BuildingUpdateToOneWithWhereWithoutUtilityTariffsInput, Prisma.BuildingUpdateWithoutUtilityTariffsInput>, Prisma.BuildingUncheckedUpdateWithoutUtilityTariffsInput>
+}
+
+export type BuildingCreateNestedOneWithoutUtilityBillsInput = {
+  create?: Prisma.XOR<Prisma.BuildingCreateWithoutUtilityBillsInput, Prisma.BuildingUncheckedCreateWithoutUtilityBillsInput>
+  connectOrCreate?: Prisma.BuildingCreateOrConnectWithoutUtilityBillsInput
+  connect?: Prisma.BuildingWhereUniqueInput
+}
+
+export type BuildingUpdateOneRequiredWithoutUtilityBillsNestedInput = {
+  create?: Prisma.XOR<Prisma.BuildingCreateWithoutUtilityBillsInput, Prisma.BuildingUncheckedCreateWithoutUtilityBillsInput>
+  connectOrCreate?: Prisma.BuildingCreateOrConnectWithoutUtilityBillsInput
+  upsert?: Prisma.BuildingUpsertWithoutUtilityBillsInput
+  connect?: Prisma.BuildingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BuildingUpdateToOneWithWhereWithoutUtilityBillsInput, Prisma.BuildingUpdateWithoutUtilityBillsInput>, Prisma.BuildingUncheckedUpdateWithoutUtilityBillsInput>
+}
+
+export type BuildingCreateNestedOneWithoutCalibrationResultsInput = {
+  create?: Prisma.XOR<Prisma.BuildingCreateWithoutCalibrationResultsInput, Prisma.BuildingUncheckedCreateWithoutCalibrationResultsInput>
+  connectOrCreate?: Prisma.BuildingCreateOrConnectWithoutCalibrationResultsInput
+  connect?: Prisma.BuildingWhereUniqueInput
+}
+
+export type BuildingUpdateOneRequiredWithoutCalibrationResultsNestedInput = {
+  create?: Prisma.XOR<Prisma.BuildingCreateWithoutCalibrationResultsInput, Prisma.BuildingUncheckedCreateWithoutCalibrationResultsInput>
+  connectOrCreate?: Prisma.BuildingCreateOrConnectWithoutCalibrationResultsInput
+  upsert?: Prisma.BuildingUpsertWithoutCalibrationResultsInput
+  connect?: Prisma.BuildingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BuildingUpdateToOneWithWhereWithoutCalibrationResultsInput, Prisma.BuildingUpdateWithoutCalibrationResultsInput>, Prisma.BuildingUncheckedUpdateWithoutCalibrationResultsInput>
+}
+
+export type BuildingCreateNestedOneWithoutBenchmarksInput = {
+  create?: Prisma.XOR<Prisma.BuildingCreateWithoutBenchmarksInput, Prisma.BuildingUncheckedCreateWithoutBenchmarksInput>
+  connectOrCreate?: Prisma.BuildingCreateOrConnectWithoutBenchmarksInput
+  connect?: Prisma.BuildingWhereUniqueInput
+}
+
+export type BuildingUpdateOneRequiredWithoutBenchmarksNestedInput = {
+  create?: Prisma.XOR<Prisma.BuildingCreateWithoutBenchmarksInput, Prisma.BuildingUncheckedCreateWithoutBenchmarksInput>
+  connectOrCreate?: Prisma.BuildingCreateOrConnectWithoutBenchmarksInput
+  upsert?: Prisma.BuildingUpsertWithoutBenchmarksInput
+  connect?: Prisma.BuildingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BuildingUpdateToOneWithWhereWithoutBenchmarksInput, Prisma.BuildingUpdateWithoutBenchmarksInput>, Prisma.BuildingUncheckedUpdateWithoutBenchmarksInput>
+}
+
+export type BuildingCreateNestedOneWithoutLiveImportBatchesInput = {
+  create?: Prisma.XOR<Prisma.BuildingCreateWithoutLiveImportBatchesInput, Prisma.BuildingUncheckedCreateWithoutLiveImportBatchesInput>
+  connectOrCreate?: Prisma.BuildingCreateOrConnectWithoutLiveImportBatchesInput
+  connect?: Prisma.BuildingWhereUniqueInput
+}
+
+export type BuildingUpdateOneRequiredWithoutLiveImportBatchesNestedInput = {
+  create?: Prisma.XOR<Prisma.BuildingCreateWithoutLiveImportBatchesInput, Prisma.BuildingUncheckedCreateWithoutLiveImportBatchesInput>
+  connectOrCreate?: Prisma.BuildingCreateOrConnectWithoutLiveImportBatchesInput
+  upsert?: Prisma.BuildingUpsertWithoutLiveImportBatchesInput
+  connect?: Prisma.BuildingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BuildingUpdateToOneWithWhereWithoutLiveImportBatchesInput, Prisma.BuildingUpdateWithoutLiveImportBatchesInput>, Prisma.BuildingUncheckedUpdateWithoutLiveImportBatchesInput>
+}
+
 export type BuildingCreateWithoutOrganizationInput = {
   id?: string
   seqNo: number
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -821,6 +1005,12 @@ export type BuildingCreateWithoutOrganizationInput = {
   ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutBuildingInput
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutBuildingInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingUncheckedCreateWithoutOrganizationInput = {
@@ -829,6 +1019,8 @@ export type BuildingUncheckedCreateWithoutOrganizationInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -844,6 +1036,12 @@ export type BuildingUncheckedCreateWithoutOrganizationInput = {
   ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutBuildingInput
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutBuildingInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkUncheckedCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingCreateOrConnectWithoutOrganizationInput = {
@@ -881,6 +1079,8 @@ export type BuildingScalarWhereInput = {
   buildingType?: Prisma.StringNullableFilter<"Building"> | string | null
   grossFloorArea?: Prisma.FloatNullableFilter<"Building"> | number | null
   netFloorArea?: Prisma.FloatNullableFilter<"Building"> | number | null
+  tenantArea?: Prisma.FloatNullableFilter<"Building"> | number | null
+  landlordArea?: Prisma.FloatNullableFilter<"Building"> | number | null
   name?: Prisma.StringFilter<"Building"> | string
   description?: Prisma.StringNullableFilter<"Building"> | string | null
   latitude?: Prisma.FloatNullableFilter<"Building"> | number | null
@@ -898,6 +1098,8 @@ export type BuildingCreateWithoutFloorsInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -913,6 +1115,12 @@ export type BuildingCreateWithoutFloorsInput = {
   ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutBuildingInput
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutBuildingInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingUncheckedCreateWithoutFloorsInput = {
@@ -921,6 +1129,8 @@ export type BuildingUncheckedCreateWithoutFloorsInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -936,6 +1146,12 @@ export type BuildingUncheckedCreateWithoutFloorsInput = {
   ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutBuildingInput
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutBuildingInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkUncheckedCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingCreateOrConnectWithoutFloorsInput = {
@@ -960,6 +1176,8 @@ export type BuildingUpdateWithoutFloorsInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -975,6 +1193,12 @@ export type BuildingUpdateWithoutFloorsInput = {
   ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutBuildingNestedInput
   predictedData?: Prisma.PredictedDataUpdateManyWithoutBuildingNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingUncheckedUpdateWithoutFloorsInput = {
@@ -983,6 +1207,8 @@ export type BuildingUncheckedUpdateWithoutFloorsInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -998,6 +1224,12 @@ export type BuildingUncheckedUpdateWithoutFloorsInput = {
   ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutBuildingNestedInput
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutBuildingNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUncheckedUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingCreateWithoutPredictedDataInput = {
@@ -1006,6 +1238,8 @@ export type BuildingCreateWithoutPredictedDataInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -1021,6 +1255,12 @@ export type BuildingCreateWithoutPredictedDataInput = {
   predictedDatasets?: Prisma.PredictedDatasetCreateNestedManyWithoutBuildingInput
   ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutBuildingInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingUncheckedCreateWithoutPredictedDataInput = {
@@ -1029,6 +1269,8 @@ export type BuildingUncheckedCreateWithoutPredictedDataInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -1044,6 +1286,12 @@ export type BuildingUncheckedCreateWithoutPredictedDataInput = {
   predictedDatasets?: Prisma.PredictedDatasetUncheckedCreateNestedManyWithoutBuildingInput
   ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutBuildingInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkUncheckedCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingCreateOrConnectWithoutPredictedDataInput = {
@@ -1068,6 +1316,8 @@ export type BuildingUpdateWithoutPredictedDataInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1083,6 +1333,12 @@ export type BuildingUpdateWithoutPredictedDataInput = {
   predictedDatasets?: Prisma.PredictedDatasetUpdateManyWithoutBuildingNestedInput
   ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutBuildingNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingUncheckedUpdateWithoutPredictedDataInput = {
@@ -1091,6 +1347,8 @@ export type BuildingUncheckedUpdateWithoutPredictedDataInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1106,6 +1364,12 @@ export type BuildingUncheckedUpdateWithoutPredictedDataInput = {
   predictedDatasets?: Prisma.PredictedDatasetUncheckedUpdateManyWithoutBuildingNestedInput
   ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutBuildingNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUncheckedUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingCreateWithoutLiveDataInput = {
@@ -1114,6 +1378,8 @@ export type BuildingCreateWithoutLiveDataInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -1129,6 +1395,12 @@ export type BuildingCreateWithoutLiveDataInput = {
   predictedDatasets?: Prisma.PredictedDatasetCreateNestedManyWithoutBuildingInput
   ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutBuildingInput
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingUncheckedCreateWithoutLiveDataInput = {
@@ -1137,6 +1409,8 @@ export type BuildingUncheckedCreateWithoutLiveDataInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -1152,6 +1426,12 @@ export type BuildingUncheckedCreateWithoutLiveDataInput = {
   predictedDatasets?: Prisma.PredictedDatasetUncheckedCreateNestedManyWithoutBuildingInput
   ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutBuildingInput
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkUncheckedCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingCreateOrConnectWithoutLiveDataInput = {
@@ -1176,6 +1456,8 @@ export type BuildingUpdateWithoutLiveDataInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1191,6 +1473,12 @@ export type BuildingUpdateWithoutLiveDataInput = {
   predictedDatasets?: Prisma.PredictedDatasetUpdateManyWithoutBuildingNestedInput
   ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutBuildingNestedInput
   predictedData?: Prisma.PredictedDataUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingUncheckedUpdateWithoutLiveDataInput = {
@@ -1199,6 +1487,8 @@ export type BuildingUncheckedUpdateWithoutLiveDataInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1214,6 +1504,12 @@ export type BuildingUncheckedUpdateWithoutLiveDataInput = {
   predictedDatasets?: Prisma.PredictedDatasetUncheckedUpdateManyWithoutBuildingNestedInput
   ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutBuildingNestedInput
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUncheckedUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingCreateWithoutWeatherStationsInput = {
@@ -1222,6 +1518,8 @@ export type BuildingCreateWithoutWeatherStationsInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -1237,6 +1535,12 @@ export type BuildingCreateWithoutWeatherStationsInput = {
   ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutBuildingInput
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutBuildingInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingUncheckedCreateWithoutWeatherStationsInput = {
@@ -1245,6 +1549,8 @@ export type BuildingUncheckedCreateWithoutWeatherStationsInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -1260,6 +1566,12 @@ export type BuildingUncheckedCreateWithoutWeatherStationsInput = {
   ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutBuildingInput
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutBuildingInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkUncheckedCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingCreateOrConnectWithoutWeatherStationsInput = {
@@ -1284,6 +1596,8 @@ export type BuildingUpdateWithoutWeatherStationsInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1299,6 +1613,12 @@ export type BuildingUpdateWithoutWeatherStationsInput = {
   ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutBuildingNestedInput
   predictedData?: Prisma.PredictedDataUpdateManyWithoutBuildingNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingUncheckedUpdateWithoutWeatherStationsInput = {
@@ -1307,6 +1627,8 @@ export type BuildingUncheckedUpdateWithoutWeatherStationsInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1322,6 +1644,12 @@ export type BuildingUncheckedUpdateWithoutWeatherStationsInput = {
   ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutBuildingNestedInput
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutBuildingNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUncheckedUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingCreateWithoutEnergyScenariosInput = {
@@ -1330,6 +1658,8 @@ export type BuildingCreateWithoutEnergyScenariosInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -1345,6 +1675,12 @@ export type BuildingCreateWithoutEnergyScenariosInput = {
   ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutBuildingInput
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutBuildingInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingUncheckedCreateWithoutEnergyScenariosInput = {
@@ -1353,6 +1689,8 @@ export type BuildingUncheckedCreateWithoutEnergyScenariosInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -1368,6 +1706,12 @@ export type BuildingUncheckedCreateWithoutEnergyScenariosInput = {
   ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutBuildingInput
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutBuildingInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkUncheckedCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingCreateOrConnectWithoutEnergyScenariosInput = {
@@ -1392,6 +1736,8 @@ export type BuildingUpdateWithoutEnergyScenariosInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1407,6 +1753,12 @@ export type BuildingUpdateWithoutEnergyScenariosInput = {
   ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutBuildingNestedInput
   predictedData?: Prisma.PredictedDataUpdateManyWithoutBuildingNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingUncheckedUpdateWithoutEnergyScenariosInput = {
@@ -1415,6 +1767,8 @@ export type BuildingUncheckedUpdateWithoutEnergyScenariosInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1430,6 +1784,12 @@ export type BuildingUncheckedUpdateWithoutEnergyScenariosInput = {
   ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutBuildingNestedInput
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutBuildingNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUncheckedUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingCreateWithoutPredictedDatasetsInput = {
@@ -1438,6 +1798,8 @@ export type BuildingCreateWithoutPredictedDatasetsInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -1453,6 +1815,12 @@ export type BuildingCreateWithoutPredictedDatasetsInput = {
   ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutBuildingInput
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutBuildingInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingUncheckedCreateWithoutPredictedDatasetsInput = {
@@ -1461,6 +1829,8 @@ export type BuildingUncheckedCreateWithoutPredictedDatasetsInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -1476,6 +1846,12 @@ export type BuildingUncheckedCreateWithoutPredictedDatasetsInput = {
   ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutBuildingInput
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutBuildingInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkUncheckedCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingCreateOrConnectWithoutPredictedDatasetsInput = {
@@ -1500,6 +1876,8 @@ export type BuildingUpdateWithoutPredictedDatasetsInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1515,6 +1893,12 @@ export type BuildingUpdateWithoutPredictedDatasetsInput = {
   ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutBuildingNestedInput
   predictedData?: Prisma.PredictedDataUpdateManyWithoutBuildingNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingUncheckedUpdateWithoutPredictedDatasetsInput = {
@@ -1523,6 +1907,8 @@ export type BuildingUncheckedUpdateWithoutPredictedDatasetsInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1538,6 +1924,12 @@ export type BuildingUncheckedUpdateWithoutPredictedDatasetsInput = {
   ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutBuildingNestedInput
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutBuildingNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUncheckedUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingCreateWithoutIngestionKeysInput = {
@@ -1546,6 +1938,8 @@ export type BuildingCreateWithoutIngestionKeysInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -1561,6 +1955,12 @@ export type BuildingCreateWithoutIngestionKeysInput = {
   predictedDatasets?: Prisma.PredictedDatasetCreateNestedManyWithoutBuildingInput
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutBuildingInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingUncheckedCreateWithoutIngestionKeysInput = {
@@ -1569,6 +1969,8 @@ export type BuildingUncheckedCreateWithoutIngestionKeysInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -1584,6 +1986,12 @@ export type BuildingUncheckedCreateWithoutIngestionKeysInput = {
   predictedDatasets?: Prisma.PredictedDatasetUncheckedCreateNestedManyWithoutBuildingInput
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutBuildingInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkUncheckedCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedCreateNestedManyWithoutBuildingInput
 }
 
 export type BuildingCreateOrConnectWithoutIngestionKeysInput = {
@@ -1608,6 +2016,8 @@ export type BuildingUpdateWithoutIngestionKeysInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1623,6 +2033,12 @@ export type BuildingUpdateWithoutIngestionKeysInput = {
   predictedDatasets?: Prisma.PredictedDatasetUpdateManyWithoutBuildingNestedInput
   predictedData?: Prisma.PredictedDataUpdateManyWithoutBuildingNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingUncheckedUpdateWithoutIngestionKeysInput = {
@@ -1631,6 +2047,8 @@ export type BuildingUncheckedUpdateWithoutIngestionKeysInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1646,6 +2064,852 @@ export type BuildingUncheckedUpdateWithoutIngestionKeysInput = {
   predictedDatasets?: Prisma.PredictedDatasetUncheckedUpdateManyWithoutBuildingNestedInput
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutBuildingNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUncheckedUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedUpdateManyWithoutBuildingNestedInput
+}
+
+export type BuildingCreateWithoutEmissionFactorsInput = {
+  id?: string
+  seqNo: number
+  buildingType?: string | null
+  grossFloorArea?: number | null
+  netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
+  name: string
+  description?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutBuildingsInput
+  floors?: Prisma.FloorCreateNestedManyWithoutBuildingInput
+  weatherStations?: Prisma.WeatherStationCreateNestedManyWithoutBuildingInput
+  energyScenarios?: Prisma.EnergyScenarioCreateNestedManyWithoutBuildingInput
+  predictedDatasets?: Prisma.PredictedDatasetCreateNestedManyWithoutBuildingInput
+  ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutBuildingInput
+  predictedData?: Prisma.PredictedDataCreateNestedManyWithoutBuildingInput
+  liveData?: Prisma.LiveDataCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchCreateNestedManyWithoutBuildingInput
+}
+
+export type BuildingUncheckedCreateWithoutEmissionFactorsInput = {
+  id?: string
+  seqNo: number
+  buildingType?: string | null
+  grossFloorArea?: number | null
+  netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
+  name: string
+  description?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone?: string | null
+  organizationId: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  floors?: Prisma.FloorUncheckedCreateNestedManyWithoutBuildingInput
+  weatherStations?: Prisma.WeatherStationUncheckedCreateNestedManyWithoutBuildingInput
+  energyScenarios?: Prisma.EnergyScenarioUncheckedCreateNestedManyWithoutBuildingInput
+  predictedDatasets?: Prisma.PredictedDatasetUncheckedCreateNestedManyWithoutBuildingInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutBuildingInput
+  predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutBuildingInput
+  liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkUncheckedCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedCreateNestedManyWithoutBuildingInput
+}
+
+export type BuildingCreateOrConnectWithoutEmissionFactorsInput = {
+  where: Prisma.BuildingWhereUniqueInput
+  create: Prisma.XOR<Prisma.BuildingCreateWithoutEmissionFactorsInput, Prisma.BuildingUncheckedCreateWithoutEmissionFactorsInput>
+}
+
+export type BuildingUpsertWithoutEmissionFactorsInput = {
+  update: Prisma.XOR<Prisma.BuildingUpdateWithoutEmissionFactorsInput, Prisma.BuildingUncheckedUpdateWithoutEmissionFactorsInput>
+  create: Prisma.XOR<Prisma.BuildingCreateWithoutEmissionFactorsInput, Prisma.BuildingUncheckedCreateWithoutEmissionFactorsInput>
+  where?: Prisma.BuildingWhereInput
+}
+
+export type BuildingUpdateToOneWithWhereWithoutEmissionFactorsInput = {
+  where?: Prisma.BuildingWhereInput
+  data: Prisma.XOR<Prisma.BuildingUpdateWithoutEmissionFactorsInput, Prisma.BuildingUncheckedUpdateWithoutEmissionFactorsInput>
+}
+
+export type BuildingUpdateWithoutEmissionFactorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutBuildingsNestedInput
+  floors?: Prisma.FloorUpdateManyWithoutBuildingNestedInput
+  weatherStations?: Prisma.WeatherStationUpdateManyWithoutBuildingNestedInput
+  energyScenarios?: Prisma.EnergyScenarioUpdateManyWithoutBuildingNestedInput
+  predictedDatasets?: Prisma.PredictedDatasetUpdateManyWithoutBuildingNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutBuildingNestedInput
+  predictedData?: Prisma.PredictedDataUpdateManyWithoutBuildingNestedInput
+  liveData?: Prisma.LiveDataUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUpdateManyWithoutBuildingNestedInput
+}
+
+export type BuildingUncheckedUpdateWithoutEmissionFactorsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  floors?: Prisma.FloorUncheckedUpdateManyWithoutBuildingNestedInput
+  weatherStations?: Prisma.WeatherStationUncheckedUpdateManyWithoutBuildingNestedInput
+  energyScenarios?: Prisma.EnergyScenarioUncheckedUpdateManyWithoutBuildingNestedInput
+  predictedDatasets?: Prisma.PredictedDatasetUncheckedUpdateManyWithoutBuildingNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutBuildingNestedInput
+  predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutBuildingNestedInput
+  liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUncheckedUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedUpdateManyWithoutBuildingNestedInput
+}
+
+export type BuildingCreateWithoutUtilityTariffsInput = {
+  id?: string
+  seqNo: number
+  buildingType?: string | null
+  grossFloorArea?: number | null
+  netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
+  name: string
+  description?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutBuildingsInput
+  floors?: Prisma.FloorCreateNestedManyWithoutBuildingInput
+  weatherStations?: Prisma.WeatherStationCreateNestedManyWithoutBuildingInput
+  energyScenarios?: Prisma.EnergyScenarioCreateNestedManyWithoutBuildingInput
+  predictedDatasets?: Prisma.PredictedDatasetCreateNestedManyWithoutBuildingInput
+  ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutBuildingInput
+  predictedData?: Prisma.PredictedDataCreateNestedManyWithoutBuildingInput
+  liveData?: Prisma.LiveDataCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchCreateNestedManyWithoutBuildingInput
+}
+
+export type BuildingUncheckedCreateWithoutUtilityTariffsInput = {
+  id?: string
+  seqNo: number
+  buildingType?: string | null
+  grossFloorArea?: number | null
+  netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
+  name: string
+  description?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone?: string | null
+  organizationId: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  floors?: Prisma.FloorUncheckedCreateNestedManyWithoutBuildingInput
+  weatherStations?: Prisma.WeatherStationUncheckedCreateNestedManyWithoutBuildingInput
+  energyScenarios?: Prisma.EnergyScenarioUncheckedCreateNestedManyWithoutBuildingInput
+  predictedDatasets?: Prisma.PredictedDatasetUncheckedCreateNestedManyWithoutBuildingInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutBuildingInput
+  predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutBuildingInput
+  liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkUncheckedCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedCreateNestedManyWithoutBuildingInput
+}
+
+export type BuildingCreateOrConnectWithoutUtilityTariffsInput = {
+  where: Prisma.BuildingWhereUniqueInput
+  create: Prisma.XOR<Prisma.BuildingCreateWithoutUtilityTariffsInput, Prisma.BuildingUncheckedCreateWithoutUtilityTariffsInput>
+}
+
+export type BuildingUpsertWithoutUtilityTariffsInput = {
+  update: Prisma.XOR<Prisma.BuildingUpdateWithoutUtilityTariffsInput, Prisma.BuildingUncheckedUpdateWithoutUtilityTariffsInput>
+  create: Prisma.XOR<Prisma.BuildingCreateWithoutUtilityTariffsInput, Prisma.BuildingUncheckedCreateWithoutUtilityTariffsInput>
+  where?: Prisma.BuildingWhereInput
+}
+
+export type BuildingUpdateToOneWithWhereWithoutUtilityTariffsInput = {
+  where?: Prisma.BuildingWhereInput
+  data: Prisma.XOR<Prisma.BuildingUpdateWithoutUtilityTariffsInput, Prisma.BuildingUncheckedUpdateWithoutUtilityTariffsInput>
+}
+
+export type BuildingUpdateWithoutUtilityTariffsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutBuildingsNestedInput
+  floors?: Prisma.FloorUpdateManyWithoutBuildingNestedInput
+  weatherStations?: Prisma.WeatherStationUpdateManyWithoutBuildingNestedInput
+  energyScenarios?: Prisma.EnergyScenarioUpdateManyWithoutBuildingNestedInput
+  predictedDatasets?: Prisma.PredictedDatasetUpdateManyWithoutBuildingNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutBuildingNestedInput
+  predictedData?: Prisma.PredictedDataUpdateManyWithoutBuildingNestedInput
+  liveData?: Prisma.LiveDataUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUpdateManyWithoutBuildingNestedInput
+}
+
+export type BuildingUncheckedUpdateWithoutUtilityTariffsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  floors?: Prisma.FloorUncheckedUpdateManyWithoutBuildingNestedInput
+  weatherStations?: Prisma.WeatherStationUncheckedUpdateManyWithoutBuildingNestedInput
+  energyScenarios?: Prisma.EnergyScenarioUncheckedUpdateManyWithoutBuildingNestedInput
+  predictedDatasets?: Prisma.PredictedDatasetUncheckedUpdateManyWithoutBuildingNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutBuildingNestedInput
+  predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutBuildingNestedInput
+  liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUncheckedUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedUpdateManyWithoutBuildingNestedInput
+}
+
+export type BuildingCreateWithoutUtilityBillsInput = {
+  id?: string
+  seqNo: number
+  buildingType?: string | null
+  grossFloorArea?: number | null
+  netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
+  name: string
+  description?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutBuildingsInput
+  floors?: Prisma.FloorCreateNestedManyWithoutBuildingInput
+  weatherStations?: Prisma.WeatherStationCreateNestedManyWithoutBuildingInput
+  energyScenarios?: Prisma.EnergyScenarioCreateNestedManyWithoutBuildingInput
+  predictedDatasets?: Prisma.PredictedDatasetCreateNestedManyWithoutBuildingInput
+  ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutBuildingInput
+  predictedData?: Prisma.PredictedDataCreateNestedManyWithoutBuildingInput
+  liveData?: Prisma.LiveDataCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchCreateNestedManyWithoutBuildingInput
+}
+
+export type BuildingUncheckedCreateWithoutUtilityBillsInput = {
+  id?: string
+  seqNo: number
+  buildingType?: string | null
+  grossFloorArea?: number | null
+  netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
+  name: string
+  description?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone?: string | null
+  organizationId: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  floors?: Prisma.FloorUncheckedCreateNestedManyWithoutBuildingInput
+  weatherStations?: Prisma.WeatherStationUncheckedCreateNestedManyWithoutBuildingInput
+  energyScenarios?: Prisma.EnergyScenarioUncheckedCreateNestedManyWithoutBuildingInput
+  predictedDatasets?: Prisma.PredictedDatasetUncheckedCreateNestedManyWithoutBuildingInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutBuildingInput
+  predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutBuildingInput
+  liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkUncheckedCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedCreateNestedManyWithoutBuildingInput
+}
+
+export type BuildingCreateOrConnectWithoutUtilityBillsInput = {
+  where: Prisma.BuildingWhereUniqueInput
+  create: Prisma.XOR<Prisma.BuildingCreateWithoutUtilityBillsInput, Prisma.BuildingUncheckedCreateWithoutUtilityBillsInput>
+}
+
+export type BuildingUpsertWithoutUtilityBillsInput = {
+  update: Prisma.XOR<Prisma.BuildingUpdateWithoutUtilityBillsInput, Prisma.BuildingUncheckedUpdateWithoutUtilityBillsInput>
+  create: Prisma.XOR<Prisma.BuildingCreateWithoutUtilityBillsInput, Prisma.BuildingUncheckedCreateWithoutUtilityBillsInput>
+  where?: Prisma.BuildingWhereInput
+}
+
+export type BuildingUpdateToOneWithWhereWithoutUtilityBillsInput = {
+  where?: Prisma.BuildingWhereInput
+  data: Prisma.XOR<Prisma.BuildingUpdateWithoutUtilityBillsInput, Prisma.BuildingUncheckedUpdateWithoutUtilityBillsInput>
+}
+
+export type BuildingUpdateWithoutUtilityBillsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutBuildingsNestedInput
+  floors?: Prisma.FloorUpdateManyWithoutBuildingNestedInput
+  weatherStations?: Prisma.WeatherStationUpdateManyWithoutBuildingNestedInput
+  energyScenarios?: Prisma.EnergyScenarioUpdateManyWithoutBuildingNestedInput
+  predictedDatasets?: Prisma.PredictedDatasetUpdateManyWithoutBuildingNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutBuildingNestedInput
+  predictedData?: Prisma.PredictedDataUpdateManyWithoutBuildingNestedInput
+  liveData?: Prisma.LiveDataUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUpdateManyWithoutBuildingNestedInput
+}
+
+export type BuildingUncheckedUpdateWithoutUtilityBillsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  floors?: Prisma.FloorUncheckedUpdateManyWithoutBuildingNestedInput
+  weatherStations?: Prisma.WeatherStationUncheckedUpdateManyWithoutBuildingNestedInput
+  energyScenarios?: Prisma.EnergyScenarioUncheckedUpdateManyWithoutBuildingNestedInput
+  predictedDatasets?: Prisma.PredictedDatasetUncheckedUpdateManyWithoutBuildingNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutBuildingNestedInput
+  predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutBuildingNestedInput
+  liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUncheckedUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedUpdateManyWithoutBuildingNestedInput
+}
+
+export type BuildingCreateWithoutCalibrationResultsInput = {
+  id?: string
+  seqNo: number
+  buildingType?: string | null
+  grossFloorArea?: number | null
+  netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
+  name: string
+  description?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutBuildingsInput
+  floors?: Prisma.FloorCreateNestedManyWithoutBuildingInput
+  weatherStations?: Prisma.WeatherStationCreateNestedManyWithoutBuildingInput
+  energyScenarios?: Prisma.EnergyScenarioCreateNestedManyWithoutBuildingInput
+  predictedDatasets?: Prisma.PredictedDatasetCreateNestedManyWithoutBuildingInput
+  ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutBuildingInput
+  predictedData?: Prisma.PredictedDataCreateNestedManyWithoutBuildingInput
+  liveData?: Prisma.LiveDataCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchCreateNestedManyWithoutBuildingInput
+}
+
+export type BuildingUncheckedCreateWithoutCalibrationResultsInput = {
+  id?: string
+  seqNo: number
+  buildingType?: string | null
+  grossFloorArea?: number | null
+  netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
+  name: string
+  description?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone?: string | null
+  organizationId: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  floors?: Prisma.FloorUncheckedCreateNestedManyWithoutBuildingInput
+  weatherStations?: Prisma.WeatherStationUncheckedCreateNestedManyWithoutBuildingInput
+  energyScenarios?: Prisma.EnergyScenarioUncheckedCreateNestedManyWithoutBuildingInput
+  predictedDatasets?: Prisma.PredictedDatasetUncheckedCreateNestedManyWithoutBuildingInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutBuildingInput
+  predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutBuildingInput
+  liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkUncheckedCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedCreateNestedManyWithoutBuildingInput
+}
+
+export type BuildingCreateOrConnectWithoutCalibrationResultsInput = {
+  where: Prisma.BuildingWhereUniqueInput
+  create: Prisma.XOR<Prisma.BuildingCreateWithoutCalibrationResultsInput, Prisma.BuildingUncheckedCreateWithoutCalibrationResultsInput>
+}
+
+export type BuildingUpsertWithoutCalibrationResultsInput = {
+  update: Prisma.XOR<Prisma.BuildingUpdateWithoutCalibrationResultsInput, Prisma.BuildingUncheckedUpdateWithoutCalibrationResultsInput>
+  create: Prisma.XOR<Prisma.BuildingCreateWithoutCalibrationResultsInput, Prisma.BuildingUncheckedCreateWithoutCalibrationResultsInput>
+  where?: Prisma.BuildingWhereInput
+}
+
+export type BuildingUpdateToOneWithWhereWithoutCalibrationResultsInput = {
+  where?: Prisma.BuildingWhereInput
+  data: Prisma.XOR<Prisma.BuildingUpdateWithoutCalibrationResultsInput, Prisma.BuildingUncheckedUpdateWithoutCalibrationResultsInput>
+}
+
+export type BuildingUpdateWithoutCalibrationResultsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutBuildingsNestedInput
+  floors?: Prisma.FloorUpdateManyWithoutBuildingNestedInput
+  weatherStations?: Prisma.WeatherStationUpdateManyWithoutBuildingNestedInput
+  energyScenarios?: Prisma.EnergyScenarioUpdateManyWithoutBuildingNestedInput
+  predictedDatasets?: Prisma.PredictedDatasetUpdateManyWithoutBuildingNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutBuildingNestedInput
+  predictedData?: Prisma.PredictedDataUpdateManyWithoutBuildingNestedInput
+  liveData?: Prisma.LiveDataUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUpdateManyWithoutBuildingNestedInput
+}
+
+export type BuildingUncheckedUpdateWithoutCalibrationResultsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  floors?: Prisma.FloorUncheckedUpdateManyWithoutBuildingNestedInput
+  weatherStations?: Prisma.WeatherStationUncheckedUpdateManyWithoutBuildingNestedInput
+  energyScenarios?: Prisma.EnergyScenarioUncheckedUpdateManyWithoutBuildingNestedInput
+  predictedDatasets?: Prisma.PredictedDatasetUncheckedUpdateManyWithoutBuildingNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutBuildingNestedInput
+  predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutBuildingNestedInput
+  liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUncheckedUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedUpdateManyWithoutBuildingNestedInput
+}
+
+export type BuildingCreateWithoutBenchmarksInput = {
+  id?: string
+  seqNo: number
+  buildingType?: string | null
+  grossFloorArea?: number | null
+  netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
+  name: string
+  description?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutBuildingsInput
+  floors?: Prisma.FloorCreateNestedManyWithoutBuildingInput
+  weatherStations?: Prisma.WeatherStationCreateNestedManyWithoutBuildingInput
+  energyScenarios?: Prisma.EnergyScenarioCreateNestedManyWithoutBuildingInput
+  predictedDatasets?: Prisma.PredictedDatasetCreateNestedManyWithoutBuildingInput
+  ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutBuildingInput
+  predictedData?: Prisma.PredictedDataCreateNestedManyWithoutBuildingInput
+  liveData?: Prisma.LiveDataCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchCreateNestedManyWithoutBuildingInput
+}
+
+export type BuildingUncheckedCreateWithoutBenchmarksInput = {
+  id?: string
+  seqNo: number
+  buildingType?: string | null
+  grossFloorArea?: number | null
+  netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
+  name: string
+  description?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone?: string | null
+  organizationId: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  floors?: Prisma.FloorUncheckedCreateNestedManyWithoutBuildingInput
+  weatherStations?: Prisma.WeatherStationUncheckedCreateNestedManyWithoutBuildingInput
+  energyScenarios?: Prisma.EnergyScenarioUncheckedCreateNestedManyWithoutBuildingInput
+  predictedDatasets?: Prisma.PredictedDatasetUncheckedCreateNestedManyWithoutBuildingInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutBuildingInput
+  predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutBuildingInput
+  liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedCreateNestedManyWithoutBuildingInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedCreateNestedManyWithoutBuildingInput
+}
+
+export type BuildingCreateOrConnectWithoutBenchmarksInput = {
+  where: Prisma.BuildingWhereUniqueInput
+  create: Prisma.XOR<Prisma.BuildingCreateWithoutBenchmarksInput, Prisma.BuildingUncheckedCreateWithoutBenchmarksInput>
+}
+
+export type BuildingUpsertWithoutBenchmarksInput = {
+  update: Prisma.XOR<Prisma.BuildingUpdateWithoutBenchmarksInput, Prisma.BuildingUncheckedUpdateWithoutBenchmarksInput>
+  create: Prisma.XOR<Prisma.BuildingCreateWithoutBenchmarksInput, Prisma.BuildingUncheckedCreateWithoutBenchmarksInput>
+  where?: Prisma.BuildingWhereInput
+}
+
+export type BuildingUpdateToOneWithWhereWithoutBenchmarksInput = {
+  where?: Prisma.BuildingWhereInput
+  data: Prisma.XOR<Prisma.BuildingUpdateWithoutBenchmarksInput, Prisma.BuildingUncheckedUpdateWithoutBenchmarksInput>
+}
+
+export type BuildingUpdateWithoutBenchmarksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutBuildingsNestedInput
+  floors?: Prisma.FloorUpdateManyWithoutBuildingNestedInput
+  weatherStations?: Prisma.WeatherStationUpdateManyWithoutBuildingNestedInput
+  energyScenarios?: Prisma.EnergyScenarioUpdateManyWithoutBuildingNestedInput
+  predictedDatasets?: Prisma.PredictedDatasetUpdateManyWithoutBuildingNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutBuildingNestedInput
+  predictedData?: Prisma.PredictedDataUpdateManyWithoutBuildingNestedInput
+  liveData?: Prisma.LiveDataUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUpdateManyWithoutBuildingNestedInput
+}
+
+export type BuildingUncheckedUpdateWithoutBenchmarksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  floors?: Prisma.FloorUncheckedUpdateManyWithoutBuildingNestedInput
+  weatherStations?: Prisma.WeatherStationUncheckedUpdateManyWithoutBuildingNestedInput
+  energyScenarios?: Prisma.EnergyScenarioUncheckedUpdateManyWithoutBuildingNestedInput
+  predictedDatasets?: Prisma.PredictedDatasetUncheckedUpdateManyWithoutBuildingNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutBuildingNestedInput
+  predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutBuildingNestedInput
+  liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedUpdateManyWithoutBuildingNestedInput
+}
+
+export type BuildingCreateWithoutLiveImportBatchesInput = {
+  id?: string
+  seqNo: number
+  buildingType?: string | null
+  grossFloorArea?: number | null
+  netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
+  name: string
+  description?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutBuildingsInput
+  floors?: Prisma.FloorCreateNestedManyWithoutBuildingInput
+  weatherStations?: Prisma.WeatherStationCreateNestedManyWithoutBuildingInput
+  energyScenarios?: Prisma.EnergyScenarioCreateNestedManyWithoutBuildingInput
+  predictedDatasets?: Prisma.PredictedDatasetCreateNestedManyWithoutBuildingInput
+  ingestionKeys?: Prisma.IngestionKeyCreateNestedManyWithoutBuildingInput
+  predictedData?: Prisma.PredictedDataCreateNestedManyWithoutBuildingInput
+  liveData?: Prisma.LiveDataCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkCreateNestedManyWithoutBuildingInput
+}
+
+export type BuildingUncheckedCreateWithoutLiveImportBatchesInput = {
+  id?: string
+  seqNo: number
+  buildingType?: string | null
+  grossFloorArea?: number | null
+  netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
+  name: string
+  description?: string | null
+  latitude?: number | null
+  longitude?: number | null
+  timezone?: string | null
+  organizationId: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  floors?: Prisma.FloorUncheckedCreateNestedManyWithoutBuildingInput
+  weatherStations?: Prisma.WeatherStationUncheckedCreateNestedManyWithoutBuildingInput
+  energyScenarios?: Prisma.EnergyScenarioUncheckedCreateNestedManyWithoutBuildingInput
+  predictedDatasets?: Prisma.PredictedDatasetUncheckedCreateNestedManyWithoutBuildingInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedCreateNestedManyWithoutBuildingInput
+  predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutBuildingInput
+  liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutBuildingInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedCreateNestedManyWithoutBuildingInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedCreateNestedManyWithoutBuildingInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutBuildingInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedCreateNestedManyWithoutBuildingInput
+  benchmarks?: Prisma.BenchmarkUncheckedCreateNestedManyWithoutBuildingInput
+}
+
+export type BuildingCreateOrConnectWithoutLiveImportBatchesInput = {
+  where: Prisma.BuildingWhereUniqueInput
+  create: Prisma.XOR<Prisma.BuildingCreateWithoutLiveImportBatchesInput, Prisma.BuildingUncheckedCreateWithoutLiveImportBatchesInput>
+}
+
+export type BuildingUpsertWithoutLiveImportBatchesInput = {
+  update: Prisma.XOR<Prisma.BuildingUpdateWithoutLiveImportBatchesInput, Prisma.BuildingUncheckedUpdateWithoutLiveImportBatchesInput>
+  create: Prisma.XOR<Prisma.BuildingCreateWithoutLiveImportBatchesInput, Prisma.BuildingUncheckedCreateWithoutLiveImportBatchesInput>
+  where?: Prisma.BuildingWhereInput
+}
+
+export type BuildingUpdateToOneWithWhereWithoutLiveImportBatchesInput = {
+  where?: Prisma.BuildingWhereInput
+  data: Prisma.XOR<Prisma.BuildingUpdateWithoutLiveImportBatchesInput, Prisma.BuildingUncheckedUpdateWithoutLiveImportBatchesInput>
+}
+
+export type BuildingUpdateWithoutLiveImportBatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutBuildingsNestedInput
+  floors?: Prisma.FloorUpdateManyWithoutBuildingNestedInput
+  weatherStations?: Prisma.WeatherStationUpdateManyWithoutBuildingNestedInput
+  energyScenarios?: Prisma.EnergyScenarioUpdateManyWithoutBuildingNestedInput
+  predictedDatasets?: Prisma.PredictedDatasetUpdateManyWithoutBuildingNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutBuildingNestedInput
+  predictedData?: Prisma.PredictedDataUpdateManyWithoutBuildingNestedInput
+  liveData?: Prisma.LiveDataUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUpdateManyWithoutBuildingNestedInput
+}
+
+export type BuildingUncheckedUpdateWithoutLiveImportBatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  floors?: Prisma.FloorUncheckedUpdateManyWithoutBuildingNestedInput
+  weatherStations?: Prisma.WeatherStationUncheckedUpdateManyWithoutBuildingNestedInput
+  energyScenarios?: Prisma.EnergyScenarioUncheckedUpdateManyWithoutBuildingNestedInput
+  predictedDatasets?: Prisma.PredictedDatasetUncheckedUpdateManyWithoutBuildingNestedInput
+  ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutBuildingNestedInput
+  predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutBuildingNestedInput
+  liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUncheckedUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingCreateManyOrganizationInput = {
@@ -1654,6 +2918,8 @@ export type BuildingCreateManyOrganizationInput = {
   buildingType?: string | null
   grossFloorArea?: number | null
   netFloorArea?: number | null
+  tenantArea?: number | null
+  landlordArea?: number | null
   name: string
   description?: string | null
   latitude?: number | null
@@ -1670,6 +2936,8 @@ export type BuildingUpdateWithoutOrganizationInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1685,6 +2953,12 @@ export type BuildingUpdateWithoutOrganizationInput = {
   ingestionKeys?: Prisma.IngestionKeyUpdateManyWithoutBuildingNestedInput
   predictedData?: Prisma.PredictedDataUpdateManyWithoutBuildingNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingUncheckedUpdateWithoutOrganizationInput = {
@@ -1693,6 +2967,8 @@ export type BuildingUncheckedUpdateWithoutOrganizationInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1708,6 +2984,12 @@ export type BuildingUncheckedUpdateWithoutOrganizationInput = {
   ingestionKeys?: Prisma.IngestionKeyUncheckedUpdateManyWithoutBuildingNestedInput
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutBuildingNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutBuildingNestedInput
+  emissionFactors?: Prisma.EmissionFactorUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityTariffs?: Prisma.UtilityTariffUncheckedUpdateManyWithoutBuildingNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutBuildingNestedInput
+  calibrationResults?: Prisma.CalibrationResultUncheckedUpdateManyWithoutBuildingNestedInput
+  benchmarks?: Prisma.BenchmarkUncheckedUpdateManyWithoutBuildingNestedInput
+  liveImportBatches?: Prisma.LiveImportBatchUncheckedUpdateManyWithoutBuildingNestedInput
 }
 
 export type BuildingUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1716,6 +2998,8 @@ export type BuildingUncheckedUpdateManyWithoutOrganizationInput = {
   buildingType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grossFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   netFloorArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  tenantArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  landlordArea?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1739,6 +3023,12 @@ export type BuildingCountOutputType = {
   ingestionKeys: number
   predictedData: number
   liveData: number
+  emissionFactors: number
+  utilityTariffs: number
+  utilityBills: number
+  calibrationResults: number
+  benchmarks: number
+  liveImportBatches: number
 }
 
 export type BuildingCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1749,6 +3039,12 @@ export type BuildingCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   ingestionKeys?: boolean | BuildingCountOutputTypeCountIngestionKeysArgs
   predictedData?: boolean | BuildingCountOutputTypeCountPredictedDataArgs
   liveData?: boolean | BuildingCountOutputTypeCountLiveDataArgs
+  emissionFactors?: boolean | BuildingCountOutputTypeCountEmissionFactorsArgs
+  utilityTariffs?: boolean | BuildingCountOutputTypeCountUtilityTariffsArgs
+  utilityBills?: boolean | BuildingCountOutputTypeCountUtilityBillsArgs
+  calibrationResults?: boolean | BuildingCountOutputTypeCountCalibrationResultsArgs
+  benchmarks?: boolean | BuildingCountOutputTypeCountBenchmarksArgs
+  liveImportBatches?: boolean | BuildingCountOutputTypeCountLiveImportBatchesArgs
 }
 
 /**
@@ -1810,6 +3106,48 @@ export type BuildingCountOutputTypeCountLiveDataArgs<ExtArgs extends runtime.Typ
   where?: Prisma.LiveDataWhereInput
 }
 
+/**
+ * BuildingCountOutputType without action
+ */
+export type BuildingCountOutputTypeCountEmissionFactorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmissionFactorWhereInput
+}
+
+/**
+ * BuildingCountOutputType without action
+ */
+export type BuildingCountOutputTypeCountUtilityTariffsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UtilityTariffWhereInput
+}
+
+/**
+ * BuildingCountOutputType without action
+ */
+export type BuildingCountOutputTypeCountUtilityBillsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UtilityBillWhereInput
+}
+
+/**
+ * BuildingCountOutputType without action
+ */
+export type BuildingCountOutputTypeCountCalibrationResultsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CalibrationResultWhereInput
+}
+
+/**
+ * BuildingCountOutputType without action
+ */
+export type BuildingCountOutputTypeCountBenchmarksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BenchmarkWhereInput
+}
+
+/**
+ * BuildingCountOutputType without action
+ */
+export type BuildingCountOutputTypeCountLiveImportBatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LiveImportBatchWhereInput
+}
+
 
 export type BuildingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1817,6 +3155,8 @@ export type BuildingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   buildingType?: boolean
   grossFloorArea?: boolean
   netFloorArea?: boolean
+  tenantArea?: boolean
+  landlordArea?: boolean
   name?: boolean
   description?: boolean
   latitude?: boolean
@@ -1834,6 +3174,12 @@ export type BuildingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   ingestionKeys?: boolean | Prisma.Building$ingestionKeysArgs<ExtArgs>
   predictedData?: boolean | Prisma.Building$predictedDataArgs<ExtArgs>
   liveData?: boolean | Prisma.Building$liveDataArgs<ExtArgs>
+  emissionFactors?: boolean | Prisma.Building$emissionFactorsArgs<ExtArgs>
+  utilityTariffs?: boolean | Prisma.Building$utilityTariffsArgs<ExtArgs>
+  utilityBills?: boolean | Prisma.Building$utilityBillsArgs<ExtArgs>
+  calibrationResults?: boolean | Prisma.Building$calibrationResultsArgs<ExtArgs>
+  benchmarks?: boolean | Prisma.Building$benchmarksArgs<ExtArgs>
+  liveImportBatches?: boolean | Prisma.Building$liveImportBatchesArgs<ExtArgs>
   _count?: boolean | Prisma.BuildingCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["building"]>
 
@@ -1843,6 +3189,8 @@ export type BuildingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   buildingType?: boolean
   grossFloorArea?: boolean
   netFloorArea?: boolean
+  tenantArea?: boolean
+  landlordArea?: boolean
   name?: boolean
   description?: boolean
   latitude?: boolean
@@ -1861,6 +3209,8 @@ export type BuildingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   buildingType?: boolean
   grossFloorArea?: boolean
   netFloorArea?: boolean
+  tenantArea?: boolean
+  landlordArea?: boolean
   name?: boolean
   description?: boolean
   latitude?: boolean
@@ -1879,6 +3229,8 @@ export type BuildingSelectScalar = {
   buildingType?: boolean
   grossFloorArea?: boolean
   netFloorArea?: boolean
+  tenantArea?: boolean
+  landlordArea?: boolean
   name?: boolean
   description?: boolean
   latitude?: boolean
@@ -1890,7 +3242,7 @@ export type BuildingSelectScalar = {
   updatedAt?: boolean
 }
 
-export type BuildingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "buildingType" | "grossFloorArea" | "netFloorArea" | "name" | "description" | "latitude" | "longitude" | "timezone" | "organizationId" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["building"]>
+export type BuildingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "buildingType" | "grossFloorArea" | "netFloorArea" | "tenantArea" | "landlordArea" | "name" | "description" | "latitude" | "longitude" | "timezone" | "organizationId" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["building"]>
 export type BuildingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   floors?: boolean | Prisma.Building$floorsArgs<ExtArgs>
@@ -1900,6 +3252,12 @@ export type BuildingInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   ingestionKeys?: boolean | Prisma.Building$ingestionKeysArgs<ExtArgs>
   predictedData?: boolean | Prisma.Building$predictedDataArgs<ExtArgs>
   liveData?: boolean | Prisma.Building$liveDataArgs<ExtArgs>
+  emissionFactors?: boolean | Prisma.Building$emissionFactorsArgs<ExtArgs>
+  utilityTariffs?: boolean | Prisma.Building$utilityTariffsArgs<ExtArgs>
+  utilityBills?: boolean | Prisma.Building$utilityBillsArgs<ExtArgs>
+  calibrationResults?: boolean | Prisma.Building$calibrationResultsArgs<ExtArgs>
+  benchmarks?: boolean | Prisma.Building$benchmarksArgs<ExtArgs>
+  liveImportBatches?: boolean | Prisma.Building$liveImportBatchesArgs<ExtArgs>
   _count?: boolean | Prisma.BuildingCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BuildingIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1920,6 +3278,12 @@ export type $BuildingPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     ingestionKeys: Prisma.$IngestionKeyPayload<ExtArgs>[]
     predictedData: Prisma.$PredictedDataPayload<ExtArgs>[]
     liveData: Prisma.$LiveDataPayload<ExtArgs>[]
+    emissionFactors: Prisma.$EmissionFactorPayload<ExtArgs>[]
+    utilityTariffs: Prisma.$UtilityTariffPayload<ExtArgs>[]
+    utilityBills: Prisma.$UtilityBillPayload<ExtArgs>[]
+    calibrationResults: Prisma.$CalibrationResultPayload<ExtArgs>[]
+    benchmarks: Prisma.$BenchmarkPayload<ExtArgs>[]
+    liveImportBatches: Prisma.$LiveImportBatchPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1927,6 +3291,14 @@ export type $BuildingPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     buildingType: string | null
     grossFloorArea: number | null
     netFloorArea: number | null
+    /**
+     * Leasable / tenant area (GLA), m².
+     */
+    tenantArea: number | null
+    /**
+     * Landlord / common area, m² (usually GFA – GLA).
+     */
+    landlordArea: number | null
     name: string
     description: string | null
     latitude: number | null
@@ -2338,6 +3710,12 @@ export interface Prisma__BuildingClient<T, Null = never, ExtArgs extends runtime
   ingestionKeys<T extends Prisma.Building$ingestionKeysArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Building$ingestionKeysArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$IngestionKeyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   predictedData<T extends Prisma.Building$predictedDataArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Building$predictedDataArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PredictedDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   liveData<T extends Prisma.Building$liveDataArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Building$liveDataArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LiveDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  emissionFactors<T extends Prisma.Building$emissionFactorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Building$emissionFactorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmissionFactorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  utilityTariffs<T extends Prisma.Building$utilityTariffsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Building$utilityTariffsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UtilityTariffPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  utilityBills<T extends Prisma.Building$utilityBillsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Building$utilityBillsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UtilityBillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  calibrationResults<T extends Prisma.Building$calibrationResultsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Building$calibrationResultsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CalibrationResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  benchmarks<T extends Prisma.Building$benchmarksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Building$benchmarksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BenchmarkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  liveImportBatches<T extends Prisma.Building$liveImportBatchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Building$liveImportBatchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LiveImportBatchPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2372,6 +3750,8 @@ export interface BuildingFieldRefs {
   readonly buildingType: Prisma.FieldRef<"Building", 'String'>
   readonly grossFloorArea: Prisma.FieldRef<"Building", 'Float'>
   readonly netFloorArea: Prisma.FieldRef<"Building", 'Float'>
+  readonly tenantArea: Prisma.FieldRef<"Building", 'Float'>
+  readonly landlordArea: Prisma.FieldRef<"Building", 'Float'>
   readonly name: Prisma.FieldRef<"Building", 'String'>
   readonly description: Prisma.FieldRef<"Building", 'String'>
   readonly latitude: Prisma.FieldRef<"Building", 'Float'>
@@ -2947,6 +4327,150 @@ export type Building$liveDataArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.LiveDataScalarFieldEnum | Prisma.LiveDataScalarFieldEnum[]
+}
+
+/**
+ * Building.emissionFactors
+ */
+export type Building$emissionFactorsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmissionFactor
+   */
+  select?: Prisma.EmissionFactorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmissionFactor
+   */
+  omit?: Prisma.EmissionFactorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmissionFactorInclude<ExtArgs> | null
+  where?: Prisma.EmissionFactorWhereInput
+  orderBy?: Prisma.EmissionFactorOrderByWithRelationInput | Prisma.EmissionFactorOrderByWithRelationInput[]
+  cursor?: Prisma.EmissionFactorWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmissionFactorScalarFieldEnum | Prisma.EmissionFactorScalarFieldEnum[]
+}
+
+/**
+ * Building.utilityTariffs
+ */
+export type Building$utilityTariffsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UtilityTariff
+   */
+  select?: Prisma.UtilityTariffSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UtilityTariff
+   */
+  omit?: Prisma.UtilityTariffOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UtilityTariffInclude<ExtArgs> | null
+  where?: Prisma.UtilityTariffWhereInput
+  orderBy?: Prisma.UtilityTariffOrderByWithRelationInput | Prisma.UtilityTariffOrderByWithRelationInput[]
+  cursor?: Prisma.UtilityTariffWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UtilityTariffScalarFieldEnum | Prisma.UtilityTariffScalarFieldEnum[]
+}
+
+/**
+ * Building.utilityBills
+ */
+export type Building$utilityBillsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UtilityBill
+   */
+  select?: Prisma.UtilityBillSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UtilityBill
+   */
+  omit?: Prisma.UtilityBillOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UtilityBillInclude<ExtArgs> | null
+  where?: Prisma.UtilityBillWhereInput
+  orderBy?: Prisma.UtilityBillOrderByWithRelationInput | Prisma.UtilityBillOrderByWithRelationInput[]
+  cursor?: Prisma.UtilityBillWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UtilityBillScalarFieldEnum | Prisma.UtilityBillScalarFieldEnum[]
+}
+
+/**
+ * Building.calibrationResults
+ */
+export type Building$calibrationResultsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CalibrationResult
+   */
+  select?: Prisma.CalibrationResultSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CalibrationResult
+   */
+  omit?: Prisma.CalibrationResultOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CalibrationResultInclude<ExtArgs> | null
+  where?: Prisma.CalibrationResultWhereInput
+  orderBy?: Prisma.CalibrationResultOrderByWithRelationInput | Prisma.CalibrationResultOrderByWithRelationInput[]
+  cursor?: Prisma.CalibrationResultWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CalibrationResultScalarFieldEnum | Prisma.CalibrationResultScalarFieldEnum[]
+}
+
+/**
+ * Building.benchmarks
+ */
+export type Building$benchmarksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Benchmark
+   */
+  select?: Prisma.BenchmarkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Benchmark
+   */
+  omit?: Prisma.BenchmarkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BenchmarkInclude<ExtArgs> | null
+  where?: Prisma.BenchmarkWhereInput
+  orderBy?: Prisma.BenchmarkOrderByWithRelationInput | Prisma.BenchmarkOrderByWithRelationInput[]
+  cursor?: Prisma.BenchmarkWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BenchmarkScalarFieldEnum | Prisma.BenchmarkScalarFieldEnum[]
+}
+
+/**
+ * Building.liveImportBatches
+ */
+export type Building$liveImportBatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LiveImportBatch
+   */
+  select?: Prisma.LiveImportBatchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LiveImportBatch
+   */
+  omit?: Prisma.LiveImportBatchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LiveImportBatchInclude<ExtArgs> | null
+  where?: Prisma.LiveImportBatchWhereInput
+  orderBy?: Prisma.LiveImportBatchOrderByWithRelationInput | Prisma.LiveImportBatchOrderByWithRelationInput[]
+  cursor?: Prisma.LiveImportBatchWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LiveImportBatchScalarFieldEnum | Prisma.LiveImportBatchScalarFieldEnum[]
 }
 
 /**

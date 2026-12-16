@@ -453,6 +453,53 @@ export type EnumDataSourceWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumDataSourceFilter<$PrismaModel>
 }
 
+export type BoolNullableFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedBoolNullableFilter<$PrismaModel> | boolean | null
+}
+
+export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+}
+
+export type EnumPrivacyRequestTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.PrivacyRequestType | Prisma.EnumPrivacyRequestTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.PrivacyRequestType[] | Prisma.ListEnumPrivacyRequestTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PrivacyRequestType[] | Prisma.ListEnumPrivacyRequestTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPrivacyRequestTypeFilter<$PrismaModel> | $Enums.PrivacyRequestType
+}
+
+export type EnumPrivacyRequestStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PrivacyRequestStatus | Prisma.EnumPrivacyRequestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PrivacyRequestStatus[] | Prisma.ListEnumPrivacyRequestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PrivacyRequestStatus[] | Prisma.ListEnumPrivacyRequestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPrivacyRequestStatusFilter<$PrismaModel> | $Enums.PrivacyRequestStatus
+}
+
+export type EnumPrivacyRequestTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PrivacyRequestType | Prisma.EnumPrivacyRequestTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.PrivacyRequestType[] | Prisma.ListEnumPrivacyRequestTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PrivacyRequestType[] | Prisma.ListEnumPrivacyRequestTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPrivacyRequestTypeWithAggregatesFilter<$PrismaModel> | $Enums.PrivacyRequestType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPrivacyRequestTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPrivacyRequestTypeFilter<$PrismaModel>
+}
+
+export type EnumPrivacyRequestStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PrivacyRequestStatus | Prisma.EnumPrivacyRequestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PrivacyRequestStatus[] | Prisma.ListEnumPrivacyRequestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PrivacyRequestStatus[] | Prisma.ListEnumPrivacyRequestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPrivacyRequestStatusWithAggregatesFilter<$PrismaModel> | $Enums.PrivacyRequestStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPrivacyRequestStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPrivacyRequestStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -827,6 +874,53 @@ export type NestedEnumDataSourceWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDataSourceFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDataSourceFilter<$PrismaModel>
+}
+
+export type NestedBoolNullableFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedBoolNullableFilter<$PrismaModel> | boolean | null
+}
+
+export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumPrivacyRequestTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.PrivacyRequestType | Prisma.EnumPrivacyRequestTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.PrivacyRequestType[] | Prisma.ListEnumPrivacyRequestTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PrivacyRequestType[] | Prisma.ListEnumPrivacyRequestTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPrivacyRequestTypeFilter<$PrismaModel> | $Enums.PrivacyRequestType
+}
+
+export type NestedEnumPrivacyRequestStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.PrivacyRequestStatus | Prisma.EnumPrivacyRequestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PrivacyRequestStatus[] | Prisma.ListEnumPrivacyRequestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PrivacyRequestStatus[] | Prisma.ListEnumPrivacyRequestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPrivacyRequestStatusFilter<$PrismaModel> | $Enums.PrivacyRequestStatus
+}
+
+export type NestedEnumPrivacyRequestTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PrivacyRequestType | Prisma.EnumPrivacyRequestTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.PrivacyRequestType[] | Prisma.ListEnumPrivacyRequestTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PrivacyRequestType[] | Prisma.ListEnumPrivacyRequestTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPrivacyRequestTypeWithAggregatesFilter<$PrismaModel> | $Enums.PrivacyRequestType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPrivacyRequestTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPrivacyRequestTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumPrivacyRequestStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PrivacyRequestStatus | Prisma.EnumPrivacyRequestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.PrivacyRequestStatus[] | Prisma.ListEnumPrivacyRequestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PrivacyRequestStatus[] | Prisma.ListEnumPrivacyRequestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPrivacyRequestStatusWithAggregatesFilter<$PrismaModel> | $Enums.PrivacyRequestStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPrivacyRequestStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPrivacyRequestStatusFilter<$PrismaModel>
 }
 
 

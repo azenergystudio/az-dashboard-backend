@@ -18,6 +18,7 @@ const parameterInclude = {
     select: { id: true, name: true, unit: true, description: true },
   },
   endUse: { select: { id: true, name: true, unit: true } },
+  sourceDevice: { select: { id: true, tag: true, name: true } },
 } as const;
 
 /**
@@ -103,7 +104,7 @@ export class AssetLinksService {
     }
 
     await this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(772021)`;
+      await tx.$queryRaw`SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(772021)) l`;
       if (kind === 'device') {
         await tx.deviceRoomMapping.deleteMany({
           where: { deviceId: id, roomId: { notIn: wanted } },
@@ -182,7 +183,7 @@ export class AssetLinksService {
         );
     }
     await this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(772021)`;
+      await tx.$queryRaw`SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(772021)) l`;
       await tx.equipmentDevice.deleteMany({
         where: { equipmentId, deviceId: { notIn: wanted } },
       });
@@ -388,6 +389,37 @@ export class AssetLinksService {
       } else endUseIds.set(item.parameterId, null);
     }
 
+    // Source meters must be devices of the same building.
+    const sourceIds = [
+      ...new Set(
+        dto.items.map((i) => i.sourceDeviceId).filter(Boolean) as string[],
+      ),
+    ];
+    if (sourceIds.length) {
+      const itemRoom =
+        kind === 'device'
+          ? await this.prisma.device.findUnique({
+              where: { id },
+              select: {
+                room: { select: { floor: { select: { buildingId: true } } } },
+              },
+            })
+          : await this.prisma.equipment.findUnique({
+              where: { id },
+              select: {
+                room: { select: { floor: { select: { buildingId: true } } } },
+              },
+            });
+      const buildingId = itemRoom?.room.floor.buildingId;
+      const meters = await this.prisma.device.count({
+        where: { id: { in: sourceIds }, room: { floor: { buildingId } } },
+      });
+      if (meters !== sourceIds.length)
+        throw new BadRequestException(
+          'The measuring meter must be a device of the same building.',
+        );
+    }
+
     const owner = kind === 'device' ? { deviceId: id } : { equipmentId: id };
     await this.prisma.$transaction(async (tx) => {
       await tx.assetParameter.deleteMany({
@@ -398,6 +430,7 @@ export class AssetLinksService {
           endUseId: endUseIds.get(item.parameterId) ?? null,
           isEnergyMeter: Boolean(item.isEnergyMeter),
           pointName: item.pointName?.trim() || null,
+          sourceDeviceId: item.sourceDeviceId || null,
           displayOrder: item.displayOrder ?? index,
           isActive: true,
         };
@@ -417,6 +450,22 @@ export class AssetLinksService {
             },
           });
       }
+      // A meter that measures an equipment parameter is an attached device of that equipment.
+      if (kind === 'equipment')
+        for (const deviceId of sourceIds) {
+          const linked = await tx.equipmentDevice.findFirst({
+            where: { equipmentId: id, deviceId },
+            select: { id: true },
+          });
+          if (!linked)
+            await tx.equipmentDevice.create({
+              data: {
+                equipmentId: id,
+                deviceId,
+                seqNo: await getNextSeqNo(tx, 'equipmentDevice'),
+              },
+            });
+        }
     });
     return this.getParameters(user, kind, id);
   }

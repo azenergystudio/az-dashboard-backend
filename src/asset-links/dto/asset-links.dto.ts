@@ -53,6 +53,11 @@ export class AssetParameterItemDto {
   @MaxLength(200)
   pointName?: string | null;
 
+  /** Meter (device) that measures this value, e.g. FCU fan power ← PMU-Q0. */
+  @IsOptional()
+  @IsString()
+  sourceDeviceId?: string | null;
+
   @IsOptional()
   @IsInt()
   @Min(0)

@@ -5,6 +5,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter';
 import { PrismaService } from './prisma/prisma.service';
+import { securityHeaders } from './support/security.middleware';
 import { activityLogMiddleware } from './support/activity-log.middleware';
 
 // PredictedData.id / LiveData.id / IngestionKey.totalReadings are BIGINT: serialize them as strings in JSON.
@@ -16,6 +17,9 @@ import { activityLogMiddleware } from './support/activity-log.middleware';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // Security headers on every response; do not advertise the framework.
+  app.disable('x-powered-by');
+  app.use(securityHeaders);
 
   // CSV imports and floor-plan images are sent as JSON.
   app.useBodyParser('json', { limit: process.env.BODY_LIMIT ?? '25mb' });

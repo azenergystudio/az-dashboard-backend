@@ -29,6 +29,7 @@ export type AggregateRoom = {
 export type RoomAvgAggregateOutputType = {
   seqNo: number | null
   modelId: number | null
+  area: number | null
   centerX: number | null
   centerY: number | null
 }
@@ -36,6 +37,7 @@ export type RoomAvgAggregateOutputType = {
 export type RoomSumAggregateOutputType = {
   seqNo: number | null
   modelId: number | null
+  area: number | null
   centerX: number | null
   centerY: number | null
 }
@@ -46,6 +48,7 @@ export type RoomMinAggregateOutputType = {
   modelId: number | null
   name: string | null
   roomNumber: string | null
+  area: number | null
   centerX: number | null
   centerY: number | null
   floorId: string | null
@@ -60,6 +63,7 @@ export type RoomMaxAggregateOutputType = {
   modelId: number | null
   name: string | null
   roomNumber: string | null
+  area: number | null
   centerX: number | null
   centerY: number | null
   floorId: string | null
@@ -74,6 +78,7 @@ export type RoomCountAggregateOutputType = {
   modelId: number
   name: number
   roomNumber: number
+  area: number
   polygon: number
   centerX: number
   centerY: number
@@ -88,6 +93,7 @@ export type RoomCountAggregateOutputType = {
 export type RoomAvgAggregateInputType = {
   seqNo?: true
   modelId?: true
+  area?: true
   centerX?: true
   centerY?: true
 }
@@ -95,6 +101,7 @@ export type RoomAvgAggregateInputType = {
 export type RoomSumAggregateInputType = {
   seqNo?: true
   modelId?: true
+  area?: true
   centerX?: true
   centerY?: true
 }
@@ -105,6 +112,7 @@ export type RoomMinAggregateInputType = {
   modelId?: true
   name?: true
   roomNumber?: true
+  area?: true
   centerX?: true
   centerY?: true
   floorId?: true
@@ -119,6 +127,7 @@ export type RoomMaxAggregateInputType = {
   modelId?: true
   name?: true
   roomNumber?: true
+  area?: true
   centerX?: true
   centerY?: true
   floorId?: true
@@ -133,6 +142,7 @@ export type RoomCountAggregateInputType = {
   modelId?: true
   name?: true
   roomNumber?: true
+  area?: true
   polygon?: true
   centerX?: true
   centerY?: true
@@ -235,6 +245,7 @@ export type RoomGroupByOutputType = {
   modelId: number | null
   name: string
   roomNumber: string
+  area: number | null
   polygon: runtime.JsonValue | null
   centerX: number | null
   centerY: number | null
@@ -273,6 +284,7 @@ export type RoomWhereInput = {
   modelId?: Prisma.IntNullableFilter<"Room"> | number | null
   name?: Prisma.StringFilter<"Room"> | string
   roomNumber?: Prisma.StringFilter<"Room"> | string
+  area?: Prisma.FloatNullableFilter<"Room"> | number | null
   polygon?: Prisma.JsonNullableFilter<"Room">
   centerX?: Prisma.FloatNullableFilter<"Room"> | number | null
   centerY?: Prisma.FloatNullableFilter<"Room"> | number | null
@@ -295,6 +307,7 @@ export type RoomOrderByWithRelationInput = {
   modelId?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   roomNumber?: Prisma.SortOrder
+  area?: Prisma.SortOrderInput | Prisma.SortOrder
   polygon?: Prisma.SortOrderInput | Prisma.SortOrder
   centerX?: Prisma.SortOrderInput | Prisma.SortOrder
   centerY?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -320,6 +333,7 @@ export type RoomWhereUniqueInput = Prisma.AtLeast<{
   modelId?: Prisma.IntNullableFilter<"Room"> | number | null
   name?: Prisma.StringFilter<"Room"> | string
   roomNumber?: Prisma.StringFilter<"Room"> | string
+  area?: Prisma.FloatNullableFilter<"Room"> | number | null
   polygon?: Prisma.JsonNullableFilter<"Room">
   centerX?: Prisma.FloatNullableFilter<"Room"> | number | null
   centerY?: Prisma.FloatNullableFilter<"Room"> | number | null
@@ -342,6 +356,7 @@ export type RoomOrderByWithAggregationInput = {
   modelId?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   roomNumber?: Prisma.SortOrder
+  area?: Prisma.SortOrderInput | Prisma.SortOrder
   polygon?: Prisma.SortOrderInput | Prisma.SortOrder
   centerX?: Prisma.SortOrderInput | Prisma.SortOrder
   centerY?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -365,6 +380,7 @@ export type RoomScalarWhereWithAggregatesInput = {
   modelId?: Prisma.IntNullableWithAggregatesFilter<"Room"> | number | null
   name?: Prisma.StringWithAggregatesFilter<"Room"> | string
   roomNumber?: Prisma.StringWithAggregatesFilter<"Room"> | string
+  area?: Prisma.FloatNullableWithAggregatesFilter<"Room"> | number | null
   polygon?: Prisma.JsonNullableWithAggregatesFilter<"Room">
   centerX?: Prisma.FloatNullableWithAggregatesFilter<"Room"> | number | null
   centerY?: Prisma.FloatNullableWithAggregatesFilter<"Room"> | number | null
@@ -380,6 +396,7 @@ export type RoomCreateInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -401,6 +418,7 @@ export type RoomUncheckedCreateInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -422,6 +440,7 @@ export type RoomUpdateInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -443,6 +462,7 @@ export type RoomUncheckedUpdateInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -464,6 +484,7 @@ export type RoomCreateManyInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -479,6 +500,7 @@ export type RoomUpdateManyMutationInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -493,6 +515,7 @@ export type RoomUncheckedUpdateManyInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -518,6 +541,7 @@ export type RoomCountOrderByAggregateInput = {
   modelId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   roomNumber?: Prisma.SortOrder
+  area?: Prisma.SortOrder
   polygon?: Prisma.SortOrder
   centerX?: Prisma.SortOrder
   centerY?: Prisma.SortOrder
@@ -530,6 +554,7 @@ export type RoomCountOrderByAggregateInput = {
 export type RoomAvgOrderByAggregateInput = {
   seqNo?: Prisma.SortOrder
   modelId?: Prisma.SortOrder
+  area?: Prisma.SortOrder
   centerX?: Prisma.SortOrder
   centerY?: Prisma.SortOrder
 }
@@ -540,6 +565,7 @@ export type RoomMaxOrderByAggregateInput = {
   modelId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   roomNumber?: Prisma.SortOrder
+  area?: Prisma.SortOrder
   centerX?: Prisma.SortOrder
   centerY?: Prisma.SortOrder
   floorId?: Prisma.SortOrder
@@ -554,6 +580,7 @@ export type RoomMinOrderByAggregateInput = {
   modelId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   roomNumber?: Prisma.SortOrder
+  area?: Prisma.SortOrder
   centerX?: Prisma.SortOrder
   centerY?: Prisma.SortOrder
   floorId?: Prisma.SortOrder
@@ -565,6 +592,7 @@ export type RoomMinOrderByAggregateInput = {
 export type RoomSumOrderByAggregateInput = {
   seqNo?: Prisma.SortOrder
   modelId?: Prisma.SortOrder
+  area?: Prisma.SortOrder
   centerX?: Prisma.SortOrder
   centerY?: Prisma.SortOrder
 }
@@ -714,6 +742,7 @@ export type RoomCreateWithoutFloorInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -734,6 +763,7 @@ export type RoomUncheckedCreateWithoutFloorInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -783,6 +813,7 @@ export type RoomScalarWhereInput = {
   modelId?: Prisma.IntNullableFilter<"Room"> | number | null
   name?: Prisma.StringFilter<"Room"> | string
   roomNumber?: Prisma.StringFilter<"Room"> | string
+  area?: Prisma.FloatNullableFilter<"Room"> | number | null
   polygon?: Prisma.JsonNullableFilter<"Room">
   centerX?: Prisma.FloatNullableFilter<"Room"> | number | null
   centerY?: Prisma.FloatNullableFilter<"Room"> | number | null
@@ -798,6 +829,7 @@ export type RoomCreateWithoutDevicesInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -818,6 +850,7 @@ export type RoomUncheckedCreateWithoutDevicesInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -854,6 +887,7 @@ export type RoomUpdateWithoutDevicesInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -874,6 +908,7 @@ export type RoomUncheckedUpdateWithoutDevicesInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -894,6 +929,7 @@ export type RoomCreateWithoutDeviceRoomMappingsInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -914,6 +950,7 @@ export type RoomUncheckedCreateWithoutDeviceRoomMappingsInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -950,6 +987,7 @@ export type RoomUpdateWithoutDeviceRoomMappingsInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -970,6 +1008,7 @@ export type RoomUncheckedUpdateWithoutDeviceRoomMappingsInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -990,6 +1029,7 @@ export type RoomCreateWithoutEquipmentInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -1010,6 +1050,7 @@ export type RoomUncheckedCreateWithoutEquipmentInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -1046,6 +1087,7 @@ export type RoomUpdateWithoutEquipmentInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1066,6 +1108,7 @@ export type RoomUncheckedUpdateWithoutEquipmentInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1086,6 +1129,7 @@ export type RoomCreateWithoutEquipmentRoomMappingsInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -1106,6 +1150,7 @@ export type RoomUncheckedCreateWithoutEquipmentRoomMappingsInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -1142,6 +1187,7 @@ export type RoomUpdateWithoutEquipmentRoomMappingsInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1162,6 +1208,7 @@ export type RoomUncheckedUpdateWithoutEquipmentRoomMappingsInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1182,6 +1229,7 @@ export type RoomCreateWithoutLightingInstallationsInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -1202,6 +1250,7 @@ export type RoomUncheckedCreateWithoutLightingInstallationsInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -1238,6 +1287,7 @@ export type RoomUpdateWithoutLightingInstallationsInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1258,6 +1308,7 @@ export type RoomUncheckedUpdateWithoutLightingInstallationsInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1278,6 +1329,7 @@ export type RoomCreateWithoutSensorsInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -1298,6 +1350,7 @@ export type RoomUncheckedCreateWithoutSensorsInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -1334,6 +1387,7 @@ export type RoomUpdateWithoutSensorsInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1354,6 +1408,7 @@ export type RoomUncheckedUpdateWithoutSensorsInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1374,6 +1429,7 @@ export type RoomCreateManyFloorInput = {
   modelId?: number | null
   name: string
   roomNumber: string
+  area?: number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: number | null
   centerY?: number | null
@@ -1388,6 +1444,7 @@ export type RoomUpdateWithoutFloorInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1408,6 +1465,7 @@ export type RoomUncheckedUpdateWithoutFloorInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1428,6 +1486,7 @@ export type RoomUncheckedUpdateManyWithoutFloorInput = {
   modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
@@ -1518,6 +1577,7 @@ export type RoomSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   modelId?: boolean
   name?: boolean
   roomNumber?: boolean
+  area?: boolean
   polygon?: boolean
   centerX?: boolean
   centerY?: boolean
@@ -1541,6 +1601,7 @@ export type RoomSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   modelId?: boolean
   name?: boolean
   roomNumber?: boolean
+  area?: boolean
   polygon?: boolean
   centerX?: boolean
   centerY?: boolean
@@ -1557,6 +1618,7 @@ export type RoomSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   modelId?: boolean
   name?: boolean
   roomNumber?: boolean
+  area?: boolean
   polygon?: boolean
   centerX?: boolean
   centerY?: boolean
@@ -1573,6 +1635,7 @@ export type RoomSelectScalar = {
   modelId?: boolean
   name?: boolean
   roomNumber?: boolean
+  area?: boolean
   polygon?: boolean
   centerX?: boolean
   centerY?: boolean
@@ -1582,7 +1645,7 @@ export type RoomSelectScalar = {
   updatedAt?: boolean
 }
 
-export type RoomOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "modelId" | "name" | "roomNumber" | "polygon" | "centerX" | "centerY" | "floorId" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["room"]>
+export type RoomOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "modelId" | "name" | "roomNumber" | "area" | "polygon" | "centerX" | "centerY" | "floorId" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["room"]>
 export type RoomInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   floor?: boolean | Prisma.FloorDefaultArgs<ExtArgs>
   devices?: boolean | Prisma.Room$devicesArgs<ExtArgs>
@@ -1617,6 +1680,10 @@ export type $RoomPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     modelId: number | null
     name: string
     roomNumber: string
+    /**
+     * Floor area of the room, m².
+     */
+    area: number | null
     polygon: runtime.JsonValue | null
     centerX: number | null
     centerY: number | null
@@ -2059,6 +2126,7 @@ export interface RoomFieldRefs {
   readonly modelId: Prisma.FieldRef<"Room", 'Int'>
   readonly name: Prisma.FieldRef<"Room", 'String'>
   readonly roomNumber: Prisma.FieldRef<"Room", 'String'>
+  readonly area: Prisma.FieldRef<"Room", 'Float'>
   readonly polygon: Prisma.FieldRef<"Room", 'Json'>
   readonly centerX: Prisma.FieldRef<"Room", 'Float'>
   readonly centerY: Prisma.FieldRef<"Room", 'Float'>

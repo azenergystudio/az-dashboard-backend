@@ -66,6 +66,13 @@ model Organization {
 
   logo    String?
   email   String?
+
+  /// Show the organization's own logo / name in the sidebar instead of AZ Energy Studio.
+  useOwnBranding Boolean @default(false)
+  /// Name shown next to the logo when useOwnBranding is on (default: organization name).
+  brandName      String?
+  /// Colour theme "#primary,#accent" (hex). Null = AZ Energy theme.
+  theme          String?
   phone   String?
   address String?
 
@@ -204,6 +211,12 @@ model User {
   /// may access the organization. Set by a super admin.
   supportControl Boolean @default(false)
 
+  /// Version of the Terms / Privacy Policy the user accepted, and when (consent record).
+  termsVersion    String?
+  termsAcceptedAt DateTime?
+
+  privacyRequests PrivacyRequest[] @relation("PrivacyRequestUser")
+
   auditLogs   AuditLog[]
   sessions    UserSession[]
   permissions UserPermission[]
@@ -268,6 +281,10 @@ model Building {
   buildingType   String?
   grossFloorArea Float?
   netFloorArea   Float?
+  /// Leasable / tenant area (GLA), m².
+  tenantArea     Float?
+  /// Landlord / common area, m² (usually GFA – GLA).
+  landlordArea   Float?
 
   name        String
   description String?
@@ -292,6 +309,13 @@ model Building {
   ingestionKeys IngestionKey[]
   predictedData PredictedData[]
   liveData      LiveData[]
+
+  emissionFactors    EmissionFactor[]
+  utilityTariffs     UtilityTariff[]
+  utilityBills       UtilityBill[]
+  calibrationResults CalibrationResult[]
+  benchmarks         Benchmark[]
+  liveImportBatches  LiveImportBatch[]
 
   @@unique([organizationId, name])
   @@index([organizationId])
@@ -349,6 +373,8 @@ model Room {
 
   name       String
   roomNumber String
+  /// Floor area of the room, m².
+  area       Float?
 
   // Floor-plan geometry.
   // Example:
@@ -450,6 +476,11 @@ model Device {
   equipment      EquipmentDevice[]
   connectedRooms DeviceRoomMapping[]
 
+  /// Meter hierarchy: the meter this one is a sub-meter of (site wiring).
+  parentDeviceId String?
+  parentDevice   Device?  @relation("MeterHierarchy", fields: [parentDeviceId], references: [id], onDelete: SetNull)
+  childDevices   Device[] @relation("MeterHierarchy")
+
   isActive Boolean @default(true)
 
   createdAt         DateTime           @default(now())
@@ -457,9 +488,13 @@ model Device {
   predictedData PredictedData[]
   liveData      LiveData[]
 
-  parameters     AssetParameter[]
-  latestValues   LatestValue[]
+  parameters        AssetParameter[] @relation("AssetParameterDevice")
+  /// Equipment parameters whose values come from this meter (e.g. FCU fan power ← PMU).
+  sourcedParameters AssetParameter[] @relation("AssetParameterSource")
+  latestValues      LatestValue[]
+  utilityBills      UtilityBill[]
 
+  @@index([parentDeviceId])
   @@index([deviceTypeId])
   @@index([roomId])
   @@index([tag])
@@ -936,6 +971,8 @@ model LiveData {
   quality     String?    @default("GOOD")
   /// API (gateway) or DIGITAL_TWIN
   source      DataSource @default(API)
+  /// Set when the row came from a CSV gap-fill import (so the import can be undone).
+  importBatchId String?
   createdAt   DateTime   @default(now())
 
   building  Building   @relation(fields: [buildingId], references: [id], onDelete: Cascade)
@@ -1097,18 +1134,22 @@ model AssetParameter {
   isEnergyMeter Boolean @default(false)
   /// Point / tag name sent by the live feed, e.g. "AHU-01.SupplyFan.kW".
   pointName    String?
+  /// Meter (device) that measures this value, e.g. FCU "Fan Input" ← PMU-Q0.
+  sourceDeviceId String?
   displayOrder Int?
   isActive     Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  device    Device?       @relation(fields: [deviceId], references: [id], onDelete: Cascade)
-  equipment Equipment?    @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
-  parameter Parameter     @relation(fields: [parameterId], references: [id])
-  endUse    EnergyEndUse? @relation(fields: [endUseId], references: [id], onDelete: SetNull)
+  device       Device?       @relation("AssetParameterDevice", fields: [deviceId], references: [id], onDelete: Cascade)
+  equipment    Equipment?    @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  parameter    Parameter     @relation(fields: [parameterId], references: [id])
+  endUse       EnergyEndUse? @relation(fields: [endUseId], references: [id], onDelete: SetNull)
+  sourceDevice Device?       @relation("AssetParameterSource", fields: [sourceDeviceId], references: [id], onDelete: SetNull)
 
   @@unique([deviceId, parameterId])
+  @@index([sourceDeviceId])
   @@unique([equipmentId, parameterId])
   @@index([parameterId])
   @@index([endUseId])
@@ -1163,5 +1204,269 @@ model IngestionKey {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   building     Building?    @relation(fields: [buildingId], references: [id], onDelete: Cascade)
 
+  @@index([organizationId])
+}
+
+
+// ======================================================
+// UTILITY DATA: emission factors, tariffs, bills,
+// calibration results and benchmarks / targets.
+// ======================================================
+
+/// Emission factor for carbon. Building-specific; the latest valid row of a kind is used.
+model EmissionFactor {
+  id             String    @id @default(cuid())
+  organizationId String
+  buildingId     String
+  /// GRID_ELECTRICITY | TD_LOSS_RATE | TD_ELECTRICITY | WATER_SUPPLY | WASTEWATER | OTHER
+  kind           String
+  name           String
+  value          Float
+  unit           String
+  /// GHG Protocol scope (1, 2 or 3).
+  scope          Int?
+  source         String?
+  notes          String?
+  validFrom      DateTime?
+  validTo        DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([buildingId, kind])
+}
+
+/// Utility tariff (price per unit).
+model UtilityTariff {
+  id             String    @id @default(cuid())
+  organizationId String
+  buildingId     String
+  /// ELECTRICITY | WATER | COOLING | GAS
+  utility        String
+  name           String
+  rate           Float
+  /// e.g. AED/kWh, AED/m³
+  unit           String
+  currency       String    @default("AED")
+  source         String?
+  notes          String?
+  validFrom      DateTime?
+  validTo        DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([buildingId, utility])
+}
+
+/// Monthly (or other period) utility bill / metered consumption.
+model UtilityBill {
+  id             String    @id @default(cuid())
+  organizationId String
+  buildingId     String
+  /// ELECTRICITY | WATER | COOLING | GAS
+  utility        String
+  /// Optional meter the bill belongs to.
+  deviceId       String?
+  /// Account / meter reference on the bill ("" when none).
+  accountNumber  String    @default("")
+  periodStart    DateTime
+  periodEnd      DateTime
+  /// null = no reading for the period.
+  consumption    Float?
+  /// kWh, m³, …
+  unit           String
+  cost           Float?
+  currency       String    @default("AED")
+  /// ACTUAL | ESTIMATED | MISSING | COMMISSIONING
+  status         String    @default("ACTUAL")
+  remarks        String?
+  source         String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  device   Device?  @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@unique([buildingId, utility, accountNumber, periodStart])
+  @@index([organizationId])
+  @@index([buildingId, periodStart])
+}
+
+/// Model calibration against bills / meters (e.g. ASHRAE Guideline 14).
+model CalibrationResult {
+  id             String    @id @default(cuid())
+  organizationId String
+  buildingId     String
+  name           String
+  /// ELECTRICITY | WATER
+  utility        String    @default("ELECTRICITY")
+  /// e.g. "ASHRAE Guideline 14 – monthly"
+  method         String?
+  periodFrom     DateTime?
+  periodTo       DateTime?
+  /// Number of periods compared.
+  points         Int?
+  /// Fractions, e.g. -0.22 = -22 %.
+  nmbe           Float?
+  cvrmse         Float?
+  nmbeLimit      Float?
+  cvrmseLimit    Float?
+  passed         Boolean?
+  /// What was compared, e.g. "Bills vs model PMU-Q3 + Q5 + Q7".
+  comparedWith   String?
+  notes          String?
+  /// [{ period: "2026-01", measured: 2736, model: 5639.9 }, …]
+  details        Json?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([buildingId])
+}
+
+/// Benchmark or target for a KPI (EUI, WUI, carbon intensity, cost index).
+model Benchmark {
+  id             String    @id @default(cuid())
+  organizationId String
+  buildingId     String
+  /// BENCHMARK | TARGET
+  kind           String    @default("BENCHMARK")
+  /// EUI | WUI | CARBON_INTENSITY | ECI | OTHER
+  metric         String
+  /// WHOLE_BUILDING | TENANT | LANDLORD
+  appliesTo      String    @default("WHOLE_BUILDING")
+  name           String
+  category       String?
+  statistic      String?
+  /// Published value and unit.
+  value          Float
+  unit           String
+  /// Value in the dashboard unit (kWh/m²/yr, L/m²/yr, kgCO₂e/m²/yr, AED/m²/yr).
+  normalizedValue Float?
+  source         String?
+  notes          String?
+  /// Shown first / used as the main comparison.
+  isPrimary      Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([buildingId, metric])
+}
+
+// ======================================================
+// LIVE DATA CSV IMPORT (gap filling)
+// Rows for times without live data are inserted at once;
+// rows that overlap existing live data wait for a super
+// admin to choose which value to keep.
+// ======================================================
+
+model LiveImportBatch {
+  id             String    @id @default(cuid())
+  organizationId String
+  buildingId     String
+  fileName       String?
+  /// PENDING_REVIEW | COMPLETED | REVERTED
+  status         String    @default("PENDING_REVIEW")
+  /// Length of one CSV interval, seconds (used to find overlapping live values).
+  intervalSeconds Int      @default(3600)
+  receivedRows   Int       @default(0)
+  insertedRows   Int       @default(0)
+  duplicateRows  Int       @default(0)
+  conflictRows   Int       @default(0)
+  replacedRows   Int       @default(0)
+  keptRows       Int       @default(0)
+  rejectedRows   Int       @default(0)
+  fromAt         DateTime?
+  toAt           DateTime?
+  /// Inserted ranges per item + parameter and rejected columns.
+  summary        Json?
+  createdById    String?
+  createdByName  String?
+  reviewedById   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  building  Building             @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  conflicts LiveImportConflict[]
+
+  @@index([organizationId])
+  @@index([buildingId, createdAt])
+  @@index([status])
+}
+
+model LiveImportConflict {
+  id            BigInt    @id @default(autoincrement())
+  batchId       String
+  entityType    AssetKind
+  entityId      String
+  parameterId   String
+  recordedAt    DateTime
+  csvValue      Float
+  /// Average of the live values already stored in the interval.
+  liveValue     Float?
+  liveCount     Int       @default(0)
+  liveFrom      DateTime?
+  liveTo        DateTime?
+  /// null (waiting) | KEEP_LIVE | USE_CSV
+  decision      String?
+  /// Live rows removed when USE_CSV was chosen (restored on undo).
+  replaced      Json?
+  decidedAt     DateTime?
+
+  batch LiveImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([batchId, decision])
+  @@index([batchId, recordedAt])
+}
+
+enum PrivacyRequestType {
+  EXPORT
+  CORRECTION
+  DELETION
+  OTHER
+}
+
+enum PrivacyRequestStatus {
+  OPEN
+  DONE
+  REJECTED
+}
+
+/// A person's request about their own personal data (access, correction, deletion).
+/// Kept after completion as the record that the request was handled.
+model PrivacyRequest {
+  id    String @id @default(cuid())
+  seqNo Int    @unique @default(autoincrement())
+
+  userId String?
+  user   User?   @relation("PrivacyRequestUser", fields: [userId], references: [id], onDelete: SetNull)
+  /// Snapshot, so the request stays traceable if the account is erased.
+  userEmail      String
+  userName       String?
+  organizationId String?
+
+  type    PrivacyRequestType
+  message String?
+
+  status     PrivacyRequestStatus @default(OPEN)
+  response   String?
+  resolvedAt DateTime?
+  resolvedBy String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
   @@index([organizationId])
 }

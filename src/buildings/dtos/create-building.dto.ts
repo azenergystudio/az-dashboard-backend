@@ -29,6 +29,16 @@ export class CreateBuildingDto {
   @IsNumber()
   netFloorArea?: number;
 
+  /** Leasable / tenant area (GLA), m². */
+  @IsOptional()
+  @IsNumber()
+  tenantArea?: number | null;
+
+  /** Landlord / common area, m². */
+  @IsOptional()
+  @IsNumber()
+  landlordArea?: number | null;
+
   @IsOptional()
   @IsNumber()
   latitude?: number;

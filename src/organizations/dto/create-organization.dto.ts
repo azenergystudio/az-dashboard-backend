@@ -29,9 +29,32 @@ export class CreateOrganizationDto {
   @IsString()
   address?: string;
 
+  /** Logo as a data URL (PNG / JPEG / WebP / SVG, at most ~400 kB). Send null to remove. */
   @IsOptional()
   @IsString()
-  logo?: string;
+  @Matches(/^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/, {
+    message: 'logo must be a PNG, JPEG, WebP or SVG image.',
+  })
+  @MaxLength(560_000, { message: 'The logo is too large (max about 400 kB).' })
+  logo?: string | null;
+
+  /** Show this organization's logo and name in the sidebar instead of AZ Energy Studio. */
+  @IsOptional()
+  @IsBoolean()
+  useOwnBranding?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  brandName?: string | null;
+
+  /** Colour theme as "#primary,#accent" (two hex colours). Send null for the AZ Energy theme. */
+  @IsOptional()
+  @IsString()
+  @Matches(/^#[0-9a-fA-F]{6},#[0-9a-fA-F]{6}$/, {
+    message: 'theme must be two colours like "#123d32,#20bfa7".',
+  })
+  theme?: string | null;
 
   /**
    * SHARED: data stays in the platform database (isolated by organization).

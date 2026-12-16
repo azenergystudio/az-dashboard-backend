@@ -94,7 +94,10 @@ export class OrganizationsService {
         email,
         phone: dto.phone,
         address: dto.address,
-        logo: dto.logo,
+        logo: dto.logo ?? null,
+        useOwnBranding: Boolean(dto.useOwnBranding),
+        brandName: dto.brandName?.trim() || null,
+        theme: dto.theme?.toLowerCase() || null,
         slug,
         ...(dto.copySuperAdmins !== undefined
           ? { copySuperAdmins: dto.copySuperAdmins }
@@ -221,6 +224,15 @@ export class OrganizationsService {
         ...(dto.phone !== undefined ? { phone: dto.phone } : {}),
         ...(dto.address !== undefined ? { address: dto.address } : {}),
         ...(dto.logo !== undefined ? { logo: dto.logo } : {}),
+        ...(dto.useOwnBranding !== undefined
+          ? { useOwnBranding: dto.useOwnBranding }
+          : {}),
+        ...(dto.brandName !== undefined
+          ? { brandName: dto.brandName?.trim() || null }
+          : {}),
+        ...(dto.theme !== undefined
+          ? { theme: dto.theme?.toLowerCase() || null }
+          : {}),
         databaseMode,
         databaseName,
         databaseStatus:

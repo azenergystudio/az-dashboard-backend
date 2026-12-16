@@ -63,3 +63,22 @@ export const AssetKind = {
 } as const
 
 export type AssetKind = (typeof AssetKind)[keyof typeof AssetKind]
+
+
+export const PrivacyRequestType = {
+  EXPORT: 'EXPORT',
+  CORRECTION: 'CORRECTION',
+  DELETION: 'DELETION',
+  OTHER: 'OTHER'
+} as const
+
+export type PrivacyRequestType = (typeof PrivacyRequestType)[keyof typeof PrivacyRequestType]
+
+
+export const PrivacyRequestStatus = {
+  OPEN: 'OPEN',
+  DONE: 'DONE',
+  REJECTED: 'REJECTED'
+} as const
+
+export type PrivacyRequestStatus = (typeof PrivacyRequestStatus)[keyof typeof PrivacyRequestStatus]

@@ -50,6 +50,7 @@ export type LiveDataMinAggregateOutputType = {
   value: number | null
   quality: string | null
   source: $Enums.DataSource | null
+  importBatchId: string | null
   createdAt: Date | null
 }
 
@@ -65,6 +66,7 @@ export type LiveDataMaxAggregateOutputType = {
   value: number | null
   quality: string | null
   source: $Enums.DataSource | null
+  importBatchId: string | null
   createdAt: Date | null
 }
 
@@ -80,6 +82,7 @@ export type LiveDataCountAggregateOutputType = {
   value: number
   quality: number
   source: number
+  importBatchId: number
   createdAt: number
   _all: number
 }
@@ -107,6 +110,7 @@ export type LiveDataMinAggregateInputType = {
   value?: true
   quality?: true
   source?: true
+  importBatchId?: true
   createdAt?: true
 }
 
@@ -122,6 +126,7 @@ export type LiveDataMaxAggregateInputType = {
   value?: true
   quality?: true
   source?: true
+  importBatchId?: true
   createdAt?: true
 }
 
@@ -137,6 +142,7 @@ export type LiveDataCountAggregateInputType = {
   value?: true
   quality?: true
   source?: true
+  importBatchId?: true
   createdAt?: true
   _all?: true
 }
@@ -239,6 +245,7 @@ export type LiveDataGroupByOutputType = {
   value: number
   quality: string | null
   source: $Enums.DataSource
+  importBatchId: string | null
   createdAt: Date
   _count: LiveDataCountAggregateOutputType | null
   _avg: LiveDataAvgAggregateOutputType | null
@@ -277,6 +284,7 @@ export type LiveDataWhereInput = {
   value?: Prisma.FloatFilter<"LiveData"> | number
   quality?: Prisma.StringNullableFilter<"LiveData"> | string | null
   source?: Prisma.EnumDataSourceFilter<"LiveData"> | $Enums.DataSource
+  importBatchId?: Prisma.StringNullableFilter<"LiveData"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LiveData"> | Date | string
   building?: Prisma.XOR<Prisma.BuildingScalarRelationFilter, Prisma.BuildingWhereInput>
   device?: Prisma.XOR<Prisma.DeviceNullableScalarRelationFilter, Prisma.DeviceWhereInput> | null
@@ -296,6 +304,7 @@ export type LiveDataOrderByWithRelationInput = {
   value?: Prisma.SortOrder
   quality?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrder
+  importBatchId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   building?: Prisma.BuildingOrderByWithRelationInput
   device?: Prisma.DeviceOrderByWithRelationInput
@@ -319,6 +328,7 @@ export type LiveDataWhereUniqueInput = Prisma.AtLeast<{
   value?: Prisma.FloatFilter<"LiveData"> | number
   quality?: Prisma.StringNullableFilter<"LiveData"> | string | null
   source?: Prisma.EnumDataSourceFilter<"LiveData"> | $Enums.DataSource
+  importBatchId?: Prisma.StringNullableFilter<"LiveData"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LiveData"> | Date | string
   building?: Prisma.XOR<Prisma.BuildingScalarRelationFilter, Prisma.BuildingWhereInput>
   device?: Prisma.XOR<Prisma.DeviceNullableScalarRelationFilter, Prisma.DeviceWhereInput> | null
@@ -338,6 +348,7 @@ export type LiveDataOrderByWithAggregationInput = {
   value?: Prisma.SortOrder
   quality?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrder
+  importBatchId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.LiveDataCountOrderByAggregateInput
   _avg?: Prisma.LiveDataAvgOrderByAggregateInput
@@ -361,6 +372,7 @@ export type LiveDataScalarWhereWithAggregatesInput = {
   value?: Prisma.FloatWithAggregatesFilter<"LiveData"> | number
   quality?: Prisma.StringNullableWithAggregatesFilter<"LiveData"> | string | null
   source?: Prisma.EnumDataSourceWithAggregatesFilter<"LiveData"> | $Enums.DataSource
+  importBatchId?: Prisma.StringNullableWithAggregatesFilter<"LiveData"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LiveData"> | Date | string
 }
 
@@ -372,6 +384,7 @@ export type LiveDataCreateInput = {
   value: number
   quality?: string | null
   source?: $Enums.DataSource
+  importBatchId?: string | null
   createdAt?: Date | string
   building: Prisma.BuildingCreateNestedOneWithoutLiveDataInput
   device?: Prisma.DeviceCreateNestedOneWithoutLiveDataInput
@@ -391,6 +404,7 @@ export type LiveDataUncheckedCreateInput = {
   value: number
   quality?: string | null
   source?: $Enums.DataSource
+  importBatchId?: string | null
   createdAt?: Date | string
 }
 
@@ -402,6 +416,7 @@ export type LiveDataUpdateInput = {
   value?: Prisma.FloatFieldUpdateOperationsInput | number
   quality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   building?: Prisma.BuildingUpdateOneRequiredWithoutLiveDataNestedInput
   device?: Prisma.DeviceUpdateOneWithoutLiveDataNestedInput
@@ -421,6 +436,7 @@ export type LiveDataUncheckedUpdateInput = {
   value?: Prisma.FloatFieldUpdateOperationsInput | number
   quality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -436,6 +452,7 @@ export type LiveDataCreateManyInput = {
   value: number
   quality?: string | null
   source?: $Enums.DataSource
+  importBatchId?: string | null
   createdAt?: Date | string
 }
 
@@ -447,6 +464,7 @@ export type LiveDataUpdateManyMutationInput = {
   value?: Prisma.FloatFieldUpdateOperationsInput | number
   quality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -462,6 +480,7 @@ export type LiveDataUncheckedUpdateManyInput = {
   value?: Prisma.FloatFieldUpdateOperationsInput | number
   quality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -493,6 +512,7 @@ export type LiveDataCountOrderByAggregateInput = {
   value?: Prisma.SortOrder
   quality?: Prisma.SortOrder
   source?: Prisma.SortOrder
+  importBatchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -513,6 +533,7 @@ export type LiveDataMaxOrderByAggregateInput = {
   value?: Prisma.SortOrder
   quality?: Prisma.SortOrder
   source?: Prisma.SortOrder
+  importBatchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -528,6 +549,7 @@ export type LiveDataMinOrderByAggregateInput = {
   value?: Prisma.SortOrder
   quality?: Prisma.SortOrder
   source?: Prisma.SortOrder
+  importBatchId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -712,6 +734,7 @@ export type LiveDataCreateWithoutBuildingInput = {
   value: number
   quality?: string | null
   source?: $Enums.DataSource
+  importBatchId?: string | null
   createdAt?: Date | string
   device?: Prisma.DeviceCreateNestedOneWithoutLiveDataInput
   equipment?: Prisma.EquipmentCreateNestedOneWithoutLiveDataInput
@@ -729,6 +752,7 @@ export type LiveDataUncheckedCreateWithoutBuildingInput = {
   value: number
   quality?: string | null
   source?: $Enums.DataSource
+  importBatchId?: string | null
   createdAt?: Date | string
 }
 
@@ -773,6 +797,7 @@ export type LiveDataScalarWhereInput = {
   value?: Prisma.FloatFilter<"LiveData"> | number
   quality?: Prisma.StringNullableFilter<"LiveData"> | string | null
   source?: Prisma.EnumDataSourceFilter<"LiveData"> | $Enums.DataSource
+  importBatchId?: Prisma.StringNullableFilter<"LiveData"> | string | null
   createdAt?: Prisma.DateTimeFilter<"LiveData"> | Date | string
 }
 
@@ -784,6 +809,7 @@ export type LiveDataCreateWithoutDeviceInput = {
   value: number
   quality?: string | null
   source?: $Enums.DataSource
+  importBatchId?: string | null
   createdAt?: Date | string
   building: Prisma.BuildingCreateNestedOneWithoutLiveDataInput
   equipment?: Prisma.EquipmentCreateNestedOneWithoutLiveDataInput
@@ -801,6 +827,7 @@ export type LiveDataUncheckedCreateWithoutDeviceInput = {
   value: number
   quality?: string | null
   source?: $Enums.DataSource
+  importBatchId?: string | null
   createdAt?: Date | string
 }
 
@@ -838,6 +865,7 @@ export type LiveDataCreateWithoutEquipmentInput = {
   value: number
   quality?: string | null
   source?: $Enums.DataSource
+  importBatchId?: string | null
   createdAt?: Date | string
   building: Prisma.BuildingCreateNestedOneWithoutLiveDataInput
   device?: Prisma.DeviceCreateNestedOneWithoutLiveDataInput
@@ -855,6 +883,7 @@ export type LiveDataUncheckedCreateWithoutEquipmentInput = {
   value: number
   quality?: string | null
   source?: $Enums.DataSource
+  importBatchId?: string | null
   createdAt?: Date | string
 }
 
@@ -892,6 +921,7 @@ export type LiveDataCreateWithoutParameterInput = {
   value: number
   quality?: string | null
   source?: $Enums.DataSource
+  importBatchId?: string | null
   createdAt?: Date | string
   building: Prisma.BuildingCreateNestedOneWithoutLiveDataInput
   device?: Prisma.DeviceCreateNestedOneWithoutLiveDataInput
@@ -909,6 +939,7 @@ export type LiveDataUncheckedCreateWithoutParameterInput = {
   value: number
   quality?: string | null
   source?: $Enums.DataSource
+  importBatchId?: string | null
   createdAt?: Date | string
 }
 
@@ -949,6 +980,7 @@ export type LiveDataCreateManyBuildingInput = {
   value: number
   quality?: string | null
   source?: $Enums.DataSource
+  importBatchId?: string | null
   createdAt?: Date | string
 }
 
@@ -960,6 +992,7 @@ export type LiveDataUpdateWithoutBuildingInput = {
   value?: Prisma.FloatFieldUpdateOperationsInput | number
   quality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   device?: Prisma.DeviceUpdateOneWithoutLiveDataNestedInput
   equipment?: Prisma.EquipmentUpdateOneWithoutLiveDataNestedInput
@@ -977,6 +1010,7 @@ export type LiveDataUncheckedUpdateWithoutBuildingInput = {
   value?: Prisma.FloatFieldUpdateOperationsInput | number
   quality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -991,6 +1025,7 @@ export type LiveDataUncheckedUpdateManyWithoutBuildingInput = {
   value?: Prisma.FloatFieldUpdateOperationsInput | number
   quality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1005,6 +1040,7 @@ export type LiveDataCreateManyDeviceInput = {
   value: number
   quality?: string | null
   source?: $Enums.DataSource
+  importBatchId?: string | null
   createdAt?: Date | string
 }
 
@@ -1016,6 +1052,7 @@ export type LiveDataUpdateWithoutDeviceInput = {
   value?: Prisma.FloatFieldUpdateOperationsInput | number
   quality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   building?: Prisma.BuildingUpdateOneRequiredWithoutLiveDataNestedInput
   equipment?: Prisma.EquipmentUpdateOneWithoutLiveDataNestedInput
@@ -1033,6 +1070,7 @@ export type LiveDataUncheckedUpdateWithoutDeviceInput = {
   value?: Prisma.FloatFieldUpdateOperationsInput | number
   quality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1047,6 +1085,7 @@ export type LiveDataUncheckedUpdateManyWithoutDeviceInput = {
   value?: Prisma.FloatFieldUpdateOperationsInput | number
   quality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1061,6 +1100,7 @@ export type LiveDataCreateManyEquipmentInput = {
   value: number
   quality?: string | null
   source?: $Enums.DataSource
+  importBatchId?: string | null
   createdAt?: Date | string
 }
 
@@ -1072,6 +1112,7 @@ export type LiveDataUpdateWithoutEquipmentInput = {
   value?: Prisma.FloatFieldUpdateOperationsInput | number
   quality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   building?: Prisma.BuildingUpdateOneRequiredWithoutLiveDataNestedInput
   device?: Prisma.DeviceUpdateOneWithoutLiveDataNestedInput
@@ -1089,6 +1130,7 @@ export type LiveDataUncheckedUpdateWithoutEquipmentInput = {
   value?: Prisma.FloatFieldUpdateOperationsInput | number
   quality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1103,6 +1145,7 @@ export type LiveDataUncheckedUpdateManyWithoutEquipmentInput = {
   value?: Prisma.FloatFieldUpdateOperationsInput | number
   quality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1117,6 +1160,7 @@ export type LiveDataCreateManyParameterInput = {
   value: number
   quality?: string | null
   source?: $Enums.DataSource
+  importBatchId?: string | null
   createdAt?: Date | string
 }
 
@@ -1128,6 +1172,7 @@ export type LiveDataUpdateWithoutParameterInput = {
   value?: Prisma.FloatFieldUpdateOperationsInput | number
   quality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   building?: Prisma.BuildingUpdateOneRequiredWithoutLiveDataNestedInput
   device?: Prisma.DeviceUpdateOneWithoutLiveDataNestedInput
@@ -1145,6 +1190,7 @@ export type LiveDataUncheckedUpdateWithoutParameterInput = {
   value?: Prisma.FloatFieldUpdateOperationsInput | number
   quality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1159,6 +1205,7 @@ export type LiveDataUncheckedUpdateManyWithoutParameterInput = {
   value?: Prisma.FloatFieldUpdateOperationsInput | number
   quality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   source?: Prisma.EnumDataSourceFieldUpdateOperationsInput | $Enums.DataSource
+  importBatchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1176,6 +1223,7 @@ export type LiveDataSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   value?: boolean
   quality?: boolean
   source?: boolean
+  importBatchId?: boolean
   createdAt?: boolean
   building?: boolean | Prisma.BuildingDefaultArgs<ExtArgs>
   device?: boolean | Prisma.LiveData$deviceArgs<ExtArgs>
@@ -1195,6 +1243,7 @@ export type LiveDataSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   value?: boolean
   quality?: boolean
   source?: boolean
+  importBatchId?: boolean
   createdAt?: boolean
   building?: boolean | Prisma.BuildingDefaultArgs<ExtArgs>
   device?: boolean | Prisma.LiveData$deviceArgs<ExtArgs>
@@ -1214,6 +1263,7 @@ export type LiveDataSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   value?: boolean
   quality?: boolean
   source?: boolean
+  importBatchId?: boolean
   createdAt?: boolean
   building?: boolean | Prisma.BuildingDefaultArgs<ExtArgs>
   device?: boolean | Prisma.LiveData$deviceArgs<ExtArgs>
@@ -1233,10 +1283,11 @@ export type LiveDataSelectScalar = {
   value?: boolean
   quality?: boolean
   source?: boolean
+  importBatchId?: boolean
   createdAt?: boolean
 }
 
-export type LiveDataOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "buildingId" | "entityType" | "entityId" | "deviceId" | "equipmentId" | "parameterId" | "recordedAt" | "value" | "quality" | "source" | "createdAt", ExtArgs["result"]["liveData"]>
+export type LiveDataOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "buildingId" | "entityType" | "entityId" | "deviceId" | "equipmentId" | "parameterId" | "recordedAt" | "value" | "quality" | "source" | "importBatchId" | "createdAt", ExtArgs["result"]["liveData"]>
 export type LiveDataInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   building?: boolean | Prisma.BuildingDefaultArgs<ExtArgs>
   device?: boolean | Prisma.LiveData$deviceArgs<ExtArgs>
@@ -1282,6 +1333,10 @@ export type $LiveDataPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
      * API (gateway) or DIGITAL_TWIN
      */
     source: $Enums.DataSource
+    /**
+     * Set when the row came from a CSV gap-fill import (so the import can be undone).
+     */
+    importBatchId: string | null
     createdAt: Date
   }, ExtArgs["result"]["liveData"]>
   composites: {}
@@ -1721,6 +1776,7 @@ export interface LiveDataFieldRefs {
   readonly value: Prisma.FieldRef<"LiveData", 'Float'>
   readonly quality: Prisma.FieldRef<"LiveData", 'String'>
   readonly source: Prisma.FieldRef<"LiveData", 'DataSource'>
+  readonly importBatchId: Prisma.FieldRef<"LiveData", 'String'>
   readonly createdAt: Prisma.FieldRef<"LiveData", 'DateTime'>
 }
     

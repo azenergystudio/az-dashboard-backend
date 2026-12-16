@@ -46,6 +46,7 @@ export type DeviceMinAggregateOutputType = {
   ipAddress: string | null
   deviceTypeId: string | null
   roomId: string | null
+  parentDeviceId: string | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -63,6 +64,7 @@ export type DeviceMaxAggregateOutputType = {
   ipAddress: string | null
   deviceTypeId: string | null
   roomId: string | null
+  parentDeviceId: string | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -80,6 +82,7 @@ export type DeviceCountAggregateOutputType = {
   ipAddress: number
   deviceTypeId: number
   roomId: number
+  parentDeviceId: number
   isActive: number
   createdAt: number
   updatedAt: number
@@ -107,6 +110,7 @@ export type DeviceMinAggregateInputType = {
   ipAddress?: true
   deviceTypeId?: true
   roomId?: true
+  parentDeviceId?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -124,6 +128,7 @@ export type DeviceMaxAggregateInputType = {
   ipAddress?: true
   deviceTypeId?: true
   roomId?: true
+  parentDeviceId?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -141,6 +146,7 @@ export type DeviceCountAggregateInputType = {
   ipAddress?: true
   deviceTypeId?: true
   roomId?: true
+  parentDeviceId?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -245,6 +251,7 @@ export type DeviceGroupByOutputType = {
   ipAddress: string | null
   deviceTypeId: string
   roomId: string
+  parentDeviceId: string | null
   isActive: boolean
   createdAt: Date
   updatedAt: Date
@@ -285,6 +292,7 @@ export type DeviceWhereInput = {
   ipAddress?: Prisma.StringNullableFilter<"Device"> | string | null
   deviceTypeId?: Prisma.StringFilter<"Device"> | string
   roomId?: Prisma.StringFilter<"Device"> | string
+  parentDeviceId?: Prisma.StringNullableFilter<"Device"> | string | null
   isActive?: Prisma.BoolFilter<"Device"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Device"> | Date | string
@@ -292,10 +300,14 @@ export type DeviceWhereInput = {
   room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
   equipment?: Prisma.EquipmentDeviceListRelationFilter
   connectedRooms?: Prisma.DeviceRoomMappingListRelationFilter
+  parentDevice?: Prisma.XOR<Prisma.DeviceNullableScalarRelationFilter, Prisma.DeviceWhereInput> | null
+  childDevices?: Prisma.DeviceListRelationFilter
   predictedData?: Prisma.PredictedDataListRelationFilter
   liveData?: Prisma.LiveDataListRelationFilter
   parameters?: Prisma.AssetParameterListRelationFilter
+  sourcedParameters?: Prisma.AssetParameterListRelationFilter
   latestValues?: Prisma.LatestValueListRelationFilter
+  utilityBills?: Prisma.UtilityBillListRelationFilter
 }
 
 export type DeviceOrderByWithRelationInput = {
@@ -310,6 +322,7 @@ export type DeviceOrderByWithRelationInput = {
   ipAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   deviceTypeId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
+  parentDeviceId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -317,10 +330,14 @@ export type DeviceOrderByWithRelationInput = {
   room?: Prisma.RoomOrderByWithRelationInput
   equipment?: Prisma.EquipmentDeviceOrderByRelationAggregateInput
   connectedRooms?: Prisma.DeviceRoomMappingOrderByRelationAggregateInput
+  parentDevice?: Prisma.DeviceOrderByWithRelationInput
+  childDevices?: Prisma.DeviceOrderByRelationAggregateInput
   predictedData?: Prisma.PredictedDataOrderByRelationAggregateInput
   liveData?: Prisma.LiveDataOrderByRelationAggregateInput
   parameters?: Prisma.AssetParameterOrderByRelationAggregateInput
+  sourcedParameters?: Prisma.AssetParameterOrderByRelationAggregateInput
   latestValues?: Prisma.LatestValueOrderByRelationAggregateInput
+  utilityBills?: Prisma.UtilityBillOrderByRelationAggregateInput
 }
 
 export type DeviceWhereUniqueInput = Prisma.AtLeast<{
@@ -338,6 +355,7 @@ export type DeviceWhereUniqueInput = Prisma.AtLeast<{
   ipAddress?: Prisma.StringNullableFilter<"Device"> | string | null
   deviceTypeId?: Prisma.StringFilter<"Device"> | string
   roomId?: Prisma.StringFilter<"Device"> | string
+  parentDeviceId?: Prisma.StringNullableFilter<"Device"> | string | null
   isActive?: Prisma.BoolFilter<"Device"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Device"> | Date | string
@@ -345,10 +363,14 @@ export type DeviceWhereUniqueInput = Prisma.AtLeast<{
   room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
   equipment?: Prisma.EquipmentDeviceListRelationFilter
   connectedRooms?: Prisma.DeviceRoomMappingListRelationFilter
+  parentDevice?: Prisma.XOR<Prisma.DeviceNullableScalarRelationFilter, Prisma.DeviceWhereInput> | null
+  childDevices?: Prisma.DeviceListRelationFilter
   predictedData?: Prisma.PredictedDataListRelationFilter
   liveData?: Prisma.LiveDataListRelationFilter
   parameters?: Prisma.AssetParameterListRelationFilter
+  sourcedParameters?: Prisma.AssetParameterListRelationFilter
   latestValues?: Prisma.LatestValueListRelationFilter
+  utilityBills?: Prisma.UtilityBillListRelationFilter
 }, "id" | "seqNo" | "serialNumber">
 
 export type DeviceOrderByWithAggregationInput = {
@@ -363,6 +385,7 @@ export type DeviceOrderByWithAggregationInput = {
   ipAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   deviceTypeId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
+  parentDeviceId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -388,6 +411,7 @@ export type DeviceScalarWhereWithAggregatesInput = {
   ipAddress?: Prisma.StringNullableWithAggregatesFilter<"Device"> | string | null
   deviceTypeId?: Prisma.StringWithAggregatesFilter<"Device"> | string
   roomId?: Prisma.StringWithAggregatesFilter<"Device"> | string
+  parentDeviceId?: Prisma.StringNullableWithAggregatesFilter<"Device"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Device"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Device"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Device"> | Date | string
@@ -410,10 +434,14 @@ export type DeviceCreateInput = {
   room: Prisma.RoomCreateNestedOneWithoutDevicesInput
   equipment?: Prisma.EquipmentDeviceCreateNestedManyWithoutDeviceInput
   connectedRooms?: Prisma.DeviceRoomMappingCreateNestedManyWithoutDeviceInput
+  parentDevice?: Prisma.DeviceCreateNestedOneWithoutChildDevicesInput
+  childDevices?: Prisma.DeviceCreateNestedManyWithoutParentDeviceInput
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutDeviceInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutDeviceInput
   parameters?: Prisma.AssetParameterCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterCreateNestedManyWithoutSourceDeviceInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateInput = {
@@ -428,15 +456,19 @@ export type DeviceUncheckedCreateInput = {
   ipAddress?: string | null
   deviceTypeId: string
   roomId: string
+  parentDeviceId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   equipment?: Prisma.EquipmentDeviceUncheckedCreateNestedManyWithoutDeviceInput
   connectedRooms?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutDeviceInput
+  childDevices?: Prisma.DeviceUncheckedCreateNestedManyWithoutParentDeviceInput
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutDeviceInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutDeviceInput
   parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutSourceDeviceInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUpdateInput = {
@@ -456,10 +488,14 @@ export type DeviceUpdateInput = {
   room?: Prisma.RoomUpdateOneRequiredWithoutDevicesNestedInput
   equipment?: Prisma.EquipmentDeviceUpdateManyWithoutDeviceNestedInput
   connectedRooms?: Prisma.DeviceRoomMappingUpdateManyWithoutDeviceNestedInput
+  parentDevice?: Prisma.DeviceUpdateOneWithoutChildDevicesNestedInput
+  childDevices?: Prisma.DeviceUpdateManyWithoutParentDeviceNestedInput
   predictedData?: Prisma.PredictedDataUpdateManyWithoutDeviceNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutDeviceNestedInput
   parameters?: Prisma.AssetParameterUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUpdateManyWithoutSourceDeviceNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateInput = {
@@ -474,15 +510,19 @@ export type DeviceUncheckedUpdateInput = {
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   equipment?: Prisma.EquipmentDeviceUncheckedUpdateManyWithoutDeviceNestedInput
   connectedRooms?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutDeviceNestedInput
+  childDevices?: Prisma.DeviceUncheckedUpdateManyWithoutParentDeviceNestedInput
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutDeviceNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutDeviceNestedInput
   parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutSourceDeviceNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceCreateManyInput = {
@@ -497,6 +537,7 @@ export type DeviceCreateManyInput = {
   ipAddress?: string | null
   deviceTypeId: string
   roomId: string
+  parentDeviceId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -529,6 +570,7 @@ export type DeviceUncheckedUpdateManyInput = {
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -544,6 +586,11 @@ export type DeviceOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type DeviceNullableScalarRelationFilter = {
+  is?: Prisma.DeviceWhereInput | null
+  isNot?: Prisma.DeviceWhereInput | null
+}
+
 export type DeviceCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   seqNo?: Prisma.SortOrder
@@ -556,6 +603,7 @@ export type DeviceCountOrderByAggregateInput = {
   ipAddress?: Prisma.SortOrder
   deviceTypeId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
+  parentDeviceId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -577,6 +625,7 @@ export type DeviceMaxOrderByAggregateInput = {
   ipAddress?: Prisma.SortOrder
   deviceTypeId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
+  parentDeviceId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -594,6 +643,7 @@ export type DeviceMinOrderByAggregateInput = {
   ipAddress?: Prisma.SortOrder
   deviceTypeId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
+  parentDeviceId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -606,11 +656,6 @@ export type DeviceSumOrderByAggregateInput = {
 export type DeviceScalarRelationFilter = {
   is?: Prisma.DeviceWhereInput
   isNot?: Prisma.DeviceWhereInput
-}
-
-export type DeviceNullableScalarRelationFilter = {
-  is?: Prisma.DeviceWhereInput | null
-  isNot?: Prisma.DeviceWhereInput | null
 }
 
 export type DeviceCreateNestedManyWithoutRoomInput = {
@@ -697,6 +742,64 @@ export type DeviceUncheckedUpdateManyWithoutDeviceTypeNestedInput = {
   deleteMany?: Prisma.DeviceScalarWhereInput | Prisma.DeviceScalarWhereInput[]
 }
 
+export type DeviceCreateNestedOneWithoutChildDevicesInput = {
+  create?: Prisma.XOR<Prisma.DeviceCreateWithoutChildDevicesInput, Prisma.DeviceUncheckedCreateWithoutChildDevicesInput>
+  connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutChildDevicesInput
+  connect?: Prisma.DeviceWhereUniqueInput
+}
+
+export type DeviceCreateNestedManyWithoutParentDeviceInput = {
+  create?: Prisma.XOR<Prisma.DeviceCreateWithoutParentDeviceInput, Prisma.DeviceUncheckedCreateWithoutParentDeviceInput> | Prisma.DeviceCreateWithoutParentDeviceInput[] | Prisma.DeviceUncheckedCreateWithoutParentDeviceInput[]
+  connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutParentDeviceInput | Prisma.DeviceCreateOrConnectWithoutParentDeviceInput[]
+  createMany?: Prisma.DeviceCreateManyParentDeviceInputEnvelope
+  connect?: Prisma.DeviceWhereUniqueInput | Prisma.DeviceWhereUniqueInput[]
+}
+
+export type DeviceUncheckedCreateNestedManyWithoutParentDeviceInput = {
+  create?: Prisma.XOR<Prisma.DeviceCreateWithoutParentDeviceInput, Prisma.DeviceUncheckedCreateWithoutParentDeviceInput> | Prisma.DeviceCreateWithoutParentDeviceInput[] | Prisma.DeviceUncheckedCreateWithoutParentDeviceInput[]
+  connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutParentDeviceInput | Prisma.DeviceCreateOrConnectWithoutParentDeviceInput[]
+  createMany?: Prisma.DeviceCreateManyParentDeviceInputEnvelope
+  connect?: Prisma.DeviceWhereUniqueInput | Prisma.DeviceWhereUniqueInput[]
+}
+
+export type DeviceUpdateOneWithoutChildDevicesNestedInput = {
+  create?: Prisma.XOR<Prisma.DeviceCreateWithoutChildDevicesInput, Prisma.DeviceUncheckedCreateWithoutChildDevicesInput>
+  connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutChildDevicesInput
+  upsert?: Prisma.DeviceUpsertWithoutChildDevicesInput
+  disconnect?: Prisma.DeviceWhereInput | boolean
+  delete?: Prisma.DeviceWhereInput | boolean
+  connect?: Prisma.DeviceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DeviceUpdateToOneWithWhereWithoutChildDevicesInput, Prisma.DeviceUpdateWithoutChildDevicesInput>, Prisma.DeviceUncheckedUpdateWithoutChildDevicesInput>
+}
+
+export type DeviceUpdateManyWithoutParentDeviceNestedInput = {
+  create?: Prisma.XOR<Prisma.DeviceCreateWithoutParentDeviceInput, Prisma.DeviceUncheckedCreateWithoutParentDeviceInput> | Prisma.DeviceCreateWithoutParentDeviceInput[] | Prisma.DeviceUncheckedCreateWithoutParentDeviceInput[]
+  connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutParentDeviceInput | Prisma.DeviceCreateOrConnectWithoutParentDeviceInput[]
+  upsert?: Prisma.DeviceUpsertWithWhereUniqueWithoutParentDeviceInput | Prisma.DeviceUpsertWithWhereUniqueWithoutParentDeviceInput[]
+  createMany?: Prisma.DeviceCreateManyParentDeviceInputEnvelope
+  set?: Prisma.DeviceWhereUniqueInput | Prisma.DeviceWhereUniqueInput[]
+  disconnect?: Prisma.DeviceWhereUniqueInput | Prisma.DeviceWhereUniqueInput[]
+  delete?: Prisma.DeviceWhereUniqueInput | Prisma.DeviceWhereUniqueInput[]
+  connect?: Prisma.DeviceWhereUniqueInput | Prisma.DeviceWhereUniqueInput[]
+  update?: Prisma.DeviceUpdateWithWhereUniqueWithoutParentDeviceInput | Prisma.DeviceUpdateWithWhereUniqueWithoutParentDeviceInput[]
+  updateMany?: Prisma.DeviceUpdateManyWithWhereWithoutParentDeviceInput | Prisma.DeviceUpdateManyWithWhereWithoutParentDeviceInput[]
+  deleteMany?: Prisma.DeviceScalarWhereInput | Prisma.DeviceScalarWhereInput[]
+}
+
+export type DeviceUncheckedUpdateManyWithoutParentDeviceNestedInput = {
+  create?: Prisma.XOR<Prisma.DeviceCreateWithoutParentDeviceInput, Prisma.DeviceUncheckedCreateWithoutParentDeviceInput> | Prisma.DeviceCreateWithoutParentDeviceInput[] | Prisma.DeviceUncheckedCreateWithoutParentDeviceInput[]
+  connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutParentDeviceInput | Prisma.DeviceCreateOrConnectWithoutParentDeviceInput[]
+  upsert?: Prisma.DeviceUpsertWithWhereUniqueWithoutParentDeviceInput | Prisma.DeviceUpsertWithWhereUniqueWithoutParentDeviceInput[]
+  createMany?: Prisma.DeviceCreateManyParentDeviceInputEnvelope
+  set?: Prisma.DeviceWhereUniqueInput | Prisma.DeviceWhereUniqueInput[]
+  disconnect?: Prisma.DeviceWhereUniqueInput | Prisma.DeviceWhereUniqueInput[]
+  delete?: Prisma.DeviceWhereUniqueInput | Prisma.DeviceWhereUniqueInput[]
+  connect?: Prisma.DeviceWhereUniqueInput | Prisma.DeviceWhereUniqueInput[]
+  update?: Prisma.DeviceUpdateWithWhereUniqueWithoutParentDeviceInput | Prisma.DeviceUpdateWithWhereUniqueWithoutParentDeviceInput[]
+  updateMany?: Prisma.DeviceUpdateManyWithWhereWithoutParentDeviceInput | Prisma.DeviceUpdateManyWithWhereWithoutParentDeviceInput[]
+  deleteMany?: Prisma.DeviceScalarWhereInput | Prisma.DeviceScalarWhereInput[]
+}
+
 export type DeviceCreateNestedOneWithoutConnectedRoomsInput = {
   create?: Prisma.XOR<Prisma.DeviceCreateWithoutConnectedRoomsInput, Prisma.DeviceUncheckedCreateWithoutConnectedRoomsInput>
   connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutConnectedRoomsInput
@@ -763,6 +866,12 @@ export type DeviceCreateNestedOneWithoutParametersInput = {
   connect?: Prisma.DeviceWhereUniqueInput
 }
 
+export type DeviceCreateNestedOneWithoutSourcedParametersInput = {
+  create?: Prisma.XOR<Prisma.DeviceCreateWithoutSourcedParametersInput, Prisma.DeviceUncheckedCreateWithoutSourcedParametersInput>
+  connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutSourcedParametersInput
+  connect?: Prisma.DeviceWhereUniqueInput
+}
+
 export type DeviceUpdateOneWithoutParametersNestedInput = {
   create?: Prisma.XOR<Prisma.DeviceCreateWithoutParametersInput, Prisma.DeviceUncheckedCreateWithoutParametersInput>
   connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutParametersInput
@@ -771,6 +880,16 @@ export type DeviceUpdateOneWithoutParametersNestedInput = {
   delete?: Prisma.DeviceWhereInput | boolean
   connect?: Prisma.DeviceWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.DeviceUpdateToOneWithWhereWithoutParametersInput, Prisma.DeviceUpdateWithoutParametersInput>, Prisma.DeviceUncheckedUpdateWithoutParametersInput>
+}
+
+export type DeviceUpdateOneWithoutSourcedParametersNestedInput = {
+  create?: Prisma.XOR<Prisma.DeviceCreateWithoutSourcedParametersInput, Prisma.DeviceUncheckedCreateWithoutSourcedParametersInput>
+  connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutSourcedParametersInput
+  upsert?: Prisma.DeviceUpsertWithoutSourcedParametersInput
+  disconnect?: Prisma.DeviceWhereInput | boolean
+  delete?: Prisma.DeviceWhereInput | boolean
+  connect?: Prisma.DeviceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DeviceUpdateToOneWithWhereWithoutSourcedParametersInput, Prisma.DeviceUpdateWithoutSourcedParametersInput>, Prisma.DeviceUncheckedUpdateWithoutSourcedParametersInput>
 }
 
 export type DeviceCreateNestedOneWithoutLatestValuesInput = {
@@ -789,6 +908,22 @@ export type DeviceUpdateOneWithoutLatestValuesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DeviceUpdateToOneWithWhereWithoutLatestValuesInput, Prisma.DeviceUpdateWithoutLatestValuesInput>, Prisma.DeviceUncheckedUpdateWithoutLatestValuesInput>
 }
 
+export type DeviceCreateNestedOneWithoutUtilityBillsInput = {
+  create?: Prisma.XOR<Prisma.DeviceCreateWithoutUtilityBillsInput, Prisma.DeviceUncheckedCreateWithoutUtilityBillsInput>
+  connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutUtilityBillsInput
+  connect?: Prisma.DeviceWhereUniqueInput
+}
+
+export type DeviceUpdateOneWithoutUtilityBillsNestedInput = {
+  create?: Prisma.XOR<Prisma.DeviceCreateWithoutUtilityBillsInput, Prisma.DeviceUncheckedCreateWithoutUtilityBillsInput>
+  connectOrCreate?: Prisma.DeviceCreateOrConnectWithoutUtilityBillsInput
+  upsert?: Prisma.DeviceUpsertWithoutUtilityBillsInput
+  disconnect?: Prisma.DeviceWhereInput | boolean
+  delete?: Prisma.DeviceWhereInput | boolean
+  connect?: Prisma.DeviceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DeviceUpdateToOneWithWhereWithoutUtilityBillsInput, Prisma.DeviceUpdateWithoutUtilityBillsInput>, Prisma.DeviceUncheckedUpdateWithoutUtilityBillsInput>
+}
+
 export type DeviceCreateWithoutRoomInput = {
   id?: string
   seqNo: number
@@ -805,10 +940,14 @@ export type DeviceCreateWithoutRoomInput = {
   deviceType: Prisma.DeviceTypeCreateNestedOneWithoutDevicesInput
   equipment?: Prisma.EquipmentDeviceCreateNestedManyWithoutDeviceInput
   connectedRooms?: Prisma.DeviceRoomMappingCreateNestedManyWithoutDeviceInput
+  parentDevice?: Prisma.DeviceCreateNestedOneWithoutChildDevicesInput
+  childDevices?: Prisma.DeviceCreateNestedManyWithoutParentDeviceInput
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutDeviceInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutDeviceInput
   parameters?: Prisma.AssetParameterCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterCreateNestedManyWithoutSourceDeviceInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutRoomInput = {
@@ -822,15 +961,19 @@ export type DeviceUncheckedCreateWithoutRoomInput = {
   protocol?: string | null
   ipAddress?: string | null
   deviceTypeId: string
+  parentDeviceId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   equipment?: Prisma.EquipmentDeviceUncheckedCreateNestedManyWithoutDeviceInput
   connectedRooms?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutDeviceInput
+  childDevices?: Prisma.DeviceUncheckedCreateNestedManyWithoutParentDeviceInput
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutDeviceInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutDeviceInput
   parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutSourceDeviceInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutRoomInput = {
@@ -874,6 +1017,7 @@ export type DeviceScalarWhereInput = {
   ipAddress?: Prisma.StringNullableFilter<"Device"> | string | null
   deviceTypeId?: Prisma.StringFilter<"Device"> | string
   roomId?: Prisma.StringFilter<"Device"> | string
+  parentDeviceId?: Prisma.StringNullableFilter<"Device"> | string | null
   isActive?: Prisma.BoolFilter<"Device"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Device"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Device"> | Date | string
@@ -895,10 +1039,14 @@ export type DeviceCreateWithoutDeviceTypeInput = {
   room: Prisma.RoomCreateNestedOneWithoutDevicesInput
   equipment?: Prisma.EquipmentDeviceCreateNestedManyWithoutDeviceInput
   connectedRooms?: Prisma.DeviceRoomMappingCreateNestedManyWithoutDeviceInput
+  parentDevice?: Prisma.DeviceCreateNestedOneWithoutChildDevicesInput
+  childDevices?: Prisma.DeviceCreateNestedManyWithoutParentDeviceInput
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutDeviceInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutDeviceInput
   parameters?: Prisma.AssetParameterCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterCreateNestedManyWithoutSourceDeviceInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutDeviceTypeInput = {
@@ -912,15 +1060,19 @@ export type DeviceUncheckedCreateWithoutDeviceTypeInput = {
   protocol?: string | null
   ipAddress?: string | null
   roomId: string
+  parentDeviceId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   equipment?: Prisma.EquipmentDeviceUncheckedCreateNestedManyWithoutDeviceInput
   connectedRooms?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutDeviceInput
+  childDevices?: Prisma.DeviceUncheckedCreateNestedManyWithoutParentDeviceInput
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutDeviceInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutDeviceInput
   parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutSourceDeviceInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutDeviceTypeInput = {
@@ -949,6 +1101,204 @@ export type DeviceUpdateManyWithWhereWithoutDeviceTypeInput = {
   data: Prisma.XOR<Prisma.DeviceUpdateManyMutationInput, Prisma.DeviceUncheckedUpdateManyWithoutDeviceTypeInput>
 }
 
+export type DeviceCreateWithoutChildDevicesInput = {
+  id?: string
+  seqNo: number
+  tag: string
+  name?: string | null
+  manufacturer?: string | null
+  model?: string | null
+  serialNumber?: string | null
+  protocol?: string | null
+  ipAddress?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deviceType: Prisma.DeviceTypeCreateNestedOneWithoutDevicesInput
+  room: Prisma.RoomCreateNestedOneWithoutDevicesInput
+  equipment?: Prisma.EquipmentDeviceCreateNestedManyWithoutDeviceInput
+  connectedRooms?: Prisma.DeviceRoomMappingCreateNestedManyWithoutDeviceInput
+  parentDevice?: Prisma.DeviceCreateNestedOneWithoutChildDevicesInput
+  predictedData?: Prisma.PredictedDataCreateNestedManyWithoutDeviceInput
+  liveData?: Prisma.LiveDataCreateNestedManyWithoutDeviceInput
+  parameters?: Prisma.AssetParameterCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterCreateNestedManyWithoutSourceDeviceInput
+  latestValues?: Prisma.LatestValueCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutDeviceInput
+}
+
+export type DeviceUncheckedCreateWithoutChildDevicesInput = {
+  id?: string
+  seqNo: number
+  tag: string
+  name?: string | null
+  manufacturer?: string | null
+  model?: string | null
+  serialNumber?: string | null
+  protocol?: string | null
+  ipAddress?: string | null
+  deviceTypeId: string
+  roomId: string
+  parentDeviceId?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  equipment?: Prisma.EquipmentDeviceUncheckedCreateNestedManyWithoutDeviceInput
+  connectedRooms?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutDeviceInput
+  predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutDeviceInput
+  liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutDeviceInput
+  parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutSourceDeviceInput
+  latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutDeviceInput
+}
+
+export type DeviceCreateOrConnectWithoutChildDevicesInput = {
+  where: Prisma.DeviceWhereUniqueInput
+  create: Prisma.XOR<Prisma.DeviceCreateWithoutChildDevicesInput, Prisma.DeviceUncheckedCreateWithoutChildDevicesInput>
+}
+
+export type DeviceCreateWithoutParentDeviceInput = {
+  id?: string
+  seqNo: number
+  tag: string
+  name?: string | null
+  manufacturer?: string | null
+  model?: string | null
+  serialNumber?: string | null
+  protocol?: string | null
+  ipAddress?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deviceType: Prisma.DeviceTypeCreateNestedOneWithoutDevicesInput
+  room: Prisma.RoomCreateNestedOneWithoutDevicesInput
+  equipment?: Prisma.EquipmentDeviceCreateNestedManyWithoutDeviceInput
+  connectedRooms?: Prisma.DeviceRoomMappingCreateNestedManyWithoutDeviceInput
+  childDevices?: Prisma.DeviceCreateNestedManyWithoutParentDeviceInput
+  predictedData?: Prisma.PredictedDataCreateNestedManyWithoutDeviceInput
+  liveData?: Prisma.LiveDataCreateNestedManyWithoutDeviceInput
+  parameters?: Prisma.AssetParameterCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterCreateNestedManyWithoutSourceDeviceInput
+  latestValues?: Prisma.LatestValueCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutDeviceInput
+}
+
+export type DeviceUncheckedCreateWithoutParentDeviceInput = {
+  id?: string
+  seqNo: number
+  tag: string
+  name?: string | null
+  manufacturer?: string | null
+  model?: string | null
+  serialNumber?: string | null
+  protocol?: string | null
+  ipAddress?: string | null
+  deviceTypeId: string
+  roomId: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  equipment?: Prisma.EquipmentDeviceUncheckedCreateNestedManyWithoutDeviceInput
+  connectedRooms?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutDeviceInput
+  childDevices?: Prisma.DeviceUncheckedCreateNestedManyWithoutParentDeviceInput
+  predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutDeviceInput
+  liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutDeviceInput
+  parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutSourceDeviceInput
+  latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutDeviceInput
+}
+
+export type DeviceCreateOrConnectWithoutParentDeviceInput = {
+  where: Prisma.DeviceWhereUniqueInput
+  create: Prisma.XOR<Prisma.DeviceCreateWithoutParentDeviceInput, Prisma.DeviceUncheckedCreateWithoutParentDeviceInput>
+}
+
+export type DeviceCreateManyParentDeviceInputEnvelope = {
+  data: Prisma.DeviceCreateManyParentDeviceInput | Prisma.DeviceCreateManyParentDeviceInput[]
+  skipDuplicates?: boolean
+}
+
+export type DeviceUpsertWithoutChildDevicesInput = {
+  update: Prisma.XOR<Prisma.DeviceUpdateWithoutChildDevicesInput, Prisma.DeviceUncheckedUpdateWithoutChildDevicesInput>
+  create: Prisma.XOR<Prisma.DeviceCreateWithoutChildDevicesInput, Prisma.DeviceUncheckedCreateWithoutChildDevicesInput>
+  where?: Prisma.DeviceWhereInput
+}
+
+export type DeviceUpdateToOneWithWhereWithoutChildDevicesInput = {
+  where?: Prisma.DeviceWhereInput
+  data: Prisma.XOR<Prisma.DeviceUpdateWithoutChildDevicesInput, Prisma.DeviceUncheckedUpdateWithoutChildDevicesInput>
+}
+
+export type DeviceUpdateWithoutChildDevicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deviceType?: Prisma.DeviceTypeUpdateOneRequiredWithoutDevicesNestedInput
+  room?: Prisma.RoomUpdateOneRequiredWithoutDevicesNestedInput
+  equipment?: Prisma.EquipmentDeviceUpdateManyWithoutDeviceNestedInput
+  connectedRooms?: Prisma.DeviceRoomMappingUpdateManyWithoutDeviceNestedInput
+  parentDevice?: Prisma.DeviceUpdateOneWithoutChildDevicesNestedInput
+  predictedData?: Prisma.PredictedDataUpdateManyWithoutDeviceNestedInput
+  liveData?: Prisma.LiveDataUpdateManyWithoutDeviceNestedInput
+  parameters?: Prisma.AssetParameterUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUpdateManyWithoutSourceDeviceNestedInput
+  latestValues?: Prisma.LatestValueUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutDeviceNestedInput
+}
+
+export type DeviceUncheckedUpdateWithoutChildDevicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  equipment?: Prisma.EquipmentDeviceUncheckedUpdateManyWithoutDeviceNestedInput
+  connectedRooms?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutDeviceNestedInput
+  predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutDeviceNestedInput
+  liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutDeviceNestedInput
+  parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutSourceDeviceNestedInput
+  latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutDeviceNestedInput
+}
+
+export type DeviceUpsertWithWhereUniqueWithoutParentDeviceInput = {
+  where: Prisma.DeviceWhereUniqueInput
+  update: Prisma.XOR<Prisma.DeviceUpdateWithoutParentDeviceInput, Prisma.DeviceUncheckedUpdateWithoutParentDeviceInput>
+  create: Prisma.XOR<Prisma.DeviceCreateWithoutParentDeviceInput, Prisma.DeviceUncheckedCreateWithoutParentDeviceInput>
+}
+
+export type DeviceUpdateWithWhereUniqueWithoutParentDeviceInput = {
+  where: Prisma.DeviceWhereUniqueInput
+  data: Prisma.XOR<Prisma.DeviceUpdateWithoutParentDeviceInput, Prisma.DeviceUncheckedUpdateWithoutParentDeviceInput>
+}
+
+export type DeviceUpdateManyWithWhereWithoutParentDeviceInput = {
+  where: Prisma.DeviceScalarWhereInput
+  data: Prisma.XOR<Prisma.DeviceUpdateManyMutationInput, Prisma.DeviceUncheckedUpdateManyWithoutParentDeviceInput>
+}
+
 export type DeviceCreateWithoutConnectedRoomsInput = {
   id?: string
   seqNo: number
@@ -965,10 +1315,14 @@ export type DeviceCreateWithoutConnectedRoomsInput = {
   deviceType: Prisma.DeviceTypeCreateNestedOneWithoutDevicesInput
   room: Prisma.RoomCreateNestedOneWithoutDevicesInput
   equipment?: Prisma.EquipmentDeviceCreateNestedManyWithoutDeviceInput
+  parentDevice?: Prisma.DeviceCreateNestedOneWithoutChildDevicesInput
+  childDevices?: Prisma.DeviceCreateNestedManyWithoutParentDeviceInput
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutDeviceInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutDeviceInput
   parameters?: Prisma.AssetParameterCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterCreateNestedManyWithoutSourceDeviceInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutConnectedRoomsInput = {
@@ -983,14 +1337,18 @@ export type DeviceUncheckedCreateWithoutConnectedRoomsInput = {
   ipAddress?: string | null
   deviceTypeId: string
   roomId: string
+  parentDeviceId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   equipment?: Prisma.EquipmentDeviceUncheckedCreateNestedManyWithoutDeviceInput
+  childDevices?: Prisma.DeviceUncheckedCreateNestedManyWithoutParentDeviceInput
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutDeviceInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutDeviceInput
   parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutSourceDeviceInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutConnectedRoomsInput = {
@@ -1025,10 +1383,14 @@ export type DeviceUpdateWithoutConnectedRoomsInput = {
   deviceType?: Prisma.DeviceTypeUpdateOneRequiredWithoutDevicesNestedInput
   room?: Prisma.RoomUpdateOneRequiredWithoutDevicesNestedInput
   equipment?: Prisma.EquipmentDeviceUpdateManyWithoutDeviceNestedInput
+  parentDevice?: Prisma.DeviceUpdateOneWithoutChildDevicesNestedInput
+  childDevices?: Prisma.DeviceUpdateManyWithoutParentDeviceNestedInput
   predictedData?: Prisma.PredictedDataUpdateManyWithoutDeviceNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutDeviceNestedInput
   parameters?: Prisma.AssetParameterUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUpdateManyWithoutSourceDeviceNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutConnectedRoomsInput = {
@@ -1043,14 +1405,18 @@ export type DeviceUncheckedUpdateWithoutConnectedRoomsInput = {
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   equipment?: Prisma.EquipmentDeviceUncheckedUpdateManyWithoutDeviceNestedInput
+  childDevices?: Prisma.DeviceUncheckedUpdateManyWithoutParentDeviceNestedInput
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutDeviceNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutDeviceNestedInput
   parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutSourceDeviceNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceCreateWithoutEquipmentInput = {
@@ -1069,10 +1435,14 @@ export type DeviceCreateWithoutEquipmentInput = {
   deviceType: Prisma.DeviceTypeCreateNestedOneWithoutDevicesInput
   room: Prisma.RoomCreateNestedOneWithoutDevicesInput
   connectedRooms?: Prisma.DeviceRoomMappingCreateNestedManyWithoutDeviceInput
+  parentDevice?: Prisma.DeviceCreateNestedOneWithoutChildDevicesInput
+  childDevices?: Prisma.DeviceCreateNestedManyWithoutParentDeviceInput
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutDeviceInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutDeviceInput
   parameters?: Prisma.AssetParameterCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterCreateNestedManyWithoutSourceDeviceInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutEquipmentInput = {
@@ -1087,14 +1457,18 @@ export type DeviceUncheckedCreateWithoutEquipmentInput = {
   ipAddress?: string | null
   deviceTypeId: string
   roomId: string
+  parentDeviceId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   connectedRooms?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutDeviceInput
+  childDevices?: Prisma.DeviceUncheckedCreateNestedManyWithoutParentDeviceInput
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutDeviceInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutDeviceInput
   parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutSourceDeviceInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutEquipmentInput = {
@@ -1129,10 +1503,14 @@ export type DeviceUpdateWithoutEquipmentInput = {
   deviceType?: Prisma.DeviceTypeUpdateOneRequiredWithoutDevicesNestedInput
   room?: Prisma.RoomUpdateOneRequiredWithoutDevicesNestedInput
   connectedRooms?: Prisma.DeviceRoomMappingUpdateManyWithoutDeviceNestedInput
+  parentDevice?: Prisma.DeviceUpdateOneWithoutChildDevicesNestedInput
+  childDevices?: Prisma.DeviceUpdateManyWithoutParentDeviceNestedInput
   predictedData?: Prisma.PredictedDataUpdateManyWithoutDeviceNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutDeviceNestedInput
   parameters?: Prisma.AssetParameterUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUpdateManyWithoutSourceDeviceNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutEquipmentInput = {
@@ -1147,14 +1525,18 @@ export type DeviceUncheckedUpdateWithoutEquipmentInput = {
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   connectedRooms?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutDeviceNestedInput
+  childDevices?: Prisma.DeviceUncheckedUpdateManyWithoutParentDeviceNestedInput
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutDeviceNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutDeviceNestedInput
   parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutSourceDeviceNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceCreateWithoutPredictedDataInput = {
@@ -1174,9 +1556,13 @@ export type DeviceCreateWithoutPredictedDataInput = {
   room: Prisma.RoomCreateNestedOneWithoutDevicesInput
   equipment?: Prisma.EquipmentDeviceCreateNestedManyWithoutDeviceInput
   connectedRooms?: Prisma.DeviceRoomMappingCreateNestedManyWithoutDeviceInput
+  parentDevice?: Prisma.DeviceCreateNestedOneWithoutChildDevicesInput
+  childDevices?: Prisma.DeviceCreateNestedManyWithoutParentDeviceInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutDeviceInput
   parameters?: Prisma.AssetParameterCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterCreateNestedManyWithoutSourceDeviceInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutPredictedDataInput = {
@@ -1191,14 +1577,18 @@ export type DeviceUncheckedCreateWithoutPredictedDataInput = {
   ipAddress?: string | null
   deviceTypeId: string
   roomId: string
+  parentDeviceId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   equipment?: Prisma.EquipmentDeviceUncheckedCreateNestedManyWithoutDeviceInput
   connectedRooms?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutDeviceInput
+  childDevices?: Prisma.DeviceUncheckedCreateNestedManyWithoutParentDeviceInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutDeviceInput
   parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutSourceDeviceInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutPredictedDataInput = {
@@ -1234,9 +1624,13 @@ export type DeviceUpdateWithoutPredictedDataInput = {
   room?: Prisma.RoomUpdateOneRequiredWithoutDevicesNestedInput
   equipment?: Prisma.EquipmentDeviceUpdateManyWithoutDeviceNestedInput
   connectedRooms?: Prisma.DeviceRoomMappingUpdateManyWithoutDeviceNestedInput
+  parentDevice?: Prisma.DeviceUpdateOneWithoutChildDevicesNestedInput
+  childDevices?: Prisma.DeviceUpdateManyWithoutParentDeviceNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutDeviceNestedInput
   parameters?: Prisma.AssetParameterUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUpdateManyWithoutSourceDeviceNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutPredictedDataInput = {
@@ -1251,14 +1645,18 @@ export type DeviceUncheckedUpdateWithoutPredictedDataInput = {
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   equipment?: Prisma.EquipmentDeviceUncheckedUpdateManyWithoutDeviceNestedInput
   connectedRooms?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutDeviceNestedInput
+  childDevices?: Prisma.DeviceUncheckedUpdateManyWithoutParentDeviceNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutDeviceNestedInput
   parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutSourceDeviceNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceCreateWithoutLiveDataInput = {
@@ -1278,9 +1676,13 @@ export type DeviceCreateWithoutLiveDataInput = {
   room: Prisma.RoomCreateNestedOneWithoutDevicesInput
   equipment?: Prisma.EquipmentDeviceCreateNestedManyWithoutDeviceInput
   connectedRooms?: Prisma.DeviceRoomMappingCreateNestedManyWithoutDeviceInput
+  parentDevice?: Prisma.DeviceCreateNestedOneWithoutChildDevicesInput
+  childDevices?: Prisma.DeviceCreateNestedManyWithoutParentDeviceInput
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutDeviceInput
   parameters?: Prisma.AssetParameterCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterCreateNestedManyWithoutSourceDeviceInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutLiveDataInput = {
@@ -1295,14 +1697,18 @@ export type DeviceUncheckedCreateWithoutLiveDataInput = {
   ipAddress?: string | null
   deviceTypeId: string
   roomId: string
+  parentDeviceId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   equipment?: Prisma.EquipmentDeviceUncheckedCreateNestedManyWithoutDeviceInput
   connectedRooms?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutDeviceInput
+  childDevices?: Prisma.DeviceUncheckedCreateNestedManyWithoutParentDeviceInput
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutDeviceInput
   parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutSourceDeviceInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutLiveDataInput = {
@@ -1338,9 +1744,13 @@ export type DeviceUpdateWithoutLiveDataInput = {
   room?: Prisma.RoomUpdateOneRequiredWithoutDevicesNestedInput
   equipment?: Prisma.EquipmentDeviceUpdateManyWithoutDeviceNestedInput
   connectedRooms?: Prisma.DeviceRoomMappingUpdateManyWithoutDeviceNestedInput
+  parentDevice?: Prisma.DeviceUpdateOneWithoutChildDevicesNestedInput
+  childDevices?: Prisma.DeviceUpdateManyWithoutParentDeviceNestedInput
   predictedData?: Prisma.PredictedDataUpdateManyWithoutDeviceNestedInput
   parameters?: Prisma.AssetParameterUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUpdateManyWithoutSourceDeviceNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutLiveDataInput = {
@@ -1355,14 +1765,18 @@ export type DeviceUncheckedUpdateWithoutLiveDataInput = {
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   equipment?: Prisma.EquipmentDeviceUncheckedUpdateManyWithoutDeviceNestedInput
   connectedRooms?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutDeviceNestedInput
+  childDevices?: Prisma.DeviceUncheckedUpdateManyWithoutParentDeviceNestedInput
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutDeviceNestedInput
   parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutSourceDeviceNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceCreateWithoutParametersInput = {
@@ -1382,9 +1796,13 @@ export type DeviceCreateWithoutParametersInput = {
   room: Prisma.RoomCreateNestedOneWithoutDevicesInput
   equipment?: Prisma.EquipmentDeviceCreateNestedManyWithoutDeviceInput
   connectedRooms?: Prisma.DeviceRoomMappingCreateNestedManyWithoutDeviceInput
+  parentDevice?: Prisma.DeviceCreateNestedOneWithoutChildDevicesInput
+  childDevices?: Prisma.DeviceCreateNestedManyWithoutParentDeviceInput
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutDeviceInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterCreateNestedManyWithoutSourceDeviceInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutParametersInput = {
@@ -1399,19 +1817,80 @@ export type DeviceUncheckedCreateWithoutParametersInput = {
   ipAddress?: string | null
   deviceTypeId: string
   roomId: string
+  parentDeviceId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   equipment?: Prisma.EquipmentDeviceUncheckedCreateNestedManyWithoutDeviceInput
   connectedRooms?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutDeviceInput
+  childDevices?: Prisma.DeviceUncheckedCreateNestedManyWithoutParentDeviceInput
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutDeviceInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutSourceDeviceInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutParametersInput = {
   where: Prisma.DeviceWhereUniqueInput
   create: Prisma.XOR<Prisma.DeviceCreateWithoutParametersInput, Prisma.DeviceUncheckedCreateWithoutParametersInput>
+}
+
+export type DeviceCreateWithoutSourcedParametersInput = {
+  id?: string
+  seqNo: number
+  tag: string
+  name?: string | null
+  manufacturer?: string | null
+  model?: string | null
+  serialNumber?: string | null
+  protocol?: string | null
+  ipAddress?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deviceType: Prisma.DeviceTypeCreateNestedOneWithoutDevicesInput
+  room: Prisma.RoomCreateNestedOneWithoutDevicesInput
+  equipment?: Prisma.EquipmentDeviceCreateNestedManyWithoutDeviceInput
+  connectedRooms?: Prisma.DeviceRoomMappingCreateNestedManyWithoutDeviceInput
+  parentDevice?: Prisma.DeviceCreateNestedOneWithoutChildDevicesInput
+  childDevices?: Prisma.DeviceCreateNestedManyWithoutParentDeviceInput
+  predictedData?: Prisma.PredictedDataCreateNestedManyWithoutDeviceInput
+  liveData?: Prisma.LiveDataCreateNestedManyWithoutDeviceInput
+  parameters?: Prisma.AssetParameterCreateNestedManyWithoutDeviceInput
+  latestValues?: Prisma.LatestValueCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutDeviceInput
+}
+
+export type DeviceUncheckedCreateWithoutSourcedParametersInput = {
+  id?: string
+  seqNo: number
+  tag: string
+  name?: string | null
+  manufacturer?: string | null
+  model?: string | null
+  serialNumber?: string | null
+  protocol?: string | null
+  ipAddress?: string | null
+  deviceTypeId: string
+  roomId: string
+  parentDeviceId?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  equipment?: Prisma.EquipmentDeviceUncheckedCreateNestedManyWithoutDeviceInput
+  connectedRooms?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutDeviceInput
+  childDevices?: Prisma.DeviceUncheckedCreateNestedManyWithoutParentDeviceInput
+  predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutDeviceInput
+  liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutDeviceInput
+  parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutDeviceInput
+  latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutDeviceInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutDeviceInput
+}
+
+export type DeviceCreateOrConnectWithoutSourcedParametersInput = {
+  where: Prisma.DeviceWhereUniqueInput
+  create: Prisma.XOR<Prisma.DeviceCreateWithoutSourcedParametersInput, Prisma.DeviceUncheckedCreateWithoutSourcedParametersInput>
 }
 
 export type DeviceUpsertWithoutParametersInput = {
@@ -1442,9 +1921,13 @@ export type DeviceUpdateWithoutParametersInput = {
   room?: Prisma.RoomUpdateOneRequiredWithoutDevicesNestedInput
   equipment?: Prisma.EquipmentDeviceUpdateManyWithoutDeviceNestedInput
   connectedRooms?: Prisma.DeviceRoomMappingUpdateManyWithoutDeviceNestedInput
+  parentDevice?: Prisma.DeviceUpdateOneWithoutChildDevicesNestedInput
+  childDevices?: Prisma.DeviceUpdateManyWithoutParentDeviceNestedInput
   predictedData?: Prisma.PredictedDataUpdateManyWithoutDeviceNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUpdateManyWithoutSourceDeviceNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutParametersInput = {
@@ -1459,14 +1942,81 @@ export type DeviceUncheckedUpdateWithoutParametersInput = {
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   equipment?: Prisma.EquipmentDeviceUncheckedUpdateManyWithoutDeviceNestedInput
   connectedRooms?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutDeviceNestedInput
+  childDevices?: Prisma.DeviceUncheckedUpdateManyWithoutParentDeviceNestedInput
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutDeviceNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutSourceDeviceNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutDeviceNestedInput
+}
+
+export type DeviceUpsertWithoutSourcedParametersInput = {
+  update: Prisma.XOR<Prisma.DeviceUpdateWithoutSourcedParametersInput, Prisma.DeviceUncheckedUpdateWithoutSourcedParametersInput>
+  create: Prisma.XOR<Prisma.DeviceCreateWithoutSourcedParametersInput, Prisma.DeviceUncheckedCreateWithoutSourcedParametersInput>
+  where?: Prisma.DeviceWhereInput
+}
+
+export type DeviceUpdateToOneWithWhereWithoutSourcedParametersInput = {
+  where?: Prisma.DeviceWhereInput
+  data: Prisma.XOR<Prisma.DeviceUpdateWithoutSourcedParametersInput, Prisma.DeviceUncheckedUpdateWithoutSourcedParametersInput>
+}
+
+export type DeviceUpdateWithoutSourcedParametersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deviceType?: Prisma.DeviceTypeUpdateOneRequiredWithoutDevicesNestedInput
+  room?: Prisma.RoomUpdateOneRequiredWithoutDevicesNestedInput
+  equipment?: Prisma.EquipmentDeviceUpdateManyWithoutDeviceNestedInput
+  connectedRooms?: Prisma.DeviceRoomMappingUpdateManyWithoutDeviceNestedInput
+  parentDevice?: Prisma.DeviceUpdateOneWithoutChildDevicesNestedInput
+  childDevices?: Prisma.DeviceUpdateManyWithoutParentDeviceNestedInput
+  predictedData?: Prisma.PredictedDataUpdateManyWithoutDeviceNestedInput
+  liveData?: Prisma.LiveDataUpdateManyWithoutDeviceNestedInput
+  parameters?: Prisma.AssetParameterUpdateManyWithoutDeviceNestedInput
+  latestValues?: Prisma.LatestValueUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutDeviceNestedInput
+}
+
+export type DeviceUncheckedUpdateWithoutSourcedParametersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  equipment?: Prisma.EquipmentDeviceUncheckedUpdateManyWithoutDeviceNestedInput
+  connectedRooms?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutDeviceNestedInput
+  childDevices?: Prisma.DeviceUncheckedUpdateManyWithoutParentDeviceNestedInput
+  predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutDeviceNestedInput
+  liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutDeviceNestedInput
+  parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutDeviceNestedInput
+  latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceCreateWithoutLatestValuesInput = {
@@ -1486,9 +2036,13 @@ export type DeviceCreateWithoutLatestValuesInput = {
   room: Prisma.RoomCreateNestedOneWithoutDevicesInput
   equipment?: Prisma.EquipmentDeviceCreateNestedManyWithoutDeviceInput
   connectedRooms?: Prisma.DeviceRoomMappingCreateNestedManyWithoutDeviceInput
+  parentDevice?: Prisma.DeviceCreateNestedOneWithoutChildDevicesInput
+  childDevices?: Prisma.DeviceCreateNestedManyWithoutParentDeviceInput
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutDeviceInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutDeviceInput
   parameters?: Prisma.AssetParameterCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterCreateNestedManyWithoutSourceDeviceInput
+  utilityBills?: Prisma.UtilityBillCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceUncheckedCreateWithoutLatestValuesInput = {
@@ -1503,14 +2057,18 @@ export type DeviceUncheckedCreateWithoutLatestValuesInput = {
   ipAddress?: string | null
   deviceTypeId: string
   roomId: string
+  parentDeviceId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   equipment?: Prisma.EquipmentDeviceUncheckedCreateNestedManyWithoutDeviceInput
   connectedRooms?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutDeviceInput
+  childDevices?: Prisma.DeviceUncheckedCreateNestedManyWithoutParentDeviceInput
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutDeviceInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutDeviceInput
   parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutSourceDeviceInput
+  utilityBills?: Prisma.UtilityBillUncheckedCreateNestedManyWithoutDeviceInput
 }
 
 export type DeviceCreateOrConnectWithoutLatestValuesInput = {
@@ -1546,9 +2104,13 @@ export type DeviceUpdateWithoutLatestValuesInput = {
   room?: Prisma.RoomUpdateOneRequiredWithoutDevicesNestedInput
   equipment?: Prisma.EquipmentDeviceUpdateManyWithoutDeviceNestedInput
   connectedRooms?: Prisma.DeviceRoomMappingUpdateManyWithoutDeviceNestedInput
+  parentDevice?: Prisma.DeviceUpdateOneWithoutChildDevicesNestedInput
+  childDevices?: Prisma.DeviceUpdateManyWithoutParentDeviceNestedInput
   predictedData?: Prisma.PredictedDataUpdateManyWithoutDeviceNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutDeviceNestedInput
   parameters?: Prisma.AssetParameterUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUpdateManyWithoutSourceDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutLatestValuesInput = {
@@ -1563,14 +2125,138 @@ export type DeviceUncheckedUpdateWithoutLatestValuesInput = {
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   equipment?: Prisma.EquipmentDeviceUncheckedUpdateManyWithoutDeviceNestedInput
   connectedRooms?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutDeviceNestedInput
+  childDevices?: Prisma.DeviceUncheckedUpdateManyWithoutParentDeviceNestedInput
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutDeviceNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutDeviceNestedInput
   parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutSourceDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutDeviceNestedInput
+}
+
+export type DeviceCreateWithoutUtilityBillsInput = {
+  id?: string
+  seqNo: number
+  tag: string
+  name?: string | null
+  manufacturer?: string | null
+  model?: string | null
+  serialNumber?: string | null
+  protocol?: string | null
+  ipAddress?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deviceType: Prisma.DeviceTypeCreateNestedOneWithoutDevicesInput
+  room: Prisma.RoomCreateNestedOneWithoutDevicesInput
+  equipment?: Prisma.EquipmentDeviceCreateNestedManyWithoutDeviceInput
+  connectedRooms?: Prisma.DeviceRoomMappingCreateNestedManyWithoutDeviceInput
+  parentDevice?: Prisma.DeviceCreateNestedOneWithoutChildDevicesInput
+  childDevices?: Prisma.DeviceCreateNestedManyWithoutParentDeviceInput
+  predictedData?: Prisma.PredictedDataCreateNestedManyWithoutDeviceInput
+  liveData?: Prisma.LiveDataCreateNestedManyWithoutDeviceInput
+  parameters?: Prisma.AssetParameterCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterCreateNestedManyWithoutSourceDeviceInput
+  latestValues?: Prisma.LatestValueCreateNestedManyWithoutDeviceInput
+}
+
+export type DeviceUncheckedCreateWithoutUtilityBillsInput = {
+  id?: string
+  seqNo: number
+  tag: string
+  name?: string | null
+  manufacturer?: string | null
+  model?: string | null
+  serialNumber?: string | null
+  protocol?: string | null
+  ipAddress?: string | null
+  deviceTypeId: string
+  roomId: string
+  parentDeviceId?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  equipment?: Prisma.EquipmentDeviceUncheckedCreateNestedManyWithoutDeviceInput
+  connectedRooms?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutDeviceInput
+  childDevices?: Prisma.DeviceUncheckedCreateNestedManyWithoutParentDeviceInput
+  predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutDeviceInput
+  liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutDeviceInput
+  parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutDeviceInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutSourceDeviceInput
+  latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutDeviceInput
+}
+
+export type DeviceCreateOrConnectWithoutUtilityBillsInput = {
+  where: Prisma.DeviceWhereUniqueInput
+  create: Prisma.XOR<Prisma.DeviceCreateWithoutUtilityBillsInput, Prisma.DeviceUncheckedCreateWithoutUtilityBillsInput>
+}
+
+export type DeviceUpsertWithoutUtilityBillsInput = {
+  update: Prisma.XOR<Prisma.DeviceUpdateWithoutUtilityBillsInput, Prisma.DeviceUncheckedUpdateWithoutUtilityBillsInput>
+  create: Prisma.XOR<Prisma.DeviceCreateWithoutUtilityBillsInput, Prisma.DeviceUncheckedCreateWithoutUtilityBillsInput>
+  where?: Prisma.DeviceWhereInput
+}
+
+export type DeviceUpdateToOneWithWhereWithoutUtilityBillsInput = {
+  where?: Prisma.DeviceWhereInput
+  data: Prisma.XOR<Prisma.DeviceUpdateWithoutUtilityBillsInput, Prisma.DeviceUncheckedUpdateWithoutUtilityBillsInput>
+}
+
+export type DeviceUpdateWithoutUtilityBillsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deviceType?: Prisma.DeviceTypeUpdateOneRequiredWithoutDevicesNestedInput
+  room?: Prisma.RoomUpdateOneRequiredWithoutDevicesNestedInput
+  equipment?: Prisma.EquipmentDeviceUpdateManyWithoutDeviceNestedInput
+  connectedRooms?: Prisma.DeviceRoomMappingUpdateManyWithoutDeviceNestedInput
+  parentDevice?: Prisma.DeviceUpdateOneWithoutChildDevicesNestedInput
+  childDevices?: Prisma.DeviceUpdateManyWithoutParentDeviceNestedInput
+  predictedData?: Prisma.PredictedDataUpdateManyWithoutDeviceNestedInput
+  liveData?: Prisma.LiveDataUpdateManyWithoutDeviceNestedInput
+  parameters?: Prisma.AssetParameterUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUpdateManyWithoutSourceDeviceNestedInput
+  latestValues?: Prisma.LatestValueUpdateManyWithoutDeviceNestedInput
+}
+
+export type DeviceUncheckedUpdateWithoutUtilityBillsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  equipment?: Prisma.EquipmentDeviceUncheckedUpdateManyWithoutDeviceNestedInput
+  connectedRooms?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutDeviceNestedInput
+  childDevices?: Prisma.DeviceUncheckedUpdateManyWithoutParentDeviceNestedInput
+  predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutDeviceNestedInput
+  liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutDeviceNestedInput
+  parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutSourceDeviceNestedInput
+  latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceCreateManyRoomInput = {
@@ -1584,6 +2270,7 @@ export type DeviceCreateManyRoomInput = {
   protocol?: string | null
   ipAddress?: string | null
   deviceTypeId: string
+  parentDeviceId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1605,10 +2292,14 @@ export type DeviceUpdateWithoutRoomInput = {
   deviceType?: Prisma.DeviceTypeUpdateOneRequiredWithoutDevicesNestedInput
   equipment?: Prisma.EquipmentDeviceUpdateManyWithoutDeviceNestedInput
   connectedRooms?: Prisma.DeviceRoomMappingUpdateManyWithoutDeviceNestedInput
+  parentDevice?: Prisma.DeviceUpdateOneWithoutChildDevicesNestedInput
+  childDevices?: Prisma.DeviceUpdateManyWithoutParentDeviceNestedInput
   predictedData?: Prisma.PredictedDataUpdateManyWithoutDeviceNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutDeviceNestedInput
   parameters?: Prisma.AssetParameterUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUpdateManyWithoutSourceDeviceNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutRoomInput = {
@@ -1622,15 +2313,19 @@ export type DeviceUncheckedUpdateWithoutRoomInput = {
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   equipment?: Prisma.EquipmentDeviceUncheckedUpdateManyWithoutDeviceNestedInput
   connectedRooms?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutDeviceNestedInput
+  childDevices?: Prisma.DeviceUncheckedUpdateManyWithoutParentDeviceNestedInput
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutDeviceNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutDeviceNestedInput
   parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutSourceDeviceNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateManyWithoutRoomInput = {
@@ -1644,6 +2339,7 @@ export type DeviceUncheckedUpdateManyWithoutRoomInput = {
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1660,6 +2356,7 @@ export type DeviceCreateManyDeviceTypeInput = {
   protocol?: string | null
   ipAddress?: string | null
   roomId: string
+  parentDeviceId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1681,10 +2378,14 @@ export type DeviceUpdateWithoutDeviceTypeInput = {
   room?: Prisma.RoomUpdateOneRequiredWithoutDevicesNestedInput
   equipment?: Prisma.EquipmentDeviceUpdateManyWithoutDeviceNestedInput
   connectedRooms?: Prisma.DeviceRoomMappingUpdateManyWithoutDeviceNestedInput
+  parentDevice?: Prisma.DeviceUpdateOneWithoutChildDevicesNestedInput
+  childDevices?: Prisma.DeviceUpdateManyWithoutParentDeviceNestedInput
   predictedData?: Prisma.PredictedDataUpdateManyWithoutDeviceNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutDeviceNestedInput
   parameters?: Prisma.AssetParameterUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUpdateManyWithoutSourceDeviceNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateWithoutDeviceTypeInput = {
@@ -1698,15 +2399,19 @@ export type DeviceUncheckedUpdateWithoutDeviceTypeInput = {
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   equipment?: Prisma.EquipmentDeviceUncheckedUpdateManyWithoutDeviceNestedInput
   connectedRooms?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutDeviceNestedInput
+  childDevices?: Prisma.DeviceUncheckedUpdateManyWithoutParentDeviceNestedInput
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutDeviceNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutDeviceNestedInput
   parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutSourceDeviceNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutDeviceNestedInput
 }
 
 export type DeviceUncheckedUpdateManyWithoutDeviceTypeInput = {
@@ -1719,6 +2424,93 @@ export type DeviceUncheckedUpdateManyWithoutDeviceTypeInput = {
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DeviceCreateManyParentDeviceInput = {
+  id?: string
+  seqNo: number
+  tag: string
+  name?: string | null
+  manufacturer?: string | null
+  model?: string | null
+  serialNumber?: string | null
+  protocol?: string | null
+  ipAddress?: string | null
+  deviceTypeId: string
+  roomId: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type DeviceUpdateWithoutParentDeviceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deviceType?: Prisma.DeviceTypeUpdateOneRequiredWithoutDevicesNestedInput
+  room?: Prisma.RoomUpdateOneRequiredWithoutDevicesNestedInput
+  equipment?: Prisma.EquipmentDeviceUpdateManyWithoutDeviceNestedInput
+  connectedRooms?: Prisma.DeviceRoomMappingUpdateManyWithoutDeviceNestedInput
+  childDevices?: Prisma.DeviceUpdateManyWithoutParentDeviceNestedInput
+  predictedData?: Prisma.PredictedDataUpdateManyWithoutDeviceNestedInput
+  liveData?: Prisma.LiveDataUpdateManyWithoutDeviceNestedInput
+  parameters?: Prisma.AssetParameterUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUpdateManyWithoutSourceDeviceNestedInput
+  latestValues?: Prisma.LatestValueUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUpdateManyWithoutDeviceNestedInput
+}
+
+export type DeviceUncheckedUpdateWithoutParentDeviceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  equipment?: Prisma.EquipmentDeviceUncheckedUpdateManyWithoutDeviceNestedInput
+  connectedRooms?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutDeviceNestedInput
+  childDevices?: Prisma.DeviceUncheckedUpdateManyWithoutParentDeviceNestedInput
+  predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutDeviceNestedInput
+  liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutDeviceNestedInput
+  parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutDeviceNestedInput
+  sourcedParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutSourceDeviceNestedInput
+  latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutDeviceNestedInput
+  utilityBills?: Prisma.UtilityBillUncheckedUpdateManyWithoutDeviceNestedInput
+}
+
+export type DeviceUncheckedUpdateManyWithoutParentDeviceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  protocol?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deviceTypeId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1733,19 +2525,25 @@ export type DeviceUncheckedUpdateManyWithoutDeviceTypeInput = {
 export type DeviceCountOutputType = {
   equipment: number
   connectedRooms: number
+  childDevices: number
   predictedData: number
   liveData: number
   parameters: number
+  sourcedParameters: number
   latestValues: number
+  utilityBills: number
 }
 
 export type DeviceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   equipment?: boolean | DeviceCountOutputTypeCountEquipmentArgs
   connectedRooms?: boolean | DeviceCountOutputTypeCountConnectedRoomsArgs
+  childDevices?: boolean | DeviceCountOutputTypeCountChildDevicesArgs
   predictedData?: boolean | DeviceCountOutputTypeCountPredictedDataArgs
   liveData?: boolean | DeviceCountOutputTypeCountLiveDataArgs
   parameters?: boolean | DeviceCountOutputTypeCountParametersArgs
+  sourcedParameters?: boolean | DeviceCountOutputTypeCountSourcedParametersArgs
   latestValues?: boolean | DeviceCountOutputTypeCountLatestValuesArgs
+  utilityBills?: boolean | DeviceCountOutputTypeCountUtilityBillsArgs
 }
 
 /**
@@ -1775,6 +2573,13 @@ export type DeviceCountOutputTypeCountConnectedRoomsArgs<ExtArgs extends runtime
 /**
  * DeviceCountOutputType without action
  */
+export type DeviceCountOutputTypeCountChildDevicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DeviceWhereInput
+}
+
+/**
+ * DeviceCountOutputType without action
+ */
 export type DeviceCountOutputTypeCountPredictedDataArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PredictedDataWhereInput
 }
@@ -1796,8 +2601,22 @@ export type DeviceCountOutputTypeCountParametersArgs<ExtArgs extends runtime.Typ
 /**
  * DeviceCountOutputType without action
  */
+export type DeviceCountOutputTypeCountSourcedParametersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssetParameterWhereInput
+}
+
+/**
+ * DeviceCountOutputType without action
+ */
 export type DeviceCountOutputTypeCountLatestValuesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.LatestValueWhereInput
+}
+
+/**
+ * DeviceCountOutputType without action
+ */
+export type DeviceCountOutputTypeCountUtilityBillsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UtilityBillWhereInput
 }
 
 
@@ -1813,6 +2632,7 @@ export type DeviceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   ipAddress?: boolean
   deviceTypeId?: boolean
   roomId?: boolean
+  parentDeviceId?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1820,10 +2640,14 @@ export type DeviceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   equipment?: boolean | Prisma.Device$equipmentArgs<ExtArgs>
   connectedRooms?: boolean | Prisma.Device$connectedRoomsArgs<ExtArgs>
+  parentDevice?: boolean | Prisma.Device$parentDeviceArgs<ExtArgs>
+  childDevices?: boolean | Prisma.Device$childDevicesArgs<ExtArgs>
   predictedData?: boolean | Prisma.Device$predictedDataArgs<ExtArgs>
   liveData?: boolean | Prisma.Device$liveDataArgs<ExtArgs>
   parameters?: boolean | Prisma.Device$parametersArgs<ExtArgs>
+  sourcedParameters?: boolean | Prisma.Device$sourcedParametersArgs<ExtArgs>
   latestValues?: boolean | Prisma.Device$latestValuesArgs<ExtArgs>
+  utilityBills?: boolean | Prisma.Device$utilityBillsArgs<ExtArgs>
   _count?: boolean | Prisma.DeviceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["device"]>
 
@@ -1839,11 +2663,13 @@ export type DeviceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   ipAddress?: boolean
   deviceTypeId?: boolean
   roomId?: boolean
+  parentDeviceId?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deviceType?: boolean | Prisma.DeviceTypeDefaultArgs<ExtArgs>
   room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
+  parentDevice?: boolean | Prisma.Device$parentDeviceArgs<ExtArgs>
 }, ExtArgs["result"]["device"]>
 
 export type DeviceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1858,11 +2684,13 @@ export type DeviceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   ipAddress?: boolean
   deviceTypeId?: boolean
   roomId?: boolean
+  parentDeviceId?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deviceType?: boolean | Prisma.DeviceTypeDefaultArgs<ExtArgs>
   room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
+  parentDevice?: boolean | Prisma.Device$parentDeviceArgs<ExtArgs>
 }, ExtArgs["result"]["device"]>
 
 export type DeviceSelectScalar = {
@@ -1877,30 +2705,37 @@ export type DeviceSelectScalar = {
   ipAddress?: boolean
   deviceTypeId?: boolean
   roomId?: boolean
+  parentDeviceId?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type DeviceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "tag" | "name" | "manufacturer" | "model" | "serialNumber" | "protocol" | "ipAddress" | "deviceTypeId" | "roomId" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["device"]>
+export type DeviceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "tag" | "name" | "manufacturer" | "model" | "serialNumber" | "protocol" | "ipAddress" | "deviceTypeId" | "roomId" | "parentDeviceId" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["device"]>
 export type DeviceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   deviceType?: boolean | Prisma.DeviceTypeDefaultArgs<ExtArgs>
   room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
   equipment?: boolean | Prisma.Device$equipmentArgs<ExtArgs>
   connectedRooms?: boolean | Prisma.Device$connectedRoomsArgs<ExtArgs>
+  parentDevice?: boolean | Prisma.Device$parentDeviceArgs<ExtArgs>
+  childDevices?: boolean | Prisma.Device$childDevicesArgs<ExtArgs>
   predictedData?: boolean | Prisma.Device$predictedDataArgs<ExtArgs>
   liveData?: boolean | Prisma.Device$liveDataArgs<ExtArgs>
   parameters?: boolean | Prisma.Device$parametersArgs<ExtArgs>
+  sourcedParameters?: boolean | Prisma.Device$sourcedParametersArgs<ExtArgs>
   latestValues?: boolean | Prisma.Device$latestValuesArgs<ExtArgs>
+  utilityBills?: boolean | Prisma.Device$utilityBillsArgs<ExtArgs>
   _count?: boolean | Prisma.DeviceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DeviceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   deviceType?: boolean | Prisma.DeviceTypeDefaultArgs<ExtArgs>
   room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
+  parentDevice?: boolean | Prisma.Device$parentDeviceArgs<ExtArgs>
 }
 export type DeviceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   deviceType?: boolean | Prisma.DeviceTypeDefaultArgs<ExtArgs>
   room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
+  parentDevice?: boolean | Prisma.Device$parentDeviceArgs<ExtArgs>
 }
 
 export type $DevicePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1910,10 +2745,17 @@ export type $DevicePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     room: Prisma.$RoomPayload<ExtArgs>
     equipment: Prisma.$EquipmentDevicePayload<ExtArgs>[]
     connectedRooms: Prisma.$DeviceRoomMappingPayload<ExtArgs>[]
+    parentDevice: Prisma.$DevicePayload<ExtArgs> | null
+    childDevices: Prisma.$DevicePayload<ExtArgs>[]
     predictedData: Prisma.$PredictedDataPayload<ExtArgs>[]
     liveData: Prisma.$LiveDataPayload<ExtArgs>[]
     parameters: Prisma.$AssetParameterPayload<ExtArgs>[]
+    /**
+     * Equipment parameters whose values come from this meter (e.g. FCU fan power ← PMU).
+     */
+    sourcedParameters: Prisma.$AssetParameterPayload<ExtArgs>[]
     latestValues: Prisma.$LatestValuePayload<ExtArgs>[]
+    utilityBills: Prisma.$UtilityBillPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1927,6 +2769,10 @@ export type $DevicePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     ipAddress: string | null
     deviceTypeId: string
     roomId: string
+    /**
+     * Meter hierarchy: the meter this one is a sub-meter of (site wiring).
+     */
+    parentDeviceId: string | null
     isActive: boolean
     createdAt: Date
     updatedAt: Date
@@ -2328,10 +3174,14 @@ export interface Prisma__DeviceClient<T, Null = never, ExtArgs extends runtime.T
   room<T extends Prisma.RoomDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoomDefaultArgs<ExtArgs>>): Prisma.Prisma__RoomClient<runtime.Types.Result.GetResult<Prisma.$RoomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   equipment<T extends Prisma.Device$equipmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$equipmentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EquipmentDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   connectedRooms<T extends Prisma.Device$connectedRoomsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$connectedRoomsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeviceRoomMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  parentDevice<T extends Prisma.Device$parentDeviceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$parentDeviceArgs<ExtArgs>>): Prisma.Prisma__DeviceClient<runtime.Types.Result.GetResult<Prisma.$DevicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  childDevices<T extends Prisma.Device$childDevicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$childDevicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   predictedData<T extends Prisma.Device$predictedDataArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$predictedDataArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PredictedDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   liveData<T extends Prisma.Device$liveDataArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$liveDataArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LiveDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   parameters<T extends Prisma.Device$parametersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$parametersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetParameterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sourcedParameters<T extends Prisma.Device$sourcedParametersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$sourcedParametersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetParameterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   latestValues<T extends Prisma.Device$latestValuesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$latestValuesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LatestValuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  utilityBills<T extends Prisma.Device$utilityBillsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Device$utilityBillsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UtilityBillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2372,6 +3222,7 @@ export interface DeviceFieldRefs {
   readonly ipAddress: Prisma.FieldRef<"Device", 'String'>
   readonly deviceTypeId: Prisma.FieldRef<"Device", 'String'>
   readonly roomId: Prisma.FieldRef<"Device", 'String'>
+  readonly parentDeviceId: Prisma.FieldRef<"Device", 'String'>
   readonly isActive: Prisma.FieldRef<"Device", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Device", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Device", 'DateTime'>
@@ -2824,6 +3675,49 @@ export type Device$connectedRoomsArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * Device.parentDevice
+ */
+export type Device$parentDeviceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Device
+   */
+  select?: Prisma.DeviceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Device
+   */
+  omit?: Prisma.DeviceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeviceInclude<ExtArgs> | null
+  where?: Prisma.DeviceWhereInput
+}
+
+/**
+ * Device.childDevices
+ */
+export type Device$childDevicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Device
+   */
+  select?: Prisma.DeviceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Device
+   */
+  omit?: Prisma.DeviceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeviceInclude<ExtArgs> | null
+  where?: Prisma.DeviceWhereInput
+  orderBy?: Prisma.DeviceOrderByWithRelationInput | Prisma.DeviceOrderByWithRelationInput[]
+  cursor?: Prisma.DeviceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DeviceScalarFieldEnum | Prisma.DeviceScalarFieldEnum[]
+}
+
+/**
  * Device.predictedData
  */
 export type Device$predictedDataArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2896,6 +3790,30 @@ export type Device$parametersArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
+ * Device.sourcedParameters
+ */
+export type Device$sourcedParametersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetParameter
+   */
+  select?: Prisma.AssetParameterSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetParameter
+   */
+  omit?: Prisma.AssetParameterOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetParameterInclude<ExtArgs> | null
+  where?: Prisma.AssetParameterWhereInput
+  orderBy?: Prisma.AssetParameterOrderByWithRelationInput | Prisma.AssetParameterOrderByWithRelationInput[]
+  cursor?: Prisma.AssetParameterWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssetParameterScalarFieldEnum | Prisma.AssetParameterScalarFieldEnum[]
+}
+
+/**
  * Device.latestValues
  */
 export type Device$latestValuesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2917,6 +3835,30 @@ export type Device$latestValuesArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.LatestValueScalarFieldEnum | Prisma.LatestValueScalarFieldEnum[]
+}
+
+/**
+ * Device.utilityBills
+ */
+export type Device$utilityBillsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UtilityBill
+   */
+  select?: Prisma.UtilityBillSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UtilityBill
+   */
+  omit?: Prisma.UtilityBillOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UtilityBillInclude<ExtArgs> | null
+  where?: Prisma.UtilityBillWhereInput
+  orderBy?: Prisma.UtilityBillOrderByWithRelationInput | Prisma.UtilityBillOrderByWithRelationInput[]
+  cursor?: Prisma.UtilityBillWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UtilityBillScalarFieldEnum | Prisma.UtilityBillScalarFieldEnum[]
 }
 
 /**

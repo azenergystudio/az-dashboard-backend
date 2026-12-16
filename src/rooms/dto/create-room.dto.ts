@@ -23,6 +23,11 @@ export class CreateRoomDto {
   @IsInt()
   modelId?: number;
 
+  /** Floor area, m². */
+  @IsOptional()
+  @IsNumber()
+  area?: number | null;
+
   /** Polygon in floor-plan image pixels: [{ x, y }, ...]. Send null to clear. */
   @IsOptional()
   @IsArray()

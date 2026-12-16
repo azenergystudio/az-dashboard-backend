@@ -44,6 +44,9 @@ import { PermissionsModule } from './permissions/permissions.module';
 import { RolePermissionsModule } from './role-permissions/role.permissions.module';
 import { UserPermissionsModule } from './user-permission/user-permissions.module';
 import { DeviceRoomMappingsModule } from './device-room/device-room-mappings.module';
+import { PrivacyModule } from './privacy/privacy.module';
+import { UtilityDataModule } from './utility-data/utility-data.module';
+import { LiveImportsModule } from './live-imports/live-imports.module';
 
 @Module({
   imports: [
@@ -68,12 +71,15 @@ import { DeviceRoomMappingsModule } from './device-room/device-room-mappings.mod
     RolesModule,
     AnalyticsModule,
     PredictedDataModule,
+    UtilityDataModule,
+    LiveImportsModule,
     AuthorizationModule,
     // These controllers existed but were never registered, so their routes answered 404.
     PermissionsModule,
     RolePermissionsModule,
     UserPermissionsModule,
     DeviceRoomMappingsModule,
+    PrivacyModule,
     UsersModule,
     OrganizationsModule,
     BuildingsModule,

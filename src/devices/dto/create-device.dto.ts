@@ -33,4 +33,9 @@ export class CreateDeviceDto {
 
   @IsString()
   roomId!: string;
+
+  /** Parent meter (this device is a sub-meter of it). null clears it. */
+  @IsOptional()
+  @IsString()
+  parentDeviceId?: string | null;
 }

@@ -35,6 +35,11 @@ const deviceInclude = {
   connectedRooms: {
     select: { room: { select: { id: true, name: true, roomNumber: true } } },
   },
+  parentDevice: { select: { id: true, tag: true, name: true } },
+  childDevices: { select: { id: true, tag: true, name: true } },
+  equipment: {
+    select: { equipment: { select: { id: true, tag: true, name: true } } },
+  },
 } as const;
 
 /**
@@ -105,8 +110,50 @@ export class DevicesService {
     if (exists) throw new ConflictException('Serial number already exists');
   }
 
+  /** Parent meter: same building, not itself, no loop. */
+  private async assertParent(
+    parentId: string | null | undefined,
+    roomId: string,
+    selfId?: string,
+  ) {
+    if (!parentId) return;
+    if (parentId === selfId)
+      throw new ConflictException('A meter cannot be its own parent.');
+    const room = await this.prisma.room.findUnique({
+      where: { id: roomId },
+      select: { floor: { select: { buildingId: true } } },
+    });
+    const parent = await this.prisma.device.findFirst({
+      where: {
+        id: parentId,
+        room: { floor: { buildingId: room?.floor.buildingId } },
+      },
+      select: { id: true },
+    });
+    if (!parent)
+      throw new NotFoundException('Parent meter not found in this building.');
+    for (
+      let id: string | null = parentId, depth = 0;
+      id && depth < 50;
+      depth++
+    ) {
+      if (id === selfId)
+        throw new ConflictException(
+          'This would make a loop in the meter hierarchy.',
+        );
+      id =
+        (
+          await this.prisma.device.findUnique({
+            where: { id },
+            select: { parentDeviceId: true },
+          })
+        )?.parentDeviceId ?? null;
+    }
+  }
+
   async create(dto: CreateDeviceDto, user: AuthenticatedUser) {
     await this.tenancy.assertRoom(user, dto.roomId);
+    await this.assertParent(dto.parentDeviceId, dto.roomId);
     await this.assertDeviceType(dto.deviceTypeId);
     if (dto.serialNumber) await this.assertSerialFree(dto.serialNumber);
 
@@ -150,7 +197,13 @@ export class DevicesService {
   }
 
   async update(id: string, dto: UpdateDeviceDto, user: AuthenticatedUser) {
-    await this.findOne(id, user);
+    const current = await this.findOne(id, user);
+    if (dto.parentDeviceId !== undefined)
+      await this.assertParent(
+        dto.parentDeviceId,
+        dto.roomId ?? current.roomId,
+        id,
+      );
     if (dto.roomId) await this.tenancy.assertRoom(user, dto.roomId);
     if (dto.deviceTypeId) await this.assertDeviceType(dto.deviceTypeId);
     if (dto.serialNumber) await this.assertSerialFree(dto.serialNumber, id);

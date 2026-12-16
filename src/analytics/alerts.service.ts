@@ -4,11 +4,7 @@ import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { TenancyService } from '../tenancy/tenancy.service';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
-import {
-  ALL_READINGS,
-  LIVE_SOURCES,
-  PREDICTED_SOURCES,
-} from '../readings/reading-tables';
+import { LIVE_SOURCES, PREDICTED_SOURCES } from '../readings/reading-tables';
 
 export type AlertSeverity = 'critical' | 'warning' | 'info';
 
@@ -74,49 +70,63 @@ export class AlertsService {
       JOIN "Floor" f ON f."id" = r."floorId"
       WHERE f."buildingId" = ${buildingId}`;
 
-    const deviations = await this.prisma.$queryRaw<
-      {
-        entity_type: 'DEVICE' | 'EQUIPMENT';
-        entity_id: string;
-        tag: string | null;
-        room: string | null;
-        floor: string | null;
-        parameter: string;
-        unit: string | null;
-        hour: Date;
-        live: number;
-        predicted: number;
-        deviation: number;
-      }[]
-    >`
-      WITH hourly AS (
-        SELECT t."entityType" AS entity_type,
-               t."entityId" AS entity_id,
-               t."parameterId" AS parameter_id,
-               date_trunc('hour', t."recordedAt") AS hour,
-               t."kind" AS kind,
-               AVG(t."value") AS value,
-               MAX(COALESCE(d."tag", e."tag")) AS tag,
-               MAX(r."name") AS room,
-               MAX(f."name") AS floor
-        FROM ${ALL_READINGS} t
-        LEFT JOIN "Device" d ON d."id" = t."deviceId"
-        LEFT JOIN "Equipment" e ON e."id" = t."equipmentId"
-        ${inBuilding}
-        GROUP BY 1, 2, 3, 4, 5
+    // Deviations only where live data exists, over the last 7 days of live
+    // data. (Before, every predicted reading of the building was grouped by
+    // hour on every call, which took seconds even with no live data at all.)
+    type Deviation = {
+      entity_type: 'DEVICE' | 'EQUIPMENT';
+      entity_id: string;
+      tag: string | null;
+      room: string | null;
+      floor: string | null;
+      parameter: string;
+      unit: string | null;
+      hour: Date;
+      live: number;
+      predicted: number;
+      deviation: number;
+    };
+    const [lastLive] = await this.prisma.$queryRaw<{ last: Date | null }[]>`
+      SELECT MAX(t."recordedAt") AS last FROM "LiveData" t WHERE t."buildingId" = ${buildingId}`;
+    const deviations: Deviation[] = lastLive?.last
+      ? await this.prisma.$queryRaw<Deviation[]>`
+      WITH live AS (
+        SELECT t."entityType"::text AS entity_type, t."entityId" AS entity_id, t."parameterId" AS parameter_id,
+               date_trunc('hour', t."recordedAt") AS hour, AVG(t."value") AS value
+        FROM "LiveData" t
+        WHERE t."buildingId" = ${buildingId}
+          AND t."recordedAt" > ${new Date(new Date(lastLive.last).getTime() - 7 * 86_400_000)}
+        GROUP BY 1, 2, 3, 4
+      ),
+      pred AS (
+        SELECT t."entityId" AS entity_id, t."parameterId" AS parameter_id,
+               date_trunc('hour', t."recordedAt") AS hour, AVG(t."value") AS value
+        FROM "PredictedData" t
+        WHERE t."buildingId" = ${buildingId}
+          AND t."recordedAt" >= ${new Date(new Date(lastLive.last).getTime() - 7 * 86_400_000 - 3_600_000)}
+          AND t."recordedAt" < ${new Date(new Date(lastLive.last).getTime() + 3_600_000)}
+          AND (t."entityId", t."parameterId") IN (SELECT DISTINCT entity_id, parameter_id FROM live)
+        GROUP BY 1, 2, 3
+      ),
+      hits AS (
+        SELECT l.entity_type, l.entity_id, l.parameter_id, l.hour, l.value AS live, p.value AS predicted,
+               ABS(l.value - p.value) / GREATEST(ABS(p.value), 0.001) * 100 AS deviation
+        FROM live l JOIN pred p ON p.entity_id = l.entity_id AND p.parameter_id = l.parameter_id AND p.hour = l.hour
+        WHERE ABS(l.value - p.value) / GREATEST(ABS(p.value), 0.001) * 100 >= ${warning}
+        ORDER BY l.hour DESC
+        LIMIT ${limit}
       )
-      SELECT l.entity_type, l.entity_id, l.tag, l.room, l.floor,
-             p2."name" AS parameter, p2."unit" AS unit, l.hour,
-             l.value::float AS live, p.value::float AS predicted,
-             (ABS(l.value - p.value) / GREATEST(ABS(p.value), 0.001) * 100)::float AS deviation
-      FROM hourly l
-      JOIN hourly p ON p.entity_id = l.entity_id AND p.parameter_id = l.parameter_id
-                   AND p.hour = l.hour AND p.kind = 'PREDICTED'
-      JOIN "Parameter" p2 ON p2."id" = l.parameter_id
-      WHERE l.kind = 'LIVE'
-        AND ABS(l.value - p.value) / GREATEST(ABS(p.value), 0.001) * 100 >= ${warning}
-      ORDER BY l.hour DESC
-      LIMIT ${limit}`;
+      SELECT h.entity_type, h.entity_id, COALESCE(d."tag", e."tag") AS tag, r."name" AS room, f."name" AS floor,
+             p2."name" AS parameter, p2."unit" AS unit, h.hour,
+             h.live::float AS live, h.predicted::float AS predicted, h.deviation::float AS deviation
+      FROM hits h
+      JOIN "Parameter" p2 ON p2."id" = h.parameter_id
+      LEFT JOIN "Device" d ON d."id" = h.entity_id
+      LEFT JOIN "Equipment" e ON e."id" = h.entity_id
+      LEFT JOIN "Room" r ON r."id" = COALESCE(d."roomId", e."roomId")
+      LEFT JOIN "Floor" f ON f."id" = r."floorId"
+      ORDER BY h.hour DESC`
+      : [];
 
     const quality = await this.prisma.$queryRaw<
       {
@@ -138,6 +148,7 @@ export class AlertsService {
       LEFT JOIN "Equipment" e ON e."id" = t."equipmentId"
       JOIN "Parameter" p ON p."id" = t."parameterId"
       ${inBuilding}
+        AND t."buildingId" = ${buildingId}
         AND t."quality" IS NOT NULL AND UPPER(t."quality") <> 'GOOD'
       GROUP BY 1, 2, 5, 6
       ORDER BY latest DESC

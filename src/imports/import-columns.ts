@@ -105,6 +105,13 @@ export const COLUMNS: Record<
   latitude: { level: 'building', aliases: ['lat'] },
   longitude: { level: 'building', aliases: ['lng', 'lon', 'long'] },
   timezone: { level: 'building', aliases: ['timezone', 'tz'] },
+  /** Leasable / tenant area (GLA), m². */
+  tenant_area: {
+    level: 'building',
+    aliases: ['tenantarea', 'gla', 'grossleasablearea', 'leasablearea'],
+  },
+  /** Landlord / common area, m². */
+  landlord_area: { level: 'building', aliases: ['landlordarea', 'commonarea'] },
 
   floor_name: { level: 'floor', aliases: ['floor', 'floorname'] },
   floor_number: {
@@ -118,6 +125,8 @@ export const COLUMNS: Record<
     aliases: ['roomnumber', 'roomno', 'roomcode', 'roomid'],
   },
   room_name: { level: 'room', aliases: ['room', 'roomname'] },
+  /** Room floor area, m². */
+  room_area: { level: 'room', aliases: ['roomarea', 'roomfloorarea'] },
 
   device_tag: { level: 'device', aliases: ['devicetag', 'device', 'tag'] },
   device_name: { level: 'device', aliases: ['devicename'] },
@@ -141,6 +150,16 @@ export const COLUMNS: Record<
     level: 'device',
     aliases: ['deviceconnectedrooms', 'connectedrooms', 'servesrooms'],
   },
+  /** Tag of the meter this device is a sub-meter of (same building). */
+  device_parent_tag: {
+    level: 'device',
+    aliases: [
+      'deviceparenttag',
+      'parentmeter',
+      'parentdevice',
+      'parentmetertag',
+    ],
+  },
 
   equipment_tag: { level: 'equipment', aliases: ['equipmenttag', 'equipment'] },
   equipment_name: { level: 'equipment', aliases: ['equipmentname'] },
@@ -160,6 +179,16 @@ export const COLUMNS: Record<
   equipment_connected_rooms: {
     level: 'equipment',
     aliases: ['equipmentconnectedrooms'],
+  },
+  /** Device (meter) tags attached to the equipment, separated by ";" (same building). */
+  equipment_meters: {
+    level: 'equipment',
+    aliases: [
+      'equipmentmeters',
+      'equipmentdevices',
+      'attacheddevices',
+      'meteredby',
+    ],
   },
 
   sensor_tag: { level: 'sensor', aliases: ['sensortag', 'sensor'] },

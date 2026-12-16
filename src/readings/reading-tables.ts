@@ -77,3 +77,22 @@ export async function insertReadings(db: any, rows: ReadingRow[]) {
     ).count;
   return inserted;
 }
+
+/**
+ * Equipment with exactly one attached meter: its electrical "kW" parameters
+ * (fan / compressor / motor input …) are measured by that meter, unless set.
+ */
+export const LINK_SOURCE_METERS_SQL = (buildingId: string) => Prisma.sql`
+  UPDATE "AssetParameter" ap SET "sourceDeviceId" = one."deviceId", "updatedAt" = NOW()
+  FROM (
+    SELECT ed."equipmentId", MIN(ed."deviceId") AS "deviceId"
+    FROM "EquipmentDevice" ed
+    JOIN "Equipment" e ON e."id" = ed."equipmentId"
+    JOIN "Room" r ON r."id" = e."roomId"
+    JOIN "Floor" f ON f."id" = r."floorId"
+    WHERE f."buildingId" = ${buildingId}
+    GROUP BY ed."equipmentId"
+    HAVING COUNT(*) = 1
+  ) one, "Parameter" p
+  WHERE ap."equipmentId" = one."equipmentId" AND p."id" = ap."parameterId"
+    AND ap."sourceDeviceId" IS NULL AND p."unit" ILIKE 'kw'`;

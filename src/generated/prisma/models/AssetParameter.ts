@@ -49,6 +49,7 @@ export type AssetParameterMinAggregateOutputType = {
   endUseId: string | null
   isEnergyMeter: boolean | null
   pointName: string | null
+  sourceDeviceId: string | null
   displayOrder: number | null
   isActive: boolean | null
   createdAt: Date | null
@@ -65,6 +66,7 @@ export type AssetParameterMaxAggregateOutputType = {
   endUseId: string | null
   isEnergyMeter: boolean | null
   pointName: string | null
+  sourceDeviceId: string | null
   displayOrder: number | null
   isActive: boolean | null
   createdAt: Date | null
@@ -81,6 +83,7 @@ export type AssetParameterCountAggregateOutputType = {
   endUseId: number
   isEnergyMeter: number
   pointName: number
+  sourceDeviceId: number
   displayOrder: number
   isActive: number
   createdAt: number
@@ -109,6 +112,7 @@ export type AssetParameterMinAggregateInputType = {
   endUseId?: true
   isEnergyMeter?: true
   pointName?: true
+  sourceDeviceId?: true
   displayOrder?: true
   isActive?: true
   createdAt?: true
@@ -125,6 +129,7 @@ export type AssetParameterMaxAggregateInputType = {
   endUseId?: true
   isEnergyMeter?: true
   pointName?: true
+  sourceDeviceId?: true
   displayOrder?: true
   isActive?: true
   createdAt?: true
@@ -141,6 +146,7 @@ export type AssetParameterCountAggregateInputType = {
   endUseId?: true
   isEnergyMeter?: true
   pointName?: true
+  sourceDeviceId?: true
   displayOrder?: true
   isActive?: true
   createdAt?: true
@@ -244,6 +250,7 @@ export type AssetParameterGroupByOutputType = {
   endUseId: string | null
   isEnergyMeter: boolean
   pointName: string | null
+  sourceDeviceId: string | null
   displayOrder: number | null
   isActive: boolean
   createdAt: Date
@@ -283,6 +290,7 @@ export type AssetParameterWhereInput = {
   endUseId?: Prisma.StringNullableFilter<"AssetParameter"> | string | null
   isEnergyMeter?: Prisma.BoolFilter<"AssetParameter"> | boolean
   pointName?: Prisma.StringNullableFilter<"AssetParameter"> | string | null
+  sourceDeviceId?: Prisma.StringNullableFilter<"AssetParameter"> | string | null
   displayOrder?: Prisma.IntNullableFilter<"AssetParameter"> | number | null
   isActive?: Prisma.BoolFilter<"AssetParameter"> | boolean
   createdAt?: Prisma.DateTimeFilter<"AssetParameter"> | Date | string
@@ -291,6 +299,7 @@ export type AssetParameterWhereInput = {
   equipment?: Prisma.XOR<Prisma.EquipmentNullableScalarRelationFilter, Prisma.EquipmentWhereInput> | null
   parameter?: Prisma.XOR<Prisma.ParameterScalarRelationFilter, Prisma.ParameterWhereInput>
   endUse?: Prisma.XOR<Prisma.EnergyEndUseNullableScalarRelationFilter, Prisma.EnergyEndUseWhereInput> | null
+  sourceDevice?: Prisma.XOR<Prisma.DeviceNullableScalarRelationFilter, Prisma.DeviceWhereInput> | null
 }
 
 export type AssetParameterOrderByWithRelationInput = {
@@ -303,6 +312,7 @@ export type AssetParameterOrderByWithRelationInput = {
   endUseId?: Prisma.SortOrderInput | Prisma.SortOrder
   isEnergyMeter?: Prisma.SortOrder
   pointName?: Prisma.SortOrderInput | Prisma.SortOrder
+  sourceDeviceId?: Prisma.SortOrderInput | Prisma.SortOrder
   displayOrder?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -311,6 +321,7 @@ export type AssetParameterOrderByWithRelationInput = {
   equipment?: Prisma.EquipmentOrderByWithRelationInput
   parameter?: Prisma.ParameterOrderByWithRelationInput
   endUse?: Prisma.EnergyEndUseOrderByWithRelationInput
+  sourceDevice?: Prisma.DeviceOrderByWithRelationInput
 }
 
 export type AssetParameterWhereUniqueInput = Prisma.AtLeast<{
@@ -328,6 +339,7 @@ export type AssetParameterWhereUniqueInput = Prisma.AtLeast<{
   endUseId?: Prisma.StringNullableFilter<"AssetParameter"> | string | null
   isEnergyMeter?: Prisma.BoolFilter<"AssetParameter"> | boolean
   pointName?: Prisma.StringNullableFilter<"AssetParameter"> | string | null
+  sourceDeviceId?: Prisma.StringNullableFilter<"AssetParameter"> | string | null
   displayOrder?: Prisma.IntNullableFilter<"AssetParameter"> | number | null
   isActive?: Prisma.BoolFilter<"AssetParameter"> | boolean
   createdAt?: Prisma.DateTimeFilter<"AssetParameter"> | Date | string
@@ -336,6 +348,7 @@ export type AssetParameterWhereUniqueInput = Prisma.AtLeast<{
   equipment?: Prisma.XOR<Prisma.EquipmentNullableScalarRelationFilter, Prisma.EquipmentWhereInput> | null
   parameter?: Prisma.XOR<Prisma.ParameterScalarRelationFilter, Prisma.ParameterWhereInput>
   endUse?: Prisma.XOR<Prisma.EnergyEndUseNullableScalarRelationFilter, Prisma.EnergyEndUseWhereInput> | null
+  sourceDevice?: Prisma.XOR<Prisma.DeviceNullableScalarRelationFilter, Prisma.DeviceWhereInput> | null
 }, "id" | "seqNo" | "deviceId_parameterId" | "equipmentId_parameterId">
 
 export type AssetParameterOrderByWithAggregationInput = {
@@ -348,6 +361,7 @@ export type AssetParameterOrderByWithAggregationInput = {
   endUseId?: Prisma.SortOrderInput | Prisma.SortOrder
   isEnergyMeter?: Prisma.SortOrder
   pointName?: Prisma.SortOrderInput | Prisma.SortOrder
+  sourceDeviceId?: Prisma.SortOrderInput | Prisma.SortOrder
   displayOrder?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -372,6 +386,7 @@ export type AssetParameterScalarWhereWithAggregatesInput = {
   endUseId?: Prisma.StringNullableWithAggregatesFilter<"AssetParameter"> | string | null
   isEnergyMeter?: Prisma.BoolWithAggregatesFilter<"AssetParameter"> | boolean
   pointName?: Prisma.StringNullableWithAggregatesFilter<"AssetParameter"> | string | null
+  sourceDeviceId?: Prisma.StringNullableWithAggregatesFilter<"AssetParameter"> | string | null
   displayOrder?: Prisma.IntNullableWithAggregatesFilter<"AssetParameter"> | number | null
   isActive?: Prisma.BoolWithAggregatesFilter<"AssetParameter"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AssetParameter"> | Date | string
@@ -392,6 +407,7 @@ export type AssetParameterCreateInput = {
   equipment?: Prisma.EquipmentCreateNestedOneWithoutParametersInput
   parameter: Prisma.ParameterCreateNestedOneWithoutAssetParametersInput
   endUse?: Prisma.EnergyEndUseCreateNestedOneWithoutAssetParametersInput
+  sourceDevice?: Prisma.DeviceCreateNestedOneWithoutSourcedParametersInput
 }
 
 export type AssetParameterUncheckedCreateInput = {
@@ -404,6 +420,7 @@ export type AssetParameterUncheckedCreateInput = {
   endUseId?: string | null
   isEnergyMeter?: boolean
   pointName?: string | null
+  sourceDeviceId?: string | null
   displayOrder?: number | null
   isActive?: boolean
   createdAt?: Date | string
@@ -423,6 +440,7 @@ export type AssetParameterUpdateInput = {
   equipment?: Prisma.EquipmentUpdateOneWithoutParametersNestedInput
   parameter?: Prisma.ParameterUpdateOneRequiredWithoutAssetParametersNestedInput
   endUse?: Prisma.EnergyEndUseUpdateOneWithoutAssetParametersNestedInput
+  sourceDevice?: Prisma.DeviceUpdateOneWithoutSourcedParametersNestedInput
 }
 
 export type AssetParameterUncheckedUpdateInput = {
@@ -435,6 +453,7 @@ export type AssetParameterUncheckedUpdateInput = {
   endUseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isEnergyMeter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pointName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   displayOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -451,6 +470,7 @@ export type AssetParameterCreateManyInput = {
   endUseId?: string | null
   isEnergyMeter?: boolean
   pointName?: string | null
+  sourceDeviceId?: string | null
   displayOrder?: number | null
   isActive?: boolean
   createdAt?: Date | string
@@ -478,6 +498,7 @@ export type AssetParameterUncheckedUpdateManyInput = {
   endUseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isEnergyMeter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pointName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   displayOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -514,6 +535,7 @@ export type AssetParameterCountOrderByAggregateInput = {
   endUseId?: Prisma.SortOrder
   isEnergyMeter?: Prisma.SortOrder
   pointName?: Prisma.SortOrder
+  sourceDeviceId?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -535,6 +557,7 @@ export type AssetParameterMaxOrderByAggregateInput = {
   endUseId?: Prisma.SortOrder
   isEnergyMeter?: Prisma.SortOrder
   pointName?: Prisma.SortOrder
+  sourceDeviceId?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -551,6 +574,7 @@ export type AssetParameterMinOrderByAggregateInput = {
   endUseId?: Prisma.SortOrder
   isEnergyMeter?: Prisma.SortOrder
   pointName?: Prisma.SortOrder
+  sourceDeviceId?: Prisma.SortOrder
   displayOrder?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -569,10 +593,24 @@ export type AssetParameterCreateNestedManyWithoutDeviceInput = {
   connect?: Prisma.AssetParameterWhereUniqueInput | Prisma.AssetParameterWhereUniqueInput[]
 }
 
+export type AssetParameterCreateNestedManyWithoutSourceDeviceInput = {
+  create?: Prisma.XOR<Prisma.AssetParameterCreateWithoutSourceDeviceInput, Prisma.AssetParameterUncheckedCreateWithoutSourceDeviceInput> | Prisma.AssetParameterCreateWithoutSourceDeviceInput[] | Prisma.AssetParameterUncheckedCreateWithoutSourceDeviceInput[]
+  connectOrCreate?: Prisma.AssetParameterCreateOrConnectWithoutSourceDeviceInput | Prisma.AssetParameterCreateOrConnectWithoutSourceDeviceInput[]
+  createMany?: Prisma.AssetParameterCreateManySourceDeviceInputEnvelope
+  connect?: Prisma.AssetParameterWhereUniqueInput | Prisma.AssetParameterWhereUniqueInput[]
+}
+
 export type AssetParameterUncheckedCreateNestedManyWithoutDeviceInput = {
   create?: Prisma.XOR<Prisma.AssetParameterCreateWithoutDeviceInput, Prisma.AssetParameterUncheckedCreateWithoutDeviceInput> | Prisma.AssetParameterCreateWithoutDeviceInput[] | Prisma.AssetParameterUncheckedCreateWithoutDeviceInput[]
   connectOrCreate?: Prisma.AssetParameterCreateOrConnectWithoutDeviceInput | Prisma.AssetParameterCreateOrConnectWithoutDeviceInput[]
   createMany?: Prisma.AssetParameterCreateManyDeviceInputEnvelope
+  connect?: Prisma.AssetParameterWhereUniqueInput | Prisma.AssetParameterWhereUniqueInput[]
+}
+
+export type AssetParameterUncheckedCreateNestedManyWithoutSourceDeviceInput = {
+  create?: Prisma.XOR<Prisma.AssetParameterCreateWithoutSourceDeviceInput, Prisma.AssetParameterUncheckedCreateWithoutSourceDeviceInput> | Prisma.AssetParameterCreateWithoutSourceDeviceInput[] | Prisma.AssetParameterUncheckedCreateWithoutSourceDeviceInput[]
+  connectOrCreate?: Prisma.AssetParameterCreateOrConnectWithoutSourceDeviceInput | Prisma.AssetParameterCreateOrConnectWithoutSourceDeviceInput[]
+  createMany?: Prisma.AssetParameterCreateManySourceDeviceInputEnvelope
   connect?: Prisma.AssetParameterWhereUniqueInput | Prisma.AssetParameterWhereUniqueInput[]
 }
 
@@ -590,6 +628,20 @@ export type AssetParameterUpdateManyWithoutDeviceNestedInput = {
   deleteMany?: Prisma.AssetParameterScalarWhereInput | Prisma.AssetParameterScalarWhereInput[]
 }
 
+export type AssetParameterUpdateManyWithoutSourceDeviceNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetParameterCreateWithoutSourceDeviceInput, Prisma.AssetParameterUncheckedCreateWithoutSourceDeviceInput> | Prisma.AssetParameterCreateWithoutSourceDeviceInput[] | Prisma.AssetParameterUncheckedCreateWithoutSourceDeviceInput[]
+  connectOrCreate?: Prisma.AssetParameterCreateOrConnectWithoutSourceDeviceInput | Prisma.AssetParameterCreateOrConnectWithoutSourceDeviceInput[]
+  upsert?: Prisma.AssetParameterUpsertWithWhereUniqueWithoutSourceDeviceInput | Prisma.AssetParameterUpsertWithWhereUniqueWithoutSourceDeviceInput[]
+  createMany?: Prisma.AssetParameterCreateManySourceDeviceInputEnvelope
+  set?: Prisma.AssetParameterWhereUniqueInput | Prisma.AssetParameterWhereUniqueInput[]
+  disconnect?: Prisma.AssetParameterWhereUniqueInput | Prisma.AssetParameterWhereUniqueInput[]
+  delete?: Prisma.AssetParameterWhereUniqueInput | Prisma.AssetParameterWhereUniqueInput[]
+  connect?: Prisma.AssetParameterWhereUniqueInput | Prisma.AssetParameterWhereUniqueInput[]
+  update?: Prisma.AssetParameterUpdateWithWhereUniqueWithoutSourceDeviceInput | Prisma.AssetParameterUpdateWithWhereUniqueWithoutSourceDeviceInput[]
+  updateMany?: Prisma.AssetParameterUpdateManyWithWhereWithoutSourceDeviceInput | Prisma.AssetParameterUpdateManyWithWhereWithoutSourceDeviceInput[]
+  deleteMany?: Prisma.AssetParameterScalarWhereInput | Prisma.AssetParameterScalarWhereInput[]
+}
+
 export type AssetParameterUncheckedUpdateManyWithoutDeviceNestedInput = {
   create?: Prisma.XOR<Prisma.AssetParameterCreateWithoutDeviceInput, Prisma.AssetParameterUncheckedCreateWithoutDeviceInput> | Prisma.AssetParameterCreateWithoutDeviceInput[] | Prisma.AssetParameterUncheckedCreateWithoutDeviceInput[]
   connectOrCreate?: Prisma.AssetParameterCreateOrConnectWithoutDeviceInput | Prisma.AssetParameterCreateOrConnectWithoutDeviceInput[]
@@ -601,6 +653,20 @@ export type AssetParameterUncheckedUpdateManyWithoutDeviceNestedInput = {
   connect?: Prisma.AssetParameterWhereUniqueInput | Prisma.AssetParameterWhereUniqueInput[]
   update?: Prisma.AssetParameterUpdateWithWhereUniqueWithoutDeviceInput | Prisma.AssetParameterUpdateWithWhereUniqueWithoutDeviceInput[]
   updateMany?: Prisma.AssetParameterUpdateManyWithWhereWithoutDeviceInput | Prisma.AssetParameterUpdateManyWithWhereWithoutDeviceInput[]
+  deleteMany?: Prisma.AssetParameterScalarWhereInput | Prisma.AssetParameterScalarWhereInput[]
+}
+
+export type AssetParameterUncheckedUpdateManyWithoutSourceDeviceNestedInput = {
+  create?: Prisma.XOR<Prisma.AssetParameterCreateWithoutSourceDeviceInput, Prisma.AssetParameterUncheckedCreateWithoutSourceDeviceInput> | Prisma.AssetParameterCreateWithoutSourceDeviceInput[] | Prisma.AssetParameterUncheckedCreateWithoutSourceDeviceInput[]
+  connectOrCreate?: Prisma.AssetParameterCreateOrConnectWithoutSourceDeviceInput | Prisma.AssetParameterCreateOrConnectWithoutSourceDeviceInput[]
+  upsert?: Prisma.AssetParameterUpsertWithWhereUniqueWithoutSourceDeviceInput | Prisma.AssetParameterUpsertWithWhereUniqueWithoutSourceDeviceInput[]
+  createMany?: Prisma.AssetParameterCreateManySourceDeviceInputEnvelope
+  set?: Prisma.AssetParameterWhereUniqueInput | Prisma.AssetParameterWhereUniqueInput[]
+  disconnect?: Prisma.AssetParameterWhereUniqueInput | Prisma.AssetParameterWhereUniqueInput[]
+  delete?: Prisma.AssetParameterWhereUniqueInput | Prisma.AssetParameterWhereUniqueInput[]
+  connect?: Prisma.AssetParameterWhereUniqueInput | Prisma.AssetParameterWhereUniqueInput[]
+  update?: Prisma.AssetParameterUpdateWithWhereUniqueWithoutSourceDeviceInput | Prisma.AssetParameterUpdateWithWhereUniqueWithoutSourceDeviceInput[]
+  updateMany?: Prisma.AssetParameterUpdateManyWithWhereWithoutSourceDeviceInput | Prisma.AssetParameterUpdateManyWithWhereWithoutSourceDeviceInput[]
   deleteMany?: Prisma.AssetParameterScalarWhereInput | Prisma.AssetParameterScalarWhereInput[]
 }
 
@@ -743,6 +809,7 @@ export type AssetParameterCreateWithoutDeviceInput = {
   equipment?: Prisma.EquipmentCreateNestedOneWithoutParametersInput
   parameter: Prisma.ParameterCreateNestedOneWithoutAssetParametersInput
   endUse?: Prisma.EnergyEndUseCreateNestedOneWithoutAssetParametersInput
+  sourceDevice?: Prisma.DeviceCreateNestedOneWithoutSourcedParametersInput
 }
 
 export type AssetParameterUncheckedCreateWithoutDeviceInput = {
@@ -754,6 +821,7 @@ export type AssetParameterUncheckedCreateWithoutDeviceInput = {
   endUseId?: string | null
   isEnergyMeter?: boolean
   pointName?: string | null
+  sourceDeviceId?: string | null
   displayOrder?: number | null
   isActive?: boolean
   createdAt?: Date | string
@@ -767,6 +835,48 @@ export type AssetParameterCreateOrConnectWithoutDeviceInput = {
 
 export type AssetParameterCreateManyDeviceInputEnvelope = {
   data: Prisma.AssetParameterCreateManyDeviceInput | Prisma.AssetParameterCreateManyDeviceInput[]
+  skipDuplicates?: boolean
+}
+
+export type AssetParameterCreateWithoutSourceDeviceInput = {
+  id?: string
+  seqNo?: number
+  entityType: $Enums.AssetKind
+  isEnergyMeter?: boolean
+  pointName?: string | null
+  displayOrder?: number | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  device?: Prisma.DeviceCreateNestedOneWithoutParametersInput
+  equipment?: Prisma.EquipmentCreateNestedOneWithoutParametersInput
+  parameter: Prisma.ParameterCreateNestedOneWithoutAssetParametersInput
+  endUse?: Prisma.EnergyEndUseCreateNestedOneWithoutAssetParametersInput
+}
+
+export type AssetParameterUncheckedCreateWithoutSourceDeviceInput = {
+  id?: string
+  seqNo?: number
+  entityType: $Enums.AssetKind
+  deviceId?: string | null
+  equipmentId?: string | null
+  parameterId: string
+  endUseId?: string | null
+  isEnergyMeter?: boolean
+  pointName?: string | null
+  displayOrder?: number | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AssetParameterCreateOrConnectWithoutSourceDeviceInput = {
+  where: Prisma.AssetParameterWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssetParameterCreateWithoutSourceDeviceInput, Prisma.AssetParameterUncheckedCreateWithoutSourceDeviceInput>
+}
+
+export type AssetParameterCreateManySourceDeviceInputEnvelope = {
+  data: Prisma.AssetParameterCreateManySourceDeviceInput | Prisma.AssetParameterCreateManySourceDeviceInput[]
   skipDuplicates?: boolean
 }
 
@@ -799,10 +909,27 @@ export type AssetParameterScalarWhereInput = {
   endUseId?: Prisma.StringNullableFilter<"AssetParameter"> | string | null
   isEnergyMeter?: Prisma.BoolFilter<"AssetParameter"> | boolean
   pointName?: Prisma.StringNullableFilter<"AssetParameter"> | string | null
+  sourceDeviceId?: Prisma.StringNullableFilter<"AssetParameter"> | string | null
   displayOrder?: Prisma.IntNullableFilter<"AssetParameter"> | number | null
   isActive?: Prisma.BoolFilter<"AssetParameter"> | boolean
   createdAt?: Prisma.DateTimeFilter<"AssetParameter"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AssetParameter"> | Date | string
+}
+
+export type AssetParameterUpsertWithWhereUniqueWithoutSourceDeviceInput = {
+  where: Prisma.AssetParameterWhereUniqueInput
+  update: Prisma.XOR<Prisma.AssetParameterUpdateWithoutSourceDeviceInput, Prisma.AssetParameterUncheckedUpdateWithoutSourceDeviceInput>
+  create: Prisma.XOR<Prisma.AssetParameterCreateWithoutSourceDeviceInput, Prisma.AssetParameterUncheckedCreateWithoutSourceDeviceInput>
+}
+
+export type AssetParameterUpdateWithWhereUniqueWithoutSourceDeviceInput = {
+  where: Prisma.AssetParameterWhereUniqueInput
+  data: Prisma.XOR<Prisma.AssetParameterUpdateWithoutSourceDeviceInput, Prisma.AssetParameterUncheckedUpdateWithoutSourceDeviceInput>
+}
+
+export type AssetParameterUpdateManyWithWhereWithoutSourceDeviceInput = {
+  where: Prisma.AssetParameterScalarWhereInput
+  data: Prisma.XOR<Prisma.AssetParameterUpdateManyMutationInput, Prisma.AssetParameterUncheckedUpdateManyWithoutSourceDeviceInput>
 }
 
 export type AssetParameterCreateWithoutEquipmentInput = {
@@ -818,6 +945,7 @@ export type AssetParameterCreateWithoutEquipmentInput = {
   device?: Prisma.DeviceCreateNestedOneWithoutParametersInput
   parameter: Prisma.ParameterCreateNestedOneWithoutAssetParametersInput
   endUse?: Prisma.EnergyEndUseCreateNestedOneWithoutAssetParametersInput
+  sourceDevice?: Prisma.DeviceCreateNestedOneWithoutSourcedParametersInput
 }
 
 export type AssetParameterUncheckedCreateWithoutEquipmentInput = {
@@ -829,6 +957,7 @@ export type AssetParameterUncheckedCreateWithoutEquipmentInput = {
   endUseId?: string | null
   isEnergyMeter?: boolean
   pointName?: string | null
+  sourceDeviceId?: string | null
   displayOrder?: number | null
   isActive?: boolean
   createdAt?: Date | string
@@ -874,6 +1003,7 @@ export type AssetParameterCreateWithoutParameterInput = {
   device?: Prisma.DeviceCreateNestedOneWithoutParametersInput
   equipment?: Prisma.EquipmentCreateNestedOneWithoutParametersInput
   endUse?: Prisma.EnergyEndUseCreateNestedOneWithoutAssetParametersInput
+  sourceDevice?: Prisma.DeviceCreateNestedOneWithoutSourcedParametersInput
 }
 
 export type AssetParameterUncheckedCreateWithoutParameterInput = {
@@ -885,6 +1015,7 @@ export type AssetParameterUncheckedCreateWithoutParameterInput = {
   endUseId?: string | null
   isEnergyMeter?: boolean
   pointName?: string | null
+  sourceDeviceId?: string | null
   displayOrder?: number | null
   isActive?: boolean
   createdAt?: Date | string
@@ -930,6 +1061,7 @@ export type AssetParameterCreateWithoutEndUseInput = {
   device?: Prisma.DeviceCreateNestedOneWithoutParametersInput
   equipment?: Prisma.EquipmentCreateNestedOneWithoutParametersInput
   parameter: Prisma.ParameterCreateNestedOneWithoutAssetParametersInput
+  sourceDevice?: Prisma.DeviceCreateNestedOneWithoutSourcedParametersInput
 }
 
 export type AssetParameterUncheckedCreateWithoutEndUseInput = {
@@ -941,6 +1073,7 @@ export type AssetParameterUncheckedCreateWithoutEndUseInput = {
   parameterId: string
   isEnergyMeter?: boolean
   pointName?: string | null
+  sourceDeviceId?: string | null
   displayOrder?: number | null
   isActive?: boolean
   createdAt?: Date | string
@@ -982,6 +1115,23 @@ export type AssetParameterCreateManyDeviceInput = {
   endUseId?: string | null
   isEnergyMeter?: boolean
   pointName?: string | null
+  sourceDeviceId?: string | null
+  displayOrder?: number | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AssetParameterCreateManySourceDeviceInput = {
+  id?: string
+  seqNo?: number
+  entityType: $Enums.AssetKind
+  deviceId?: string | null
+  equipmentId?: string | null
+  parameterId: string
+  endUseId?: string | null
+  isEnergyMeter?: boolean
+  pointName?: string | null
   displayOrder?: number | null
   isActive?: boolean
   createdAt?: Date | string
@@ -1000,6 +1150,7 @@ export type AssetParameterUpdateWithoutDeviceInput = {
   equipment?: Prisma.EquipmentUpdateOneWithoutParametersNestedInput
   parameter?: Prisma.ParameterUpdateOneRequiredWithoutAssetParametersNestedInput
   endUse?: Prisma.EnergyEndUseUpdateOneWithoutAssetParametersNestedInput
+  sourceDevice?: Prisma.DeviceUpdateOneWithoutSourcedParametersNestedInput
 }
 
 export type AssetParameterUncheckedUpdateWithoutDeviceInput = {
@@ -1011,6 +1162,7 @@ export type AssetParameterUncheckedUpdateWithoutDeviceInput = {
   endUseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isEnergyMeter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pointName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   displayOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1021,6 +1173,54 @@ export type AssetParameterUncheckedUpdateManyWithoutDeviceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   seqNo?: Prisma.IntFieldUpdateOperationsInput | number
   entityType?: Prisma.EnumAssetKindFieldUpdateOperationsInput | $Enums.AssetKind
+  equipmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parameterId?: Prisma.StringFieldUpdateOperationsInput | string
+  endUseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isEnergyMeter?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pointName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AssetParameterUpdateWithoutSourceDeviceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  entityType?: Prisma.EnumAssetKindFieldUpdateOperationsInput | $Enums.AssetKind
+  isEnergyMeter?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pointName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  device?: Prisma.DeviceUpdateOneWithoutParametersNestedInput
+  equipment?: Prisma.EquipmentUpdateOneWithoutParametersNestedInput
+  parameter?: Prisma.ParameterUpdateOneRequiredWithoutAssetParametersNestedInput
+  endUse?: Prisma.EnergyEndUseUpdateOneWithoutAssetParametersNestedInput
+}
+
+export type AssetParameterUncheckedUpdateWithoutSourceDeviceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  entityType?: Prisma.EnumAssetKindFieldUpdateOperationsInput | $Enums.AssetKind
+  deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  equipmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parameterId?: Prisma.StringFieldUpdateOperationsInput | string
+  endUseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isEnergyMeter?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pointName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AssetParameterUncheckedUpdateManyWithoutSourceDeviceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  entityType?: Prisma.EnumAssetKindFieldUpdateOperationsInput | $Enums.AssetKind
+  deviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   equipmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parameterId?: Prisma.StringFieldUpdateOperationsInput | string
   endUseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1041,6 +1241,7 @@ export type AssetParameterCreateManyEquipmentInput = {
   endUseId?: string | null
   isEnergyMeter?: boolean
   pointName?: string | null
+  sourceDeviceId?: string | null
   displayOrder?: number | null
   isActive?: boolean
   createdAt?: Date | string
@@ -1059,6 +1260,7 @@ export type AssetParameterUpdateWithoutEquipmentInput = {
   device?: Prisma.DeviceUpdateOneWithoutParametersNestedInput
   parameter?: Prisma.ParameterUpdateOneRequiredWithoutAssetParametersNestedInput
   endUse?: Prisma.EnergyEndUseUpdateOneWithoutAssetParametersNestedInput
+  sourceDevice?: Prisma.DeviceUpdateOneWithoutSourcedParametersNestedInput
 }
 
 export type AssetParameterUncheckedUpdateWithoutEquipmentInput = {
@@ -1070,6 +1272,7 @@ export type AssetParameterUncheckedUpdateWithoutEquipmentInput = {
   endUseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isEnergyMeter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pointName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   displayOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1085,6 +1288,7 @@ export type AssetParameterUncheckedUpdateManyWithoutEquipmentInput = {
   endUseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isEnergyMeter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pointName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   displayOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1100,6 +1304,7 @@ export type AssetParameterCreateManyParameterInput = {
   endUseId?: string | null
   isEnergyMeter?: boolean
   pointName?: string | null
+  sourceDeviceId?: string | null
   displayOrder?: number | null
   isActive?: boolean
   createdAt?: Date | string
@@ -1118,6 +1323,7 @@ export type AssetParameterUpdateWithoutParameterInput = {
   device?: Prisma.DeviceUpdateOneWithoutParametersNestedInput
   equipment?: Prisma.EquipmentUpdateOneWithoutParametersNestedInput
   endUse?: Prisma.EnergyEndUseUpdateOneWithoutAssetParametersNestedInput
+  sourceDevice?: Prisma.DeviceUpdateOneWithoutSourcedParametersNestedInput
 }
 
 export type AssetParameterUncheckedUpdateWithoutParameterInput = {
@@ -1129,6 +1335,7 @@ export type AssetParameterUncheckedUpdateWithoutParameterInput = {
   endUseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isEnergyMeter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pointName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   displayOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1144,6 +1351,7 @@ export type AssetParameterUncheckedUpdateManyWithoutParameterInput = {
   endUseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isEnergyMeter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pointName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   displayOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1159,6 +1367,7 @@ export type AssetParameterCreateManyEndUseInput = {
   parameterId: string
   isEnergyMeter?: boolean
   pointName?: string | null
+  sourceDeviceId?: string | null
   displayOrder?: number | null
   isActive?: boolean
   createdAt?: Date | string
@@ -1177,6 +1386,7 @@ export type AssetParameterUpdateWithoutEndUseInput = {
   device?: Prisma.DeviceUpdateOneWithoutParametersNestedInput
   equipment?: Prisma.EquipmentUpdateOneWithoutParametersNestedInput
   parameter?: Prisma.ParameterUpdateOneRequiredWithoutAssetParametersNestedInput
+  sourceDevice?: Prisma.DeviceUpdateOneWithoutSourcedParametersNestedInput
 }
 
 export type AssetParameterUncheckedUpdateWithoutEndUseInput = {
@@ -1188,6 +1398,7 @@ export type AssetParameterUncheckedUpdateWithoutEndUseInput = {
   parameterId?: Prisma.StringFieldUpdateOperationsInput | string
   isEnergyMeter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pointName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   displayOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1203,6 +1414,7 @@ export type AssetParameterUncheckedUpdateManyWithoutEndUseInput = {
   parameterId?: Prisma.StringFieldUpdateOperationsInput | string
   isEnergyMeter?: Prisma.BoolFieldUpdateOperationsInput | boolean
   pointName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceDeviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   displayOrder?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1221,6 +1433,7 @@ export type AssetParameterSelect<ExtArgs extends runtime.Types.Extensions.Intern
   endUseId?: boolean
   isEnergyMeter?: boolean
   pointName?: boolean
+  sourceDeviceId?: boolean
   displayOrder?: boolean
   isActive?: boolean
   createdAt?: boolean
@@ -1229,6 +1442,7 @@ export type AssetParameterSelect<ExtArgs extends runtime.Types.Extensions.Intern
   equipment?: boolean | Prisma.AssetParameter$equipmentArgs<ExtArgs>
   parameter?: boolean | Prisma.ParameterDefaultArgs<ExtArgs>
   endUse?: boolean | Prisma.AssetParameter$endUseArgs<ExtArgs>
+  sourceDevice?: boolean | Prisma.AssetParameter$sourceDeviceArgs<ExtArgs>
 }, ExtArgs["result"]["assetParameter"]>
 
 export type AssetParameterSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1241,6 +1455,7 @@ export type AssetParameterSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   endUseId?: boolean
   isEnergyMeter?: boolean
   pointName?: boolean
+  sourceDeviceId?: boolean
   displayOrder?: boolean
   isActive?: boolean
   createdAt?: boolean
@@ -1249,6 +1464,7 @@ export type AssetParameterSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   equipment?: boolean | Prisma.AssetParameter$equipmentArgs<ExtArgs>
   parameter?: boolean | Prisma.ParameterDefaultArgs<ExtArgs>
   endUse?: boolean | Prisma.AssetParameter$endUseArgs<ExtArgs>
+  sourceDevice?: boolean | Prisma.AssetParameter$sourceDeviceArgs<ExtArgs>
 }, ExtArgs["result"]["assetParameter"]>
 
 export type AssetParameterSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1261,6 +1477,7 @@ export type AssetParameterSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   endUseId?: boolean
   isEnergyMeter?: boolean
   pointName?: boolean
+  sourceDeviceId?: boolean
   displayOrder?: boolean
   isActive?: boolean
   createdAt?: boolean
@@ -1269,6 +1486,7 @@ export type AssetParameterSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   equipment?: boolean | Prisma.AssetParameter$equipmentArgs<ExtArgs>
   parameter?: boolean | Prisma.ParameterDefaultArgs<ExtArgs>
   endUse?: boolean | Prisma.AssetParameter$endUseArgs<ExtArgs>
+  sourceDevice?: boolean | Prisma.AssetParameter$sourceDeviceArgs<ExtArgs>
 }, ExtArgs["result"]["assetParameter"]>
 
 export type AssetParameterSelectScalar = {
@@ -1281,30 +1499,34 @@ export type AssetParameterSelectScalar = {
   endUseId?: boolean
   isEnergyMeter?: boolean
   pointName?: boolean
+  sourceDeviceId?: boolean
   displayOrder?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AssetParameterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "entityType" | "deviceId" | "equipmentId" | "parameterId" | "endUseId" | "isEnergyMeter" | "pointName" | "displayOrder" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["assetParameter"]>
+export type AssetParameterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "entityType" | "deviceId" | "equipmentId" | "parameterId" | "endUseId" | "isEnergyMeter" | "pointName" | "sourceDeviceId" | "displayOrder" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["assetParameter"]>
 export type AssetParameterInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   device?: boolean | Prisma.AssetParameter$deviceArgs<ExtArgs>
   equipment?: boolean | Prisma.AssetParameter$equipmentArgs<ExtArgs>
   parameter?: boolean | Prisma.ParameterDefaultArgs<ExtArgs>
   endUse?: boolean | Prisma.AssetParameter$endUseArgs<ExtArgs>
+  sourceDevice?: boolean | Prisma.AssetParameter$sourceDeviceArgs<ExtArgs>
 }
 export type AssetParameterIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   device?: boolean | Prisma.AssetParameter$deviceArgs<ExtArgs>
   equipment?: boolean | Prisma.AssetParameter$equipmentArgs<ExtArgs>
   parameter?: boolean | Prisma.ParameterDefaultArgs<ExtArgs>
   endUse?: boolean | Prisma.AssetParameter$endUseArgs<ExtArgs>
+  sourceDevice?: boolean | Prisma.AssetParameter$sourceDeviceArgs<ExtArgs>
 }
 export type AssetParameterIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   device?: boolean | Prisma.AssetParameter$deviceArgs<ExtArgs>
   equipment?: boolean | Prisma.AssetParameter$equipmentArgs<ExtArgs>
   parameter?: boolean | Prisma.ParameterDefaultArgs<ExtArgs>
   endUse?: boolean | Prisma.AssetParameter$endUseArgs<ExtArgs>
+  sourceDevice?: boolean | Prisma.AssetParameter$sourceDeviceArgs<ExtArgs>
 }
 
 export type $AssetParameterPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1314,6 +1536,7 @@ export type $AssetParameterPayload<ExtArgs extends runtime.Types.Extensions.Inte
     equipment: Prisma.$EquipmentPayload<ExtArgs> | null
     parameter: Prisma.$ParameterPayload<ExtArgs>
     endUse: Prisma.$EnergyEndUsePayload<ExtArgs> | null
+    sourceDevice: Prisma.$DevicePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1334,6 +1557,10 @@ export type $AssetParameterPayload<ExtArgs extends runtime.Types.Extensions.Inte
      * Point / tag name sent by the live feed, e.g. "AHU-01.SupplyFan.kW".
      */
     pointName: string | null
+    /**
+     * Meter (device) that measures this value, e.g. FCU "Fan Input" ← PMU-Q0.
+     */
+    sourceDeviceId: string | null
     displayOrder: number | null
     isActive: boolean
     createdAt: Date
@@ -1736,6 +1963,7 @@ export interface Prisma__AssetParameterClient<T, Null = never, ExtArgs extends r
   equipment<T extends Prisma.AssetParameter$equipmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetParameter$equipmentArgs<ExtArgs>>): Prisma.Prisma__EquipmentClient<runtime.Types.Result.GetResult<Prisma.$EquipmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   parameter<T extends Prisma.ParameterDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ParameterDefaultArgs<ExtArgs>>): Prisma.Prisma__ParameterClient<runtime.Types.Result.GetResult<Prisma.$ParameterPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   endUse<T extends Prisma.AssetParameter$endUseArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetParameter$endUseArgs<ExtArgs>>): Prisma.Prisma__EnergyEndUseClient<runtime.Types.Result.GetResult<Prisma.$EnergyEndUsePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  sourceDevice<T extends Prisma.AssetParameter$sourceDeviceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssetParameter$sourceDeviceArgs<ExtArgs>>): Prisma.Prisma__DeviceClient<runtime.Types.Result.GetResult<Prisma.$DevicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1774,6 +2002,7 @@ export interface AssetParameterFieldRefs {
   readonly endUseId: Prisma.FieldRef<"AssetParameter", 'String'>
   readonly isEnergyMeter: Prisma.FieldRef<"AssetParameter", 'Boolean'>
   readonly pointName: Prisma.FieldRef<"AssetParameter", 'String'>
+  readonly sourceDeviceId: Prisma.FieldRef<"AssetParameter", 'String'>
   readonly displayOrder: Prisma.FieldRef<"AssetParameter", 'Int'>
   readonly isActive: Prisma.FieldRef<"AssetParameter", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"AssetParameter", 'DateTime'>
@@ -2233,6 +2462,25 @@ export type AssetParameter$endUseArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   include?: Prisma.EnergyEndUseInclude<ExtArgs> | null
   where?: Prisma.EnergyEndUseWhereInput
+}
+
+/**
+ * AssetParameter.sourceDevice
+ */
+export type AssetParameter$sourceDeviceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Device
+   */
+  select?: Prisma.DeviceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Device
+   */
+  omit?: Prisma.DeviceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeviceInclude<ExtArgs> | null
+  where?: Prisma.DeviceWhereInput
 }
 
 /**

@@ -6,6 +6,7 @@ import {
 
 import { Prisma } from '../generated/prisma/client';
 import { LatestValuesService } from '../readings/latest-values.service';
+import { LINK_SOURCE_METERS_SQL } from '../readings/reading-tables';
 import { PrismaService } from '../prisma/prisma.service';
 import { TenancyService, isSuperAdmin } from '../tenancy/tenancy.service';
 import { AuthorizationService } from '../authorization/authorization.service';
@@ -476,6 +477,7 @@ export class PredictedDataService {
       JOIN "Parameter" p ON p."id" = tl."parameterId"
       WHERE tl."buildingId" = ${buildingId}
       ON CONFLICT DO NOTHING`;
+    await this.prisma.$executeRaw(LINK_SOURCE_METERS_SQL(buildingId));
   }
 
   private async uploadInTransaction(
@@ -497,7 +499,7 @@ export class PredictedDataService {
 
     return this.prisma.$transaction(
       async (tx) => {
-        await tx.$queryRaw`SELECT pg_advisory_xact_lock(772019)`;
+        await tx.$queryRaw`SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(772019)) l`;
         const db = tx as Db;
         const { building, resolved } = await this.resolve(
           db,

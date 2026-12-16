@@ -87,7 +87,15 @@ export const ModelName = {
   PredictedDataset: 'PredictedDataset',
   AssetParameter: 'AssetParameter',
   LatestValue: 'LatestValue',
-  IngestionKey: 'IngestionKey'
+  IngestionKey: 'IngestionKey',
+  EmissionFactor: 'EmissionFactor',
+  UtilityTariff: 'UtilityTariff',
+  UtilityBill: 'UtilityBill',
+  CalibrationResult: 'CalibrationResult',
+  Benchmark: 'Benchmark',
+  LiveImportBatch: 'LiveImportBatch',
+  LiveImportConflict: 'LiveImportConflict',
+  PrivacyRequest: 'PrivacyRequest'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -113,6 +121,9 @@ export const OrganizationScalarFieldEnum = {
   slug: 'slug',
   logo: 'logo',
   email: 'email',
+  useOwnBranding: 'useOwnBranding',
+  brandName: 'brandName',
+  theme: 'theme',
   phone: 'phone',
   address: 'address',
   isActive: 'isActive',
@@ -180,6 +191,8 @@ export const UserScalarFieldEnum = {
   roleId: 'roleId',
   organizationId: 'organizationId',
   supportControl: 'supportControl',
+  termsVersion: 'termsVersion',
+  termsAcceptedAt: 'termsAcceptedAt',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -204,6 +217,8 @@ export const BuildingScalarFieldEnum = {
   buildingType: 'buildingType',
   grossFloorArea: 'grossFloorArea',
   netFloorArea: 'netFloorArea',
+  tenantArea: 'tenantArea',
+  landlordArea: 'landlordArea',
   name: 'name',
   description: 'description',
   latitude: 'latitude',
@@ -246,6 +261,7 @@ export const RoomScalarFieldEnum = {
   modelId: 'modelId',
   name: 'name',
   roomNumber: 'roomNumber',
+  area: 'area',
   polygon: 'polygon',
   centerX: 'centerX',
   centerY: 'centerY',
@@ -283,6 +299,7 @@ export const DeviceScalarFieldEnum = {
   ipAddress: 'ipAddress',
   deviceTypeId: 'deviceTypeId',
   roomId: 'roomId',
+  parentDeviceId: 'parentDeviceId',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -547,6 +564,7 @@ export const LiveDataScalarFieldEnum = {
   value: 'value',
   quality: 'quality',
   source: 'source',
+  importBatchId: 'importBatchId',
   createdAt: 'createdAt'
 } as const
 
@@ -666,6 +684,7 @@ export const AssetParameterScalarFieldEnum = {
   endUseId: 'endUseId',
   isEnergyMeter: 'isEnergyMeter',
   pointName: 'pointName',
+  sourceDeviceId: 'sourceDeviceId',
   displayOrder: 'displayOrder',
   isActive: 'isActive',
   createdAt: 'createdAt',
@@ -711,6 +730,185 @@ export const IngestionKeyScalarFieldEnum = {
 } as const
 
 export type IngestionKeyScalarFieldEnum = (typeof IngestionKeyScalarFieldEnum)[keyof typeof IngestionKeyScalarFieldEnum]
+
+
+export const EmissionFactorScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  buildingId: 'buildingId',
+  kind: 'kind',
+  name: 'name',
+  value: 'value',
+  unit: 'unit',
+  scope: 'scope',
+  source: 'source',
+  notes: 'notes',
+  validFrom: 'validFrom',
+  validTo: 'validTo',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EmissionFactorScalarFieldEnum = (typeof EmissionFactorScalarFieldEnum)[keyof typeof EmissionFactorScalarFieldEnum]
+
+
+export const UtilityTariffScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  buildingId: 'buildingId',
+  utility: 'utility',
+  name: 'name',
+  rate: 'rate',
+  unit: 'unit',
+  currency: 'currency',
+  source: 'source',
+  notes: 'notes',
+  validFrom: 'validFrom',
+  validTo: 'validTo',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UtilityTariffScalarFieldEnum = (typeof UtilityTariffScalarFieldEnum)[keyof typeof UtilityTariffScalarFieldEnum]
+
+
+export const UtilityBillScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  buildingId: 'buildingId',
+  utility: 'utility',
+  deviceId: 'deviceId',
+  accountNumber: 'accountNumber',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  consumption: 'consumption',
+  unit: 'unit',
+  cost: 'cost',
+  currency: 'currency',
+  status: 'status',
+  remarks: 'remarks',
+  source: 'source',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UtilityBillScalarFieldEnum = (typeof UtilityBillScalarFieldEnum)[keyof typeof UtilityBillScalarFieldEnum]
+
+
+export const CalibrationResultScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  buildingId: 'buildingId',
+  name: 'name',
+  utility: 'utility',
+  method: 'method',
+  periodFrom: 'periodFrom',
+  periodTo: 'periodTo',
+  points: 'points',
+  nmbe: 'nmbe',
+  cvrmse: 'cvrmse',
+  nmbeLimit: 'nmbeLimit',
+  cvrmseLimit: 'cvrmseLimit',
+  passed: 'passed',
+  comparedWith: 'comparedWith',
+  notes: 'notes',
+  details: 'details',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CalibrationResultScalarFieldEnum = (typeof CalibrationResultScalarFieldEnum)[keyof typeof CalibrationResultScalarFieldEnum]
+
+
+export const BenchmarkScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  buildingId: 'buildingId',
+  kind: 'kind',
+  metric: 'metric',
+  appliesTo: 'appliesTo',
+  name: 'name',
+  category: 'category',
+  statistic: 'statistic',
+  value: 'value',
+  unit: 'unit',
+  normalizedValue: 'normalizedValue',
+  source: 'source',
+  notes: 'notes',
+  isPrimary: 'isPrimary',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BenchmarkScalarFieldEnum = (typeof BenchmarkScalarFieldEnum)[keyof typeof BenchmarkScalarFieldEnum]
+
+
+export const LiveImportBatchScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  buildingId: 'buildingId',
+  fileName: 'fileName',
+  status: 'status',
+  intervalSeconds: 'intervalSeconds',
+  receivedRows: 'receivedRows',
+  insertedRows: 'insertedRows',
+  duplicateRows: 'duplicateRows',
+  conflictRows: 'conflictRows',
+  replacedRows: 'replacedRows',
+  keptRows: 'keptRows',
+  rejectedRows: 'rejectedRows',
+  fromAt: 'fromAt',
+  toAt: 'toAt',
+  summary: 'summary',
+  createdById: 'createdById',
+  createdByName: 'createdByName',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LiveImportBatchScalarFieldEnum = (typeof LiveImportBatchScalarFieldEnum)[keyof typeof LiveImportBatchScalarFieldEnum]
+
+
+export const LiveImportConflictScalarFieldEnum = {
+  id: 'id',
+  batchId: 'batchId',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  parameterId: 'parameterId',
+  recordedAt: 'recordedAt',
+  csvValue: 'csvValue',
+  liveValue: 'liveValue',
+  liveCount: 'liveCount',
+  liveFrom: 'liveFrom',
+  liveTo: 'liveTo',
+  decision: 'decision',
+  replaced: 'replaced',
+  decidedAt: 'decidedAt'
+} as const
+
+export type LiveImportConflictScalarFieldEnum = (typeof LiveImportConflictScalarFieldEnum)[keyof typeof LiveImportConflictScalarFieldEnum]
+
+
+export const PrivacyRequestScalarFieldEnum = {
+  id: 'id',
+  seqNo: 'seqNo',
+  userId: 'userId',
+  userEmail: 'userEmail',
+  userName: 'userName',
+  organizationId: 'organizationId',
+  type: 'type',
+  message: 'message',
+  status: 'status',
+  response: 'response',
+  resolvedAt: 'resolvedAt',
+  resolvedBy: 'resolvedBy',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PrivacyRequestScalarFieldEnum = (typeof PrivacyRequestScalarFieldEnum)[keyof typeof PrivacyRequestScalarFieldEnum]
 
 
 export const SortOrder = {

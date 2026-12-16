@@ -161,6 +161,8 @@ export class AuthService {
         roleId: true,
         organizationId: true,
         isActive: true,
+        termsVersion: true,
+        termsAcceptedAt: true,
         createdAt: true,
         updatedAt: true,
 

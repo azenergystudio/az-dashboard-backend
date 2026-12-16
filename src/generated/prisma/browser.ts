@@ -216,3 +216,44 @@ export type LatestValue = Prisma.LatestValueModel
  * Only a SHA-256 hash is stored; the key is shown once when created.
  */
 export type IngestionKey = Prisma.IngestionKeyModel
+/**
+ * Model EmissionFactor
+ * Emission factor for carbon. Building-specific; the latest valid row of a kind is used.
+ */
+export type EmissionFactor = Prisma.EmissionFactorModel
+/**
+ * Model UtilityTariff
+ * Utility tariff (price per unit).
+ */
+export type UtilityTariff = Prisma.UtilityTariffModel
+/**
+ * Model UtilityBill
+ * Monthly (or other period) utility bill / metered consumption.
+ */
+export type UtilityBill = Prisma.UtilityBillModel
+/**
+ * Model CalibrationResult
+ * Model calibration against bills / meters (e.g. ASHRAE Guideline 14).
+ */
+export type CalibrationResult = Prisma.CalibrationResultModel
+/**
+ * Model Benchmark
+ * Benchmark or target for a KPI (EUI, WUI, carbon intensity, cost index).
+ */
+export type Benchmark = Prisma.BenchmarkModel
+/**
+ * Model LiveImportBatch
+ * 
+ */
+export type LiveImportBatch = Prisma.LiveImportBatchModel
+/**
+ * Model LiveImportConflict
+ * 
+ */
+export type LiveImportConflict = Prisma.LiveImportConflictModel
+/**
+ * Model PrivacyRequest
+ * A person's request about their own personal data (access, correction, deletion).
+ * Kept after completion as the record that the request was handled.
+ */
+export type PrivacyRequest = Prisma.PrivacyRequestModel

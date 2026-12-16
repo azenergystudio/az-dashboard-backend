@@ -73,6 +73,8 @@ PORT=3001
 NODE_ENV=production
 BODY_LIMIT=25mb
 UPLOAD_DIR=$APP/uploads
+# Activity log (IP addresses, browsers) is deleted after this many days.
+AUDIT_LOG_RETENTION_DAYS=365
 
 # AI model server (empty = AI chat off; diagnosis checks still work).
 # Set after creating the AI VM, e.g. AI_BASE_URL=http://10.0.0.5:11434/v1
@@ -128,6 +130,16 @@ sudo tee /etc/caddy/Caddyfile >/dev/null <<EOF
 
 $DOMAIN {
 	encode gzip
+	# Security headers. No third-party scripts, fonts or trackers are allowed to load.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+		-Server
+	}
 	request_body {
 		max_size 100MB
 	}

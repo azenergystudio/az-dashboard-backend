@@ -23,6 +23,7 @@ import {
   normalizeRow,
 } from './import-columns';
 import { ImportRequestDto } from './dto/import-request.dto';
+import { LINK_SOURCE_METERS_SQL } from '../readings/reading-tables';
 
 type Db = any; // PrismaService or an interactive-transaction client
 type Action = 'create' | 'existing';
@@ -67,6 +68,22 @@ type Planned = {
   lighting: { ref: Ref; parent: Ref; lightingId: string; quantity: number }[];
   deviceTypes: Ref[];
   equipmentTypes: Ref[];
+  /** Parent meter / attached meters by tag, for new and existing items. */
+  links: {
+    kind: 'device-parent' | 'equipment-meters';
+    building: Ref;
+    item: Ref;
+    tags: string[];
+    rowIndex: number;
+  }[];
+  /** Existing items found in another room of the building: move them. */
+  moves: { kind: 'device' | 'equipment'; id: string; room: Ref }[];
+  /** Fill empty area fields of existing buildings / rooms. */
+  fills: {
+    model: 'building' | 'room';
+    ref: Ref;
+    data: Record<string, number>;
+  }[];
 };
 
 const CREATE_PERMISSION: Record<ImportLevel, string | null> = {
@@ -146,7 +163,7 @@ export class ImportsService {
     return this.prisma.$transaction(
       async (tx) => {
         // Serialise imports so seqNo allocation cannot collide.
-        await tx.$queryRaw`SELECT pg_advisory_xact_lock(772020)`;
+        await tx.$queryRaw`SELECT 1 AS locked FROM (SELECT pg_advisory_xact_lock(772020)) l`;
 
         if ((CATALOG_SCOPES as readonly string[]).includes(dto.scope)) {
           return this.catalog(tx, dto, user, true);
@@ -221,7 +238,12 @@ export class ImportsService {
       lighting: [],
       deviceTypes: [],
       equipmentTypes: [],
+      links: [],
+      moves: [],
+      fills: [],
     };
+    // Device tags per building key (in this file), for parent / attached meters.
+    const deviceTagsByBuilding = new Map<string, Set<string>>();
     const lightingCatalog = new Map<string, { id: string; tag: string }>(
       (
         await db.lighting.findMany({
@@ -392,6 +414,8 @@ export class ImportsService {
               const data: Record<string, any> = { name: row.building_name };
               this.number(row, 'gross_floor_area', data, 'grossFloorArea', err);
               this.number(row, 'net_floor_area', data, 'netFloorArea', err);
+              this.number(row, 'tenant_area', data, 'tenantArea', err);
+              this.number(row, 'landlord_area', data, 'landlordArea', err);
               this.number(row, 'latitude', data, 'latitude', err);
               this.number(row, 'longitude', data, 'longitude', err);
               if (row.building_type) data.buildingType = row.building_type;
@@ -418,6 +442,11 @@ export class ImportsService {
           label: building.label,
         };
         buildingRefs.set(building.key, building);
+        const areas: Record<string, any> = {};
+        this.number(row, 'tenant_area', areas, 'tenantArea', err);
+        this.number(row, 'landlord_area', areas, 'landlordArea', err);
+        if (Object.keys(areas).length && building.action === 'existing')
+          planned.fills.push({ model: 'building', ref: building, data: areas });
       }
 
       // -------------------------------------------------------------- floor
@@ -566,7 +595,13 @@ export class ImportsService {
                 ref,
                 parent: floor!,
                 buildingKey: building!.key,
-                data: { roomNumber: row.room_number, name: row.room_name },
+                data: {
+                  roomNumber: row.room_number,
+                  name: row.room_name,
+                  ...(row.room_area && Number.isFinite(Number(row.room_area))
+                    ? { area: Number(row.room_area) }
+                    : {}),
+                },
               });
             },
           );
@@ -581,7 +616,15 @@ export class ImportsService {
           if (!row.room_name) err('room_name', 'Room name is required.');
         }
       }
-      if (room) plan.levels.room = { action: room.action, label: room.label };
+      if (room) {
+        plan.levels.room = { action: room.action, label: room.label };
+        if (row.room_area) {
+          const area: Record<string, any> = {};
+          this.number(row, 'room_area', area, 'area', err);
+          if (area.area !== undefined && room.action === 'existing')
+            planned.fills.push({ model: 'room', ref: room, data: area });
+        }
+      }
 
       // ------------------------------------------------- device / equipment
       for (const level of ['device', 'equipment'] as const) {
@@ -617,6 +660,36 @@ export class ImportsService {
                   label: found.tag,
                 };
             }
+            // Same tag elsewhere in the building: reuse it and move it to this room.
+            if (building!.id) {
+              const model = level === 'device' ? db.device : db.equipment;
+              const elsewhere = await model.findFirst({
+                where: {
+                  tag: { equals: tag, mode: 'insensitive' },
+                  room: { floor: { buildingId: building!.id } },
+                },
+                select: {
+                  id: true,
+                  tag: true,
+                  room: { select: { roomNumber: true } },
+                },
+              });
+              if (elsewhere) {
+                plan.warnings.push(
+                  `${elsewhere.tag} is in room ${elsewhere.room.roomNumber}; it will be moved to ${row.room_number}.`,
+                );
+                planned.moves.push({
+                  kind: level,
+                  id: elsewhere.id,
+                  room: room!,
+                });
+                return {
+                  id: elsewhere.id,
+                  action: 'existing' as Action,
+                  label: `${elsewhere.tag} (moved)`,
+                };
+              }
+            }
             if (!canCreate(level)) {
               err(`${prefix}_tag`, `${tag} does not exist in this room.`);
               return null;
@@ -642,6 +715,26 @@ export class ImportsService {
 
         if (!item) continue;
         plan.levels[level] = { action: item.action, label: item.label };
+        if (level === 'device') {
+          const set =
+            deviceTagsByBuilding.get(building!.key) ?? new Set<string>();
+          set.add(lower(tag));
+          deviceTagsByBuilding.set(building!.key, set);
+        }
+        const linkColumn =
+          level === 'device' ? 'device_parent_tag' : 'equipment_meters';
+        const linkTags = (row[linkColumn] ?? '')
+          .split(/[;|]/)
+          .map((value) => value.trim())
+          .filter(Boolean);
+        if (linkTags.length)
+          planned.links.push({
+            kind: level === 'device' ? 'device-parent' : 'equipment-meters',
+            building: building!,
+            item,
+            tags: level === 'device' ? linkTags.slice(0, 1) : linkTags,
+            rowIndex: index,
+          });
         if (
           item.action !== 'create' ||
           planned[level === 'device' ? 'devices' : 'equipment'].some(
@@ -875,6 +968,32 @@ export class ImportsService {
             });
           }
         }
+      }
+    }
+
+    // Parent / attached meter tags must be devices of the same building.
+    for (const link of planned.links) {
+      const known =
+        deviceTagsByBuilding.get(link.building.key) ?? new Set<string>();
+      for (const tag of link.tags) {
+        if (known.has(lower(tag))) continue;
+        const exists = link.building.id
+          ? await db.device.findFirst({
+              where: {
+                tag: { equals: tag, mode: 'insensitive' },
+                room: { floor: { buildingId: link.building.id } },
+              },
+              select: { id: true },
+            })
+          : null;
+        if (!exists)
+          rows[link.rowIndex].errors.push({
+            field:
+              link.kind === 'device-parent'
+                ? 'device_parent_tag'
+                : 'equipment_meters',
+            message: `Meter "${tag}" was not found in this building.`,
+          });
       }
     }
 
@@ -1232,5 +1351,78 @@ export class ImportsService {
         })
       ).id;
     }
+
+    // Existing items moved to the room given in the file.
+    for (const move of planned.moves) {
+      const model = move.kind === 'device' ? tx.device : tx.equipment;
+      await model.update({
+        where: { id: move.id },
+        data: { roomId: move.room.id },
+      });
+    }
+
+    // Empty area fields of existing buildings / rooms.
+    for (const fill of planned.fills) {
+      for (const [field, value] of Object.entries(fill.data)) {
+        const model = fill.model === 'building' ? tx.building : tx.room;
+        await model.updateMany({
+          where: { id: fill.ref.id, [field]: null },
+          data: { [field]: value },
+        });
+      }
+    }
+
+    // Parent meters and meters attached to equipment (by tag, same building).
+    const deviceIndexes = new Map<string, Map<string, string>>();
+    const deviceByTag = async (buildingId: string, tag: string) => {
+      if (!deviceIndexes.has(buildingId)) {
+        const devices = await tx.device.findMany({
+          where: { room: { floor: { buildingId } } },
+          select: { id: true, tag: true },
+        });
+        deviceIndexes.set(
+          buildingId,
+          new Map(
+            devices.map((d: { id: string; tag: string }) => [
+              lower(d.tag),
+              d.id,
+            ]),
+          ),
+        );
+      }
+      return deviceIndexes.get(buildingId)!.get(lower(tag));
+    };
+    for (const link of planned.links) {
+      if (!link.building.id || !link.item.id) continue;
+      for (const tag of link.tags) {
+        const deviceId = await deviceByTag(link.building.id, tag);
+        if (!deviceId || deviceId === link.item.id) continue;
+        if (link.kind === 'device-parent')
+          await tx.device.update({
+            where: { id: link.item.id },
+            data: { parentDeviceId: deviceId },
+          });
+        else {
+          const exists = await tx.equipmentDevice.findFirst({
+            where: { equipmentId: link.item.id, deviceId },
+            select: { id: true },
+          });
+          if (!exists)
+            await tx.equipmentDevice.create({
+              data: {
+                equipmentId: link.item.id,
+                deviceId,
+                seqNo: await next('equipmentDevice'),
+              },
+            });
+        }
+      }
+    }
+    // Equipment with one meter: its kW parameters are measured by that meter.
+    const linkedBuildings = new Set(
+      planned.links.map((l) => l.building.id).filter(Boolean) as string[],
+    );
+    for (const buildingId of linkedBuildings)
+      await tx.$executeRaw(LINK_SOURCE_METERS_SQL(buildingId));
   }
 }

@@ -1,4 +1,6 @@
-import { Controller, Get, UseGuards, Req, Body, Post } from '@nestjs/common';
+import { Controller, Get, UseGuards, Req, Body, Post, HttpException, HttpStatus } from '@nestjs/common';
+import type { Request } from 'express';
+import { clearLoginFailures, loginBlocked, recordLoginFailure } from '../support/security.middleware';
 
 import { AuthService } from './services/auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -15,8 +17,19 @@ export class AuthController {
 
   @Post('login')
   @Public()
-  async login(@Body() loginDto: LoginDto): Promise<LoginResponse> {
-    return this.authService.login(loginDto);
+  async login(@Body() loginDto: LoginDto, @Req() req: Request): Promise<LoginResponse> {
+    const ip = String((req.headers['x-forwarded-for'] as string) ?? req.ip ?? '').split(',')[0].trim();
+    const email = String(loginDto.email ?? '');
+    if (loginBlocked(ip, email))
+      throw new HttpException('Too many failed sign-in attempts. Please wait 15 minutes and try again.', HttpStatus.TOO_MANY_REQUESTS);
+    try {
+      const result = await this.authService.login(loginDto);
+      clearLoginFailures(ip, email);
+      return result;
+    } catch (error) {
+      if (error instanceof HttpException && error.getStatus() === HttpStatus.UNAUTHORIZED) recordLoginFailure(ip, email);
+      throw error;
+    }
   }
 
   @Post('refresh')
