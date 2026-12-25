@@ -84,6 +84,18 @@ AI_API_KEY=
 AI_TIMEOUT_MS=180000
 AI_REASONING_EFFORT=
 AI_THINKING=off
+
+# Link used in alert emails.
+APP_URL=https://$DOMAIN
+# Alert rules are checked every few minutes.
+ALERTS_ENABLED=true
+ALERTS_INTERVAL_MIN=5
+# Alert emails through the client's mail server (empty SMTP_HOST = dashboard-only alerts).
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USER=
+SMTP_PASS=
+SMTP_FROM=
 EOF
   chmod 600 "$APP/backend/.env"
 fi
