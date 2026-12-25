@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service';
+import { SHARED_CATALOG_WRITE } from '../authorization/authorization.service';
 
 import { AddUserPermissionDto } from './dto/add-user-permission.dto';
 import { UpdateUserPermissionsDto } from './dto/update-user-permission.dto';
@@ -48,6 +49,18 @@ export class UserPermissionsService {
     }
 
     return user;
+  }
+
+  /** Shared catalogs can only be changed by organizations with their own database. */
+  private async assertCatalogAllowed(userId: string, permissionIds: string[]) {
+    if (!permissionIds.length) return;
+    const perms = await this.prisma.permission.findMany({ where: { id: { in: permissionIds } }, select: { name: true } });
+    if (!perms.some((p) => SHARED_CATALOG_WRITE.has(p.name))) return;
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { organization: { select: { databaseMode: true } } } });
+    if (user?.organization?.databaseMode !== 'DEDICATED')
+      throw new BadRequestException(
+        'Device types, equipment types, parameters, parameter templates and lighting are shared by all organizations on this database. Only organizations with their own database can be allowed to change them.',
+      );
   }
 
   private async validatePermissions(permissionIds: string[]) {
@@ -126,6 +139,7 @@ export class UserPermissionsService {
     await this.validateUser(userId);
 
     await this.validatePermissions([dto.permissionId]);
+    await this.assertCatalogAllowed(userId, [dto.permissionId]);
 
     const existing = await this.prisma.userPermission.findUnique({
       where: {
@@ -164,6 +178,7 @@ export class UserPermissionsService {
     await this.validateUser(userId);
 
     await this.validatePermissions(dto.permissionIds);
+    await this.assertCatalogAllowed(userId, dto.permissionIds);
 
     await this.prisma.$transaction(async (tx) => {
       await tx.userPermission.deleteMany({

@@ -39,6 +39,7 @@ import { PlatformConfigurationModule } from './platform-configuration/platform-c
 import { TenancyModule } from './tenancy/tenancy.module';
 import { RolesModule } from './roles/roles.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { AlertRulesModule } from './alert-rules/alert-rules.module';
 import { PredictedDataModule } from './predicted-data/predicted-data.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { RolePermissionsModule } from './role-permissions/role.permissions.module';
@@ -70,6 +71,7 @@ import { LiveImportsModule } from './live-imports/live-imports.module';
     AuthModule,
     RolesModule,
     AnalyticsModule,
+    AlertRulesModule,
     PredictedDataModule,
     UtilityDataModule,
     LiveImportsModule,

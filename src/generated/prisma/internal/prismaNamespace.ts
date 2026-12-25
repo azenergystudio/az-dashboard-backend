@@ -441,7 +441,10 @@ export const ModelName = {
   Benchmark: 'Benchmark',
   LiveImportBatch: 'LiveImportBatch',
   LiveImportConflict: 'LiveImportConflict',
-  PrivacyRequest: 'PrivacyRequest'
+  PrivacyRequest: 'PrivacyRequest',
+  UserBuilding: 'UserBuilding',
+  AlertRule: 'AlertRule',
+  AlertEvent: 'AlertEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -457,7 +460,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "role" | "permission" | "rolePermission" | "user" | "userPermission" | "building" | "floor" | "room" | "deviceType" | "device" | "deviceRoomMapping" | "equipmentType" | "equipment" | "equipmentDevice" | "equipmentRoomMapping" | "lighting" | "lightingInstallation" | "sensor" | "parameter" | "parameterTemplate" | "parameterTemplateItem" | "auditLog" | "userSession" | "deployment" | "platformConfiguration" | "predictedData" | "liveData" | "weatherStation" | "weatherReading" | "energyEndUse" | "energyScenario" | "energyScenarioResult" | "predictedDataset" | "assetParameter" | "latestValue" | "ingestionKey" | "emissionFactor" | "utilityTariff" | "utilityBill" | "calibrationResult" | "benchmark" | "liveImportBatch" | "liveImportConflict" | "privacyRequest"
+    modelProps: "organization" | "role" | "permission" | "rolePermission" | "user" | "userPermission" | "building" | "floor" | "room" | "deviceType" | "device" | "deviceRoomMapping" | "equipmentType" | "equipment" | "equipmentDevice" | "equipmentRoomMapping" | "lighting" | "lightingInstallation" | "sensor" | "parameter" | "parameterTemplate" | "parameterTemplateItem" | "auditLog" | "userSession" | "deployment" | "platformConfiguration" | "predictedData" | "liveData" | "weatherStation" | "weatherReading" | "energyEndUse" | "energyScenario" | "energyScenarioResult" | "predictedDataset" | "assetParameter" | "latestValue" | "ingestionKey" | "emissionFactor" | "utilityTariff" | "utilityBill" | "calibrationResult" | "benchmark" | "liveImportBatch" | "liveImportConflict" | "privacyRequest" | "userBuilding" | "alertRule" | "alertEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3791,6 +3794,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    UserBuilding: {
+      payload: Prisma.$UserBuildingPayload<ExtArgs>
+      fields: Prisma.UserBuildingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserBuildingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserBuildingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserBuildingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserBuildingPayload>
+        }
+        findFirst: {
+          args: Prisma.UserBuildingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserBuildingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserBuildingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserBuildingPayload>
+        }
+        findMany: {
+          args: Prisma.UserBuildingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserBuildingPayload>[]
+        }
+        create: {
+          args: Prisma.UserBuildingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserBuildingPayload>
+        }
+        createMany: {
+          args: Prisma.UserBuildingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserBuildingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserBuildingPayload>[]
+        }
+        delete: {
+          args: Prisma.UserBuildingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserBuildingPayload>
+        }
+        update: {
+          args: Prisma.UserBuildingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserBuildingPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserBuildingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserBuildingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserBuildingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserBuildingPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserBuildingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserBuildingPayload>
+        }
+        aggregate: {
+          args: Prisma.UserBuildingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserBuilding>
+        }
+        groupBy: {
+          args: Prisma.UserBuildingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserBuildingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserBuildingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserBuildingCountAggregateOutputType> | number
+        }
+      }
+    }
+    AlertRule: {
+      payload: Prisma.$AlertRulePayload<ExtArgs>
+      fields: Prisma.AlertRuleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AlertRuleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertRulePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AlertRuleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertRulePayload>
+        }
+        findFirst: {
+          args: Prisma.AlertRuleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertRulePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AlertRuleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertRulePayload>
+        }
+        findMany: {
+          args: Prisma.AlertRuleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertRulePayload>[]
+        }
+        create: {
+          args: Prisma.AlertRuleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertRulePayload>
+        }
+        createMany: {
+          args: Prisma.AlertRuleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AlertRuleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertRulePayload>[]
+        }
+        delete: {
+          args: Prisma.AlertRuleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertRulePayload>
+        }
+        update: {
+          args: Prisma.AlertRuleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertRulePayload>
+        }
+        deleteMany: {
+          args: Prisma.AlertRuleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AlertRuleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AlertRuleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertRulePayload>[]
+        }
+        upsert: {
+          args: Prisma.AlertRuleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertRulePayload>
+        }
+        aggregate: {
+          args: Prisma.AlertRuleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAlertRule>
+        }
+        groupBy: {
+          args: Prisma.AlertRuleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AlertRuleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AlertRuleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AlertRuleCountAggregateOutputType> | number
+        }
+      }
+    }
+    AlertEvent: {
+      payload: Prisma.$AlertEventPayload<ExtArgs>
+      fields: Prisma.AlertEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AlertEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AlertEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertEventPayload>
+        }
+        findFirst: {
+          args: Prisma.AlertEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AlertEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertEventPayload>
+        }
+        findMany: {
+          args: Prisma.AlertEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertEventPayload>[]
+        }
+        create: {
+          args: Prisma.AlertEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertEventPayload>
+        }
+        createMany: {
+          args: Prisma.AlertEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AlertEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertEventPayload>[]
+        }
+        delete: {
+          args: Prisma.AlertEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertEventPayload>
+        }
+        update: {
+          args: Prisma.AlertEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.AlertEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AlertEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AlertEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.AlertEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AlertEventPayload>
+        }
+        aggregate: {
+          args: Prisma.AlertEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAlertEvent>
+        }
+        groupBy: {
+          args: Prisma.AlertEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AlertEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AlertEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AlertEventCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3838,6 +4063,8 @@ export const OrganizationScalarFieldEnum = {
   logo: 'logo',
   email: 'email',
   useOwnBranding: 'useOwnBranding',
+  reportBranding: 'reportBranding',
+  arabicEnabled: 'arabicEnabled',
   brandName: 'brandName',
   theme: 'theme',
   phone: 'phone',
@@ -4627,6 +4854,70 @@ export const PrivacyRequestScalarFieldEnum = {
 export type PrivacyRequestScalarFieldEnum = (typeof PrivacyRequestScalarFieldEnum)[keyof typeof PrivacyRequestScalarFieldEnum]
 
 
+export const UserBuildingScalarFieldEnum = {
+  userId: 'userId',
+  buildingId: 'buildingId',
+  createdAt: 'createdAt'
+} as const
+
+export type UserBuildingScalarFieldEnum = (typeof UserBuildingScalarFieldEnum)[keyof typeof UserBuildingScalarFieldEnum]
+
+
+export const AlertRuleScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  buildingId: 'buildingId',
+  name: 'name',
+  floorText: 'floorText',
+  roomText: 'roomText',
+  target: 'target',
+  parameter: 'parameter',
+  condition: 'condition',
+  threshold: 'threshold',
+  thresholdHigh: 'thresholdHigh',
+  changeWindowMin: 'changeWindowMin',
+  durationMin: 'durationMin',
+  schedule: 'schedule',
+  severity: 'severity',
+  message: 'message',
+  notify: 'notify',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AlertRuleScalarFieldEnum = (typeof AlertRuleScalarFieldEnum)[keyof typeof AlertRuleScalarFieldEnum]
+
+
+export const AlertEventScalarFieldEnum = {
+  id: 'id',
+  ruleId: 'ruleId',
+  buildingId: 'buildingId',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  entityTag: 'entityTag',
+  location: 'location',
+  parameterName: 'parameterName',
+  unit: 'unit',
+  status: 'status',
+  severity: 'severity',
+  value: 'value',
+  limitText: 'limitText',
+  message: 'message',
+  startedAt: 'startedAt',
+  lastSeenAt: 'lastSeenAt',
+  clearedAt: 'clearedAt',
+  acknowledgedAt: 'acknowledgedAt',
+  acknowledgedBy: 'acknowledgedBy',
+  closedAt: 'closedAt',
+  closedBy: 'closedBy',
+  note: 'note',
+  emailedAt: 'emailedAt'
+} as const
+
+export type AlertEventScalarFieldEnum = (typeof AlertEventScalarFieldEnum)[keyof typeof AlertEventScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5051,6 +5342,9 @@ export type GlobalOmitConfig = {
   liveImportBatch?: Prisma.LiveImportBatchOmit
   liveImportConflict?: Prisma.LiveImportConflictOmit
   privacyRequest?: Prisma.PrivacyRequestOmit
+  userBuilding?: Prisma.UserBuildingOmit
+  alertRule?: Prisma.AlertRuleOmit
+  alertEvent?: Prisma.AlertEventOmit
 }
 
 /* Types for Logging */

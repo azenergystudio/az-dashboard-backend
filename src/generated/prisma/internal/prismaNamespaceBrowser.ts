@@ -95,7 +95,10 @@ export const ModelName = {
   Benchmark: 'Benchmark',
   LiveImportBatch: 'LiveImportBatch',
   LiveImportConflict: 'LiveImportConflict',
-  PrivacyRequest: 'PrivacyRequest'
+  PrivacyRequest: 'PrivacyRequest',
+  UserBuilding: 'UserBuilding',
+  AlertRule: 'AlertRule',
+  AlertEvent: 'AlertEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -122,6 +125,8 @@ export const OrganizationScalarFieldEnum = {
   logo: 'logo',
   email: 'email',
   useOwnBranding: 'useOwnBranding',
+  reportBranding: 'reportBranding',
+  arabicEnabled: 'arabicEnabled',
   brandName: 'brandName',
   theme: 'theme',
   phone: 'phone',
@@ -909,6 +914,70 @@ export const PrivacyRequestScalarFieldEnum = {
 } as const
 
 export type PrivacyRequestScalarFieldEnum = (typeof PrivacyRequestScalarFieldEnum)[keyof typeof PrivacyRequestScalarFieldEnum]
+
+
+export const UserBuildingScalarFieldEnum = {
+  userId: 'userId',
+  buildingId: 'buildingId',
+  createdAt: 'createdAt'
+} as const
+
+export type UserBuildingScalarFieldEnum = (typeof UserBuildingScalarFieldEnum)[keyof typeof UserBuildingScalarFieldEnum]
+
+
+export const AlertRuleScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  buildingId: 'buildingId',
+  name: 'name',
+  floorText: 'floorText',
+  roomText: 'roomText',
+  target: 'target',
+  parameter: 'parameter',
+  condition: 'condition',
+  threshold: 'threshold',
+  thresholdHigh: 'thresholdHigh',
+  changeWindowMin: 'changeWindowMin',
+  durationMin: 'durationMin',
+  schedule: 'schedule',
+  severity: 'severity',
+  message: 'message',
+  notify: 'notify',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AlertRuleScalarFieldEnum = (typeof AlertRuleScalarFieldEnum)[keyof typeof AlertRuleScalarFieldEnum]
+
+
+export const AlertEventScalarFieldEnum = {
+  id: 'id',
+  ruleId: 'ruleId',
+  buildingId: 'buildingId',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  entityTag: 'entityTag',
+  location: 'location',
+  parameterName: 'parameterName',
+  unit: 'unit',
+  status: 'status',
+  severity: 'severity',
+  value: 'value',
+  limitText: 'limitText',
+  message: 'message',
+  startedAt: 'startedAt',
+  lastSeenAt: 'lastSeenAt',
+  clearedAt: 'clearedAt',
+  acknowledgedAt: 'acknowledgedAt',
+  acknowledgedBy: 'acknowledgedBy',
+  closedAt: 'closedAt',
+  closedBy: 'closedBy',
+  note: 'note',
+  emailedAt: 'emailedAt'
+} as const
+
+export type AlertEventScalarFieldEnum = (typeof AlertEventScalarFieldEnum)[keyof typeof AlertEventScalarFieldEnum]
 
 
 export const SortOrder = {

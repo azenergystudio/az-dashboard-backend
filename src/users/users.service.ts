@@ -28,6 +28,7 @@ const userInclude = {
   role: true,
   organization: true,
   permissions: { include: { permission: true } },
+  buildings: { select: { buildingId: true } },
 } as const;
 
 /**
@@ -82,10 +83,39 @@ export class UsersService {
       select: { id: true, name: true, description: true, isActive: true },
     },
     organization: {
-      select: { id: true, name: true, slug: true, isActive: true },
+      select: { id: true, name: true, slug: true, isActive: true, databaseMode: true },
     },
     permissions: { include: { permission: true } },
+    buildings: { select: { building: { select: { id: true, name: true } } } },
   } as const;
+
+  /**
+   * Building access for USER accounts. Only buildings of the user's own
+   * organization can be given; organization admins and super admins have no
+   * per-building list (they see every building of their organization).
+   */
+  private async setBuildings(userId: string, roleName: string, organizationId: string | null, buildingIds: string[] | undefined) {
+    if (roleName !== ROLE_NAMES.USER) {
+      await this.prisma.userBuilding.deleteMany({ where: { userId } });
+      return;
+    }
+    // Not given = every building of the organization (the default for new users).
+    if (buildingIds === undefined) {
+      const existing = await this.prisma.userBuilding.count({ where: { userId } });
+      if (existing) return;
+      buildingIds = (await this.prisma.building.findMany({ where: { organizationId: organizationId ?? '__none__' }, select: { id: true } })).map((b) => b.id);
+    }
+    const ids = [...new Set(buildingIds.filter(Boolean))];
+    const valid = ids.length
+      ? await this.prisma.building.findMany({ where: { id: { in: ids }, organizationId: organizationId ?? '__none__' }, select: { id: true } })
+      : [];
+    if (valid.length !== ids.length)
+      throw new BadRequestException('Some selected buildings do not belong to this user\'s organization.');
+    await this.prisma.$transaction([
+      this.prisma.userBuilding.deleteMany({ where: { userId } }),
+      this.prisma.userBuilding.createMany({ data: ids.map((buildingId) => ({ userId, buildingId })) }),
+    ]);
+  }
 
   private async getRole(roleId: string) {
     const role = await this.prisma.role.findUnique({
@@ -226,7 +256,7 @@ export class UsersService {
     const seqNo = await getNextSeqNo(this.prisma, 'user');
 
     try {
-      return await this.prisma.user.create({
+      const created = await this.prisma.user.create({
         data: {
           seqNo,
           name: dto.name.trim(),
@@ -240,8 +270,10 @@ export class UsersService {
             role.name === ROLE_NAMES.ORGANIZATION_ADMIN &&
             dto.supportControl === true,
         },
-        select: this.safeUserSelect,
+        select: { id: true },
       });
+      await this.setBuildings(created.id, role.name, organizationId ?? null, dto.buildingIds);
+      return await this.prisma.user.findUniqueOrThrow({ where: { id: created.id }, select: this.safeUserSelect });
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -406,12 +438,18 @@ export class UsersService {
     }
 
     try {
-      const updated = await this.prisma.user.update({
+      let updated = await this.prisma.user.update({
         where: { id },
         data,
         select: this.safeUserSelect,
       });
       this.supportAccess.invalidate();
+      // A new password signs the person out everywhere.
+      if (dto.password) await this.prisma.userSession.deleteMany({ where: { userId: id } });
+      if (dto.buildingIds !== undefined || newRoleName) {
+        await this.setBuildings(id, updated.role.name, updated.organizationId, dto.buildingIds);
+        updated = await this.prisma.user.findUniqueOrThrow({ where: { id }, select: this.safeUserSelect });
+      }
       // Users and super admins have no individual permissions: users get the
       // read permissions of their role, super admins get everything.
       if (newRoleName && newRoleName !== ROLE_NAMES.ORGANIZATION_ADMIN) {

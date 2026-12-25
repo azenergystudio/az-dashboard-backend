@@ -15,7 +15,27 @@ import { activityLogMiddleware } from './support/activity-log.middleware';
   return this.toString();
 };
 
+/**
+ * Refuses to start in production with weak or shared JWT secrets: with the same
+ * secret for access and refresh tokens, or a short guessable one, tokens could
+ * be forged or swapped. In development it only warns.
+ */
+function checkSecrets() {
+  const access = process.env.JWT_SECRET ?? '';
+  const refresh = process.env.JWT_REFRESH_SECRET ?? '';
+  const problems: string[] = [];
+  if (access.length < 32) problems.push('JWT_SECRET is shorter than 32 characters');
+  if (refresh.length < 32) problems.push('JWT_REFRESH_SECRET is shorter than 32 characters');
+  if (access && access === refresh) problems.push('JWT_SECRET and JWT_REFRESH_SECRET are the same');
+  if (/change-me/i.test(access + refresh)) problems.push('a JWT secret still has its example value');
+  if (!problems.length) return;
+  const message = `Insecure configuration: ${problems.join('; ')}. Generate new values with: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`;
+  if (process.env.NODE_ENV === 'production') throw new Error(message);
+  console.warn(`WARNING – ${message}`);
+}
+
 async function bootstrap() {
+  checkSecrets();
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   // Security headers on every response; do not advertise the framework.
   app.disable('x-powered-by');

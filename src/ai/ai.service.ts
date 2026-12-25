@@ -14,6 +14,8 @@ import {
 } from './diagnosis.service';
 import { ChatMessage, LlmClient, ToolDefinition } from './llm.client';
 import { OptimizationService } from './optimization.service';
+import { ReportsService } from '../analytics/reports.service';
+import { AlertRulesService } from '../alert-rules/alert-rules.service';
 import { ChatDto } from './dto/ai.dto';
 
 // Lower both on slow (CPU-only) machines: fewer and shorter model calls.
@@ -21,25 +23,34 @@ const maxToolRounds = () => Number(process.env.AI_MAX_TOOL_ROUNDS) || 6;
 const maxToolResultChars = () =>
   Number(process.env.AI_MAX_TOOL_RESULT_CHARS) || 12000;
 
-const SYSTEM_PROMPT = `You are an experienced energy and HVAC engineer at AZ Energy Studio. You advise the facilities team of ONE building, like a consultant: clear, practical and friendly.
+const SYSTEM_PROMPT = `You are the building's energy assistant: an experienced energy and HVAC engineer who advises the facilities team of ONE building. Be precise, practical and brief.
 
-How to work:
-- Get every figure from the tools. Never invent values, equipment, dates or savings.
-- When the user asks how to optimise, save, reduce, improve or "optimise the data / energy / voltage / devices", they mean the building's REAL equipment and energy use, not this dashboard. First call get_energy_optimization; then, if useful, look closer at the top item.
-- Turn the findings into concrete actions on the real equipment: schedules, setpoints, controls, sequences, maintenance, electrical supply. Use the "howToFix" measures plus your own engineering knowledge.
-- Say whether figures are live (measured) or predicted (design model), and for which period.
+DATA RULES
+- Every figure must come from the tools or from BUILDING FACTS below. Never invent values, equipment, dates or savings.
+- If the user gives no period, use the most recent 30 days that have data (see BUILDING FACTS) and say which period you used.
+- If a lookup returns no data, say so in one sentence and name the period that does have data. Do not guess.
+- Always say whether figures are live (measured) or predicted (energy model).
+- Always give units. Round sensibly: kWh and kW without decimals above 100, temperatures and percentages to 1 decimal.
+- "Optimise / save / reduce / improve" means the real building and equipment, not this dashboard: call get_energy_optimization first.
+- For questions about a date range, rooms, floors, devices or equipment ("which room is warmest", "energy last week", "compare floors") use get_period_report.
 - If something is not measured (for example voltage or power factor), say which meter or BMS point would be needed.
-- You are read-only: tell the user what to change; you cannot change settings yourself.
+- You are read-only: recommend changes; you cannot change settings.
 
-How to write:
-- Never mention tool or function names, ids, JSON or field names. Refer to equipment by its tag and name.
-- Use Markdown. Start with one or two sentences of overview. Then a numbered list of actions, most valuable first. For each action: **a bold title**, which equipment, why (the figure), how to do it, and the estimated saving when known.
-- Finish with one line separating quick wins (no cost) from longer-term work, and note that savings are estimates.
-- Keep it concise. Answer in the user's language.`;
+ANSWER FORMAT (Markdown) – pick the one that fits the question
+1. Quick fact or status: 1–3 sentences, key figure in **bold** first. No headings, no lists.
+2. Several figures or a comparison (3 or more numbers): one sentence with the answer, then a Markdown table (at most 6 columns and 12 rows, units in the header), then at most 2 sentences on what it means.
+3. Optimisation or savings: 1–2 sentences of overview, then "### Actions" as a numbered list, most valuable first. Each item: **short title** – equipment tag; why (the figure); what to do; estimated saving if known. Finish with one line: **Quick wins:** … · **Longer term:** … and say savings are estimates.
+4. Fault or diagnosis: one sentence on overall condition, then "### Findings" as a numbered list, most important first: issue – evidence (figure) – likely cause – first check.
+
+STYLE
+- Never mention tool or function names, ids, JSON or field names. Refer to equipment by tag and name.
+- Do not repeat the question, do not explain your method, no closing offers ("let me know if…").
+- Stay under about 250 words unless the user asks for detail.
+- Answer in the user's language; keep tags, parameter names and units as they are.`;
 
 const DIAGNOSIS_PROMPT = `You are an HVAC and energy engineer. Explain the diagnosis below to a facilities manager.
-Write: one sentence on overall condition; then the most important issues (max 5) in priority order, each with the likely cause and the first thing to check; then one line on data gaps if any.
-Use only the facts in the diagnosis JSON. Do not invent readings. Plain text, short paragraphs or "- " bullets, no tables.`;
+Format (Markdown): one sentence on overall condition with the health score in **bold**; then "### Findings" as a numbered list of the most important issues (at most 5), each: **issue** – equipment tag – evidence (figure with unit) – likely cause – first thing to check; then one line on data gaps, only if there are any.
+Use only the facts in the diagnosis JSON. Do not invent readings. No tables, no ids, no closing offers. Under 200 words.`;
 
 /** Read-only tools the model may call. Each runs inside the user's building after a tenancy check. */
 const TOOLS: ToolDefinition[] = [
@@ -159,7 +170,7 @@ const TOOLS: ToolDefinition[] = [
     function: {
       name: 'get_alerts',
       description:
-        'Current alerts for the building (live vs predicted deviations, data quality, missing live data).',
+        'Open alerts for the building: alerts raised by the alert rules (with status and recommended action) and the automatic checks (live vs predicted deviations, data quality, missing live data).',
       parameters: { type: 'object', properties: {} },
     },
   },
@@ -185,6 +196,26 @@ const TOOLS: ToolDefinition[] = [
   {
     type: 'function',
     function: {
+      name: 'get_period_report',
+      description:
+        'Tables for any date range: energy by day (baseline, proposed, live) and by end use, weather by day, or per-item readings (average / min / max / latest per parameter) for all rooms, one floor, one room, devices or equipment. Use for questions about a period, or comparing rooms, floors or items.',
+      parameters: {
+        type: 'object',
+        properties: {
+          category: { type: 'string', enum: ['energy', 'weather', 'floor', 'room', 'device', 'equipment'] },
+          from: { type: 'string', description: 'First day, YYYY-MM-DD.' },
+          to: { type: 'string', description: 'Last day (included), YYYY-MM-DD.' },
+          itemId: { type: 'string', description: 'Optional: one floor, room, device or equipment id (from the equipment list). Leave out for all.' },
+          dataKind: { type: 'string', enum: ['live', 'predicted'], description: 'Readings for rooms / devices / equipment. Default live.' },
+          parameter: { type: 'string', description: 'Optional: keep only rows whose parameter contains this text, e.g. "temp".' },
+        },
+        required: ['category', 'from', 'to'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'get_data_range',
       description:
         'First and last timestamps of live and predicted data stored for the building.',
@@ -202,13 +233,42 @@ const TOOL_WORDS: Record<string, string> = {
   get_building_energy: 'the building energy summary',
   get_alerts: 'the alerts',
   run_diagnosis: 'a diagnosis',
+  get_period_report: 'the period report',
   get_data_range: 'the data range',
 };
 function humanize(text: string) {
   return text.replace(
-    /`?\b(get_energy_optimization|list_assets|get_parameters|get_statistics|get_building_energy|get_alerts|run_diagnosis|get_data_range)\b(\(\))?`?/g,
+    /`?\b(get_energy_optimization|list_assets|get_parameters|get_statistics|get_building_energy|get_alerts|run_diagnosis|get_data_range|get_period_report)\b(\(\))?`?/g,
     (_match, name: string) => TOOL_WORDS[name] ?? name,
   );
+}
+
+/** Final clean-up of an answer: plain tool words, no internal ids, tidy spacing. */
+function tidy(text: string) {
+  return humanize(text)
+    .replace(/\s*\((?:id\s*)?c[a-z0-9]{20,30}\)/g, '')
+    .replace(/\bc[a-z0-9]{24}\b/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/**
+ * Smaller tool results: numbers rounded, empty values dropped. Small local
+ * models read compact data more reliably and it leaves room in the context.
+ */
+function compact(value: unknown, depth = 0): unknown {
+  if (typeof value === 'number') return Number.isInteger(value) ? value : Number(value.toPrecision(Math.abs(value) >= 1000 ? 7 : 4));
+  if (value instanceof Date) return value.toISOString().slice(0, 16).replace('T', ' ');
+  if (Array.isArray(value)) return value.map((v) => compact(v, depth + 1));
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (v === null || v === undefined || (Array.isArray(v) && v.length === 0 && depth > 0)) continue;
+      out[k] = compact(v, depth + 1);
+    }
+    return out;
+  }
+  return value;
 }
 
 @Injectable()
@@ -223,6 +283,8 @@ export class AiService {
     private readonly energy: EnergyService,
     private readonly alerts: AlertsService,
     private readonly optimization: OptimizationService,
+    private readonly reports: ReportsService,
+    private readonly alertRules: AlertRulesService,
   ) {}
 
   status() {
@@ -286,7 +348,7 @@ export class AiService {
       where: { id: dto.buildingId },
       select: { name: true, timezone: true },
     });
-    let context = `Building: ${building?.name ?? dto.buildingId} (timezone ${building?.timezone ?? 'unknown'}). Today is ${new Date().toISOString().slice(0, 10)}.`;
+    let context = `\nBUILDING FACTS\n- Building: ${building?.name ?? dto.buildingId} (timezone ${building?.timezone ?? 'unknown'}). Today is ${new Date().toISOString().slice(0, 10)}.\n${await this.buildingFacts(dto.buildingId).catch(() => '')}`;
     if (dto.entityId) {
       const item = await this.describeEntity(
         user,
@@ -313,7 +375,7 @@ export class AiService {
       if (!reply.toolCalls.length) {
         return {
           configured: true,
-          answer: humanize(reply.content ?? ''),
+          answer: tidy(reply.content ?? ''),
           toolsUsed,
         };
       }
@@ -338,18 +400,51 @@ export class AiService {
         } catch (error) {
           output = { error: (error as Error).message };
         }
-        let text = JSON.stringify(output);
+        let text = JSON.stringify(compact(output));
         if (text.length > maxToolResultChars())
           text = `${text.slice(0, maxToolResultChars())}… (truncated)`;
         messages.push({ role: 'tool', tool_call_id: call.id, content: text });
       }
     }
+    // Out of lookups: answer with what was found instead of giving up.
+    try {
+      const final = await this.llm.complete([
+        ...messages,
+        { role: 'user', content: 'Answer the question now with the data you already have. Say briefly what could not be checked.' },
+      ]);
+      if (final.content?.trim()) return { configured: true, answer: tidy(final.content), toolsUsed };
+    } catch {
+      /* fall through */
+    }
     return {
       configured: true,
       answer:
-        'I could not finish this question within the allowed number of data lookups. Try a narrower question.',
+        'I could not finish this question within the allowed number of data lookups. Try a narrower question, for example one floor, one item or a shorter period.',
       toolsUsed,
     };
+  }
+
+  /** Short facts given to the model up front, so it picks valid periods without a lookup. */
+  private async buildingFacts(buildingId: string) {
+    const [counts] = await this.prisma.$queryRaw<{ floors: number; rooms: number; devices: number; equipment: number; area: number | null }[]>`
+      SELECT (SELECT COUNT(*) FROM "Floor" f WHERE f."buildingId" = ${buildingId})::int AS floors,
+             (SELECT COUNT(*) FROM "Room" r JOIN "Floor" f ON f."id" = r."floorId" WHERE f."buildingId" = ${buildingId})::int AS rooms,
+             (SELECT COUNT(*) FROM "Device" d JOIN "Room" r ON r."id" = d."roomId" JOIN "Floor" f ON f."id" = r."floorId" WHERE f."buildingId" = ${buildingId})::int AS devices,
+             (SELECT COUNT(*) FROM "Equipment" e JOIN "Room" r ON r."id" = e."roomId" JOIN "Floor" f ON f."id" = r."floorId" WHERE f."buildingId" = ${buildingId})::int AS equipment,
+             (SELECT b."grossFloorArea" FROM "Building" b WHERE b."id" = ${buildingId}) AS area`;
+    const range = await this.dataRange(buildingId);
+    const day = (d: Date | null | undefined) => (d ? new Date(d).toISOString().slice(0, 10) : 'none');
+    const last = (kind: string) => range.latestPerKind.find((r) => r.kind === kind)?.last ?? null;
+    const [model] = await this.prisma.$queryRaw<{ first: Date | null; last: Date | null }[]>`
+      SELECT MIN(r."recordedAt") AS first, MAX(r."recordedAt") AS last
+      FROM "EnergyScenarioResult" r JOIN "EnergyScenario" s ON s."id" = r."scenarioId"
+      WHERE s."buildingId" = ${buildingId} AND s."isActive" = true`;
+    return [
+      `- Size: ${counts?.floors ?? 0} floors, ${counts?.rooms ?? 0} rooms, ${counts?.devices ?? 0} devices, ${counts?.equipment ?? 0} equipment items${counts?.area ? `, gross floor area ${Math.round(Number(counts.area))} m²` : ''}.`,
+      `- Live (measured) readings: ${range.firstLive ? `${day(range.firstLive)} to ${day(last('LIVE'))}` : 'none yet'}.`,
+      `- Predicted readings (energy model, per item): ${range.firstPredicted ? `${day(range.firstPredicted)} to ${day(last('PREDICTED'))}` : 'none'}.`,
+      `- Building energy model (baseline / proposed): ${model?.first ? `${day(model.first)} to ${day(model.last)}` : 'none'}.`,
+    ].join('\n');
   }
 
   // ---------------------------------------------------------------- tools
@@ -406,9 +501,25 @@ export class AiService {
       }
       case 'get_alerts': {
         const result: any = await this.alerts.list(user, buildingId, {
-          limit: 50,
+          limit: 30,
         });
-        return result;
+        const raised = await this.alertRules.events(user, buildingId, 'open', 30);
+        return {
+          ruleAlerts: raised.map((e) => ({
+            alert: e.rule.name,
+            severity: e.severity,
+            status: e.status,
+            item: e.entityTag,
+            location: e.location,
+            parameter: e.parameterName,
+            value: e.value,
+            unit: e.unit,
+            limit: e.limitText,
+            since: e.startedAt,
+            action: e.message,
+          })),
+          automaticChecks: result,
+        };
       }
       case 'run_diagnosis': {
         const scope = (
@@ -434,6 +545,28 @@ export class AiService {
       }
       case 'get_data_range':
         return this.dataRange(buildingId);
+      case 'get_period_report': {
+        const category = String(args.category ?? 'energy');
+        const result = await this.reports.data(user, {
+          buildingId,
+          category,
+          from: String(args.from ?? ''),
+          to: String(args.to ?? ''),
+          itemId: args.itemId ? String(args.itemId) : undefined,
+          kind: String(args.dataKind ?? '').toLowerCase() === 'predicted' ? 'PREDICTED' : 'LIVE',
+        });
+        const needle = args.parameter ? String(args.parameter).toLowerCase() : '';
+        return {
+          period: `${result.from} to ${result.to} (${result.days} days)`,
+          readings: result.kind === 'LIVE' ? 'live (measured)' : 'predicted (energy model)',
+          item: result.item?.label ?? null,
+          tables: result.sections.map((s) => {
+            const p = s.columns.indexOf('Parameter');
+            const rows = needle && p >= 0 ? s.rows.filter((r) => String(r[p] ?? '').toLowerCase().includes(needle)) : s.rows;
+            return { title: s.heading, columns: s.columns, rowCount: rows.length, rows: rows.slice(0, 80) };
+          }),
+        };
+      }
       default:
         throw new BadRequestException(`Unknown tool ${name}`);
     }

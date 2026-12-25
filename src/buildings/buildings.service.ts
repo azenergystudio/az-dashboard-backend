@@ -15,7 +15,7 @@ import { BuildingQueryDto } from './dtos/building-query.dto';
 import { UpdateBuildingDto } from './dtos/update-building.dto';
 
 const buildingInclude = {
-  organization: { select: { id: true, name: true } },
+  organization: { select: { id: true, name: true, reportBranding: true } },
   _count: { select: { floors: true } },
 } as const;
 
@@ -42,10 +42,17 @@ export class BuildingsService {
       );
 
     const seqNo = await getNextSeqNo(this.prisma, 'building');
-    return this.prisma.building.create({
+    const building = await this.prisma.building.create({
       data: { ...dto, name, organizationId, seqNo },
       include: buildingInclude,
     });
+    // By default every user of the organization sees a new building; admins can untick it later.
+    await this.prisma.$executeRaw`
+      INSERT INTO "UserBuilding" ("userId", "buildingId")
+      SELECT u.id, ${building.id} FROM "User" u JOIN "Role" r ON r.id = u."roleId"
+      WHERE r.name = 'USER' AND u."organizationId" = ${organizationId}
+      ON CONFLICT DO NOTHING`;
+    return building;
   }
 
   async findAll(query: BuildingQueryDto, user: AuthenticatedUser) {

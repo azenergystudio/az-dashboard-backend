@@ -1,10 +1,10 @@
 import {
+  IsArray,
   IsBoolean,
   IsEmail,
   IsOptional,
   IsString,
-  MinLength,
-} from 'class-validator';
+  MinLength, Matches, MaxLength } from 'class-validator';
 
 export class UpdateUserDto {
   @IsOptional()
@@ -18,7 +18,10 @@ export class UpdateUserDto {
   /** Optional password reset by an administrator. */
   @IsOptional()
   @IsString()
-  @MinLength(8)
+  @MinLength(10, { message: 'The password must have at least 10 characters.' })
+  @MaxLength(128)
+  @Matches(/[A-Za-z]/, { message: 'The password must contain a letter.' })
+  @Matches(/\d/, { message: 'The password must contain a number.' })
   password?: string;
 
   /** Super admin: any role. Organization admin: only promote a User to Organization admin. */
@@ -39,4 +42,10 @@ export class UpdateUserDto {
   @IsOptional()
   @IsBoolean()
   supportControl?: boolean;
+
+  /** USER role: the buildings this person may see (ids of buildings in their organization). */
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  buildingIds?: string[];
 }

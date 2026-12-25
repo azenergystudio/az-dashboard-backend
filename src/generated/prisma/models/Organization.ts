@@ -42,6 +42,8 @@ export type OrganizationMinAggregateOutputType = {
   logo: string | null
   email: string | null
   useOwnBranding: boolean | null
+  reportBranding: boolean | null
+  arabicEnabled: boolean | null
   brandName: string | null
   theme: string | null
   phone: string | null
@@ -70,6 +72,8 @@ export type OrganizationMaxAggregateOutputType = {
   logo: string | null
   email: string | null
   useOwnBranding: boolean | null
+  reportBranding: boolean | null
+  arabicEnabled: boolean | null
   brandName: string | null
   theme: string | null
   phone: string | null
@@ -98,6 +102,8 @@ export type OrganizationCountAggregateOutputType = {
   logo: number
   email: number
   useOwnBranding: number
+  reportBranding: number
+  arabicEnabled: number
   brandName: number
   theme: number
   phone: number
@@ -136,6 +142,8 @@ export type OrganizationMinAggregateInputType = {
   logo?: true
   email?: true
   useOwnBranding?: true
+  reportBranding?: true
+  arabicEnabled?: true
   brandName?: true
   theme?: true
   phone?: true
@@ -164,6 +172,8 @@ export type OrganizationMaxAggregateInputType = {
   logo?: true
   email?: true
   useOwnBranding?: true
+  reportBranding?: true
+  arabicEnabled?: true
   brandName?: true
   theme?: true
   phone?: true
@@ -192,6 +202,8 @@ export type OrganizationCountAggregateInputType = {
   logo?: true
   email?: true
   useOwnBranding?: true
+  reportBranding?: true
+  arabicEnabled?: true
   brandName?: true
   theme?: true
   phone?: true
@@ -307,6 +319,8 @@ export type OrganizationGroupByOutputType = {
   logo: string | null
   email: string | null
   useOwnBranding: boolean
+  reportBranding: boolean
+  arabicEnabled: boolean
   brandName: string | null
   theme: string | null
   phone: string | null
@@ -358,6 +372,8 @@ export type OrganizationWhereInput = {
   logo?: Prisma.StringNullableFilter<"Organization"> | string | null
   email?: Prisma.StringNullableFilter<"Organization"> | string | null
   useOwnBranding?: Prisma.BoolFilter<"Organization"> | boolean
+  reportBranding?: Prisma.BoolFilter<"Organization"> | boolean
+  arabicEnabled?: Prisma.BoolFilter<"Organization"> | boolean
   brandName?: Prisma.StringNullableFilter<"Organization"> | string | null
   theme?: Prisma.StringNullableFilter<"Organization"> | string | null
   phone?: Prisma.StringNullableFilter<"Organization"> | string | null
@@ -393,6 +409,8 @@ export type OrganizationOrderByWithRelationInput = {
   logo?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   useOwnBranding?: Prisma.SortOrder
+  reportBranding?: Prisma.SortOrder
+  arabicEnabled?: Prisma.SortOrder
   brandName?: Prisma.SortOrderInput | Prisma.SortOrder
   theme?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -432,6 +450,8 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   logo?: Prisma.StringNullableFilter<"Organization"> | string | null
   email?: Prisma.StringNullableFilter<"Organization"> | string | null
   useOwnBranding?: Prisma.BoolFilter<"Organization"> | boolean
+  reportBranding?: Prisma.BoolFilter<"Organization"> | boolean
+  arabicEnabled?: Prisma.BoolFilter<"Organization"> | boolean
   brandName?: Prisma.StringNullableFilter<"Organization"> | string | null
   theme?: Prisma.StringNullableFilter<"Organization"> | string | null
   phone?: Prisma.StringNullableFilter<"Organization"> | string | null
@@ -466,6 +486,8 @@ export type OrganizationOrderByWithAggregationInput = {
   logo?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
   useOwnBranding?: Prisma.SortOrder
+  reportBranding?: Prisma.SortOrder
+  arabicEnabled?: Prisma.SortOrder
   brandName?: Prisma.SortOrderInput | Prisma.SortOrder
   theme?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -502,6 +524,8 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   logo?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   email?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   useOwnBranding?: Prisma.BoolWithAggregatesFilter<"Organization"> | boolean
+  reportBranding?: Prisma.BoolWithAggregatesFilter<"Organization"> | boolean
+  arabicEnabled?: Prisma.BoolWithAggregatesFilter<"Organization"> | boolean
   brandName?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   theme?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
@@ -530,6 +554,8 @@ export type OrganizationCreateInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -565,6 +591,8 @@ export type OrganizationUncheckedCreateInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -600,6 +628,8 @@ export type OrganizationUpdateInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -635,6 +665,8 @@ export type OrganizationUncheckedUpdateInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -670,6 +702,8 @@ export type OrganizationCreateManyInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -698,6 +732,8 @@ export type OrganizationUpdateManyMutationInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -726,6 +762,8 @@ export type OrganizationUncheckedUpdateManyInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -754,6 +792,8 @@ export type OrganizationCountOrderByAggregateInput = {
   logo?: Prisma.SortOrder
   email?: Prisma.SortOrder
   useOwnBranding?: Prisma.SortOrder
+  reportBranding?: Prisma.SortOrder
+  arabicEnabled?: Prisma.SortOrder
   brandName?: Prisma.SortOrder
   theme?: Prisma.SortOrder
   phone?: Prisma.SortOrder
@@ -786,6 +826,8 @@ export type OrganizationMaxOrderByAggregateInput = {
   logo?: Prisma.SortOrder
   email?: Prisma.SortOrder
   useOwnBranding?: Prisma.SortOrder
+  reportBranding?: Prisma.SortOrder
+  arabicEnabled?: Prisma.SortOrder
   brandName?: Prisma.SortOrder
   theme?: Prisma.SortOrder
   phone?: Prisma.SortOrder
@@ -814,6 +856,8 @@ export type OrganizationMinOrderByAggregateInput = {
   logo?: Prisma.SortOrder
   email?: Prisma.SortOrder
   useOwnBranding?: Prisma.SortOrder
+  reportBranding?: Prisma.SortOrder
+  arabicEnabled?: Prisma.SortOrder
   brandName?: Prisma.SortOrder
   theme?: Prisma.SortOrder
   phone?: Prisma.SortOrder
@@ -992,6 +1036,8 @@ export type OrganizationCreateWithoutUsersInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -1026,6 +1072,8 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -1076,6 +1124,8 @@ export type OrganizationUpdateWithoutUsersInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1110,6 +1160,8 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1144,6 +1196,8 @@ export type OrganizationCreateWithoutBuildingsInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -1178,6 +1232,8 @@ export type OrganizationUncheckedCreateWithoutBuildingsInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -1228,6 +1284,8 @@ export type OrganizationUpdateWithoutBuildingsInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1262,6 +1320,8 @@ export type OrganizationUncheckedUpdateWithoutBuildingsInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1296,6 +1356,8 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -1330,6 +1392,8 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -1380,6 +1444,8 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1414,6 +1480,8 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1448,6 +1516,8 @@ export type OrganizationCreateWithoutDeploymentsInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -1482,6 +1552,8 @@ export type OrganizationUncheckedCreateWithoutDeploymentsInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -1532,6 +1604,8 @@ export type OrganizationUpdateWithoutDeploymentsInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1566,6 +1640,8 @@ export type OrganizationUncheckedUpdateWithoutDeploymentsInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1600,6 +1676,8 @@ export type OrganizationCreateWithoutWeatherStationsInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -1634,6 +1712,8 @@ export type OrganizationUncheckedCreateWithoutWeatherStationsInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -1684,6 +1764,8 @@ export type OrganizationUpdateWithoutWeatherStationsInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1718,6 +1800,8 @@ export type OrganizationUncheckedUpdateWithoutWeatherStationsInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1752,6 +1836,8 @@ export type OrganizationCreateWithoutEnergyScenariosInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -1786,6 +1872,8 @@ export type OrganizationUncheckedCreateWithoutEnergyScenariosInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -1836,6 +1924,8 @@ export type OrganizationUpdateWithoutEnergyScenariosInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1870,6 +1960,8 @@ export type OrganizationUncheckedUpdateWithoutEnergyScenariosInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1904,6 +1996,8 @@ export type OrganizationCreateWithoutIngestionKeysInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -1938,6 +2032,8 @@ export type OrganizationUncheckedCreateWithoutIngestionKeysInput = {
   logo?: string | null
   email?: string | null
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: string | null
   theme?: string | null
   phone?: string | null
@@ -1988,6 +2084,8 @@ export type OrganizationUpdateWithoutIngestionKeysInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2022,6 +2120,8 @@ export type OrganizationUncheckedUpdateWithoutIngestionKeysInput = {
   logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   useOwnBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  reportBranding?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  arabicEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   brandName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   theme?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2141,6 +2241,8 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   logo?: boolean
   email?: boolean
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: boolean
   theme?: boolean
   phone?: boolean
@@ -2177,6 +2279,8 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   logo?: boolean
   email?: boolean
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: boolean
   theme?: boolean
   phone?: boolean
@@ -2205,6 +2309,8 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   logo?: boolean
   email?: boolean
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: boolean
   theme?: boolean
   phone?: boolean
@@ -2233,6 +2339,8 @@ export type OrganizationSelectScalar = {
   logo?: boolean
   email?: boolean
   useOwnBranding?: boolean
+  reportBranding?: boolean
+  arabicEnabled?: boolean
   brandName?: boolean
   theme?: boolean
   phone?: boolean
@@ -2253,7 +2361,7 @@ export type OrganizationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "name" | "slug" | "logo" | "email" | "useOwnBranding" | "brandName" | "theme" | "phone" | "address" | "isActive" | "databaseMode" | "databaseName" | "databaseStatus" | "databaseProvisionedAt" | "databaseSyncedAt" | "databaseLastError" | "copySuperAdmins" | "supportAccessEnabled" | "supportAccessUntil" | "supportAccessChangedAt" | "supportAccessChangedBy" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "name" | "slug" | "logo" | "email" | "useOwnBranding" | "reportBranding" | "arabicEnabled" | "brandName" | "theme" | "phone" | "address" | "isActive" | "databaseMode" | "databaseName" | "databaseStatus" | "databaseProvisionedAt" | "databaseSyncedAt" | "databaseLastError" | "copySuperAdmins" | "supportAccessEnabled" | "supportAccessUntil" | "supportAccessChangedAt" | "supportAccessChangedBy" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | Prisma.Organization$usersArgs<ExtArgs>
   buildings?: boolean | Prisma.Organization$buildingsArgs<ExtArgs>
@@ -2289,6 +2397,14 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
      * Show the organization's own logo / name in the sidebar instead of AZ Energy Studio.
      */
     useOwnBranding: boolean
+    /**
+     * Super admin: add the AZ Energy Studio watermark and "All rights reserved" line to this organization's PDF reports.
+     */
+    reportBranding: boolean
+    /**
+     * Super admin: users of this organization may switch the interface to Arabic.
+     */
+    arabicEnabled: boolean
     /**
      * Name shown next to the logo when useOwnBranding is on (default: organization name).
      */
@@ -2761,6 +2877,8 @@ export interface OrganizationFieldRefs {
   readonly logo: Prisma.FieldRef<"Organization", 'String'>
   readonly email: Prisma.FieldRef<"Organization", 'String'>
   readonly useOwnBranding: Prisma.FieldRef<"Organization", 'Boolean'>
+  readonly reportBranding: Prisma.FieldRef<"Organization", 'Boolean'>
+  readonly arabicEnabled: Prisma.FieldRef<"Organization", 'Boolean'>
   readonly brandName: Prisma.FieldRef<"Organization", 'String'>
   readonly theme: Prisma.FieldRef<"Organization", 'String'>
   readonly phone: Prisma.FieldRef<"Organization", 'String'>

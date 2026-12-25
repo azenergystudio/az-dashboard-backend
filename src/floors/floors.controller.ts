@@ -1,3 +1,4 @@
+import type { Response } from 'express';
 import {
   Body,
   Controller,
@@ -7,8 +8,7 @@ import {
   Patch,
   Post,
   Query,
-  StreamableFile,
-} from '@nestjs/common';
+  StreamableFile, Res } from '@nestjs/common';
 
 import { FloorsService } from './floors.service';
 import { CreateFloorDto } from './dto/create-floor.dto';
@@ -58,8 +58,13 @@ export class FloorsController {
   async planImage(
     @Param('id') id: string,
     @CurrentUser() user: AuthenticatedUser,
+    @Res({ passthrough: true }) res: Response,
   ) {
     const { stream, mime } = await this.floorsService.planImage(id, user);
+    // Never run anything inside an image (e.g. an SVG opened directly).
+    res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-store');
     return new StreamableFile(stream, { type: mime, disposition: 'inline' });
   }
 

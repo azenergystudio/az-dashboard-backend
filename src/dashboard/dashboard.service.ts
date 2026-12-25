@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { TenancyService } from '../tenancy/tenancy.service';
 import { AuthenticatedUser as JwtPayload } from '../auth/interfaces/authenticated-user.interface';
 
 type DashboardQuery = {
@@ -28,7 +29,10 @@ const MAX_TREND_POINTS = 400;
  */
 @Injectable()
 export class DashboardService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly tenancy: TenancyService,
+  ) {}
 
   async getDashboard(query: DashboardQuery, user: JwtPayload) {
     const buildingId = query.buildingId?.trim();
@@ -46,6 +50,8 @@ export class DashboardService {
 
     // Keep the organization boundary on the server. Never trust a buildingId
     // supplied by the frontend without checking ownership.
+    // Organization, support-access lock and (for users) building assignment.
+    await this.tenancy.assertBuilding(user as any, buildingId);
     const building = await this.prisma.building.findUnique({
       where: { id: buildingId },
       select: {
@@ -61,11 +67,6 @@ export class DashboardService {
 
     if (!building) {
       throw new NotFoundException('Building not found.');
-    }
-
-    const isSuperAdmin = user.roleName?.toUpperCase() === 'SUPER_ADMIN';
-    if (!isSuperAdmin && building.organizationId !== user.organizationId) {
-      throw new ForbiddenException('You do not have access to this building.');
     }
 
     const time = Prisma.sql`${from ? Prisma.sql`AND t."recordedAt" >= ${from}` : Prisma.empty} ${to ? Prisma.sql`AND t."recordedAt" <= ${to}` : Prisma.empty}`;

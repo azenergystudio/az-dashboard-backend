@@ -96,6 +96,8 @@ export class OrganizationsService {
         address: dto.address,
         logo: dto.logo ?? null,
         useOwnBranding: Boolean(dto.useOwnBranding),
+        reportBranding: Boolean(dto.reportBranding),
+        arabicEnabled: Boolean(dto.arabicEnabled),
         brandName: dto.brandName?.trim() || null,
         theme: dto.theme?.toLowerCase() || null,
         slug,
@@ -226,6 +228,12 @@ export class OrganizationsService {
         ...(dto.logo !== undefined ? { logo: dto.logo } : {}),
         ...(dto.useOwnBranding !== undefined
           ? { useOwnBranding: dto.useOwnBranding }
+          : {}),
+        ...(dto.reportBranding !== undefined
+          ? { reportBranding: dto.reportBranding }
+          : {}),
+        ...(dto.arabicEnabled !== undefined
+          ? { arabicEnabled: dto.arabicEnabled }
           : {}),
         ...(dto.brandName !== undefined
           ? { brandName: dto.brandName?.trim() || null }

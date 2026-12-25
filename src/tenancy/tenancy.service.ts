@@ -107,26 +107,32 @@ export class TenancyService {
     return locked.length ? { organizationId: { notIn: locked } } : {};
   }
 
-  buildingWhere(user: AuthenticatedUser, requested?: string | null) {
-    return this.organizationFilter(user, requested);
+  /**
+   * Building condition: the organization boundary, plus – for users with the
+   * USER role – only the buildings they were given (none given = none seen).
+   */
+  buildingWhere(user: AuthenticatedUser, requested?: string | null): Record<string, any> {
+    const filter: Record<string, any> = { ...this.organizationFilter(user, requested) };
+    // USER role: only buildings ticked for them. Expressed through the relation,
+    // never through `id`, so callers can still add { id: requestedId } safely.
+    if (!isSuperAdmin(user) && user.buildingIds) filter.userAccess = { some: { userId: user.id } };
+    return filter;
   }
 
   floorWhere(user: AuthenticatedUser, requested?: string | null) {
-    const filter = this.organizationFilter(user, requested);
-    return filter.organizationId ? { building: filter } : {};
+    const filter = this.buildingWhere(user, requested);
+    return Object.keys(filter).length ? { building: filter } : {};
   }
 
   roomWhere(user: AuthenticatedUser, requested?: string | null) {
-    const filter = this.organizationFilter(user, requested);
-    return filter.organizationId ? { floor: { building: filter } } : {};
+    const filter = this.buildingWhere(user, requested);
+    return Object.keys(filter).length ? { floor: { building: filter } } : {};
   }
 
   /** For records attached to a room: devices, equipment, sensors, lighting installations. */
   inRoomWhere(user: AuthenticatedUser, requested?: string | null) {
-    const filter = this.organizationFilter(user, requested);
-    return filter.organizationId
-      ? { room: { floor: { building: filter } } }
-      : {};
+    const filter = this.buildingWhere(user, requested);
+    return Object.keys(filter).length ? { room: { floor: { building: filter } } } : {};
   }
 
   // ------------------------------------------------------------------

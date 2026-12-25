@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 
@@ -12,11 +12,12 @@ export class TokenService {
   ) {}
 
   async generateAccessToken(payload: JwtPayload) {
-    return this.jwtService.signAsync(payload);
+    return this.jwtService.signAsync({ ...payload, typ: 'access' }, { algorithm: 'HS256' });
   }
 
   async generateRefreshToken(payload: JwtPayload) {
-    return this.jwtService.signAsync(payload, {
+    return this.jwtService.signAsync({ ...payload, typ: 'refresh' }, {
+      algorithm: 'HS256',
       secret: this.configService.getOrThrow('JWT_REFRESH_SECRET'),
       expiresIn: this.configService.getOrThrow('JWT_REFRESH_EXPIRES_IN'),
     });
@@ -34,13 +35,24 @@ export class TokenService {
   }
 
   async verifyAccessToken(token: string) {
-    return this.jwtService.verifyAsync<JwtPayload>(token);
+    const payload = await this.jwtService.verifyAsync<JwtPayload & { typ?: string }>(token, { algorithms: ['HS256'] });
+    if (payload.typ !== 'access') throw new UnauthorizedException();
+    return payload;
   }
 
   async verifyRefreshToken(token: string) {
-    return this.jwtService.verifyAsync<JwtPayload>(token, {
-      secret: this.configService.getOrThrow('JWT_REFRESH_SECRET'),
-    });
+    let payload: JwtPayload & { typ?: string };
+    try {
+      payload = await this.jwtService.verifyAsync<JwtPayload & { typ?: string }>(token, {
+        secret: this.configService.getOrThrow('JWT_REFRESH_SECRET'),
+        algorithms: ['HS256'],
+      });
+    } catch {
+      throw new UnauthorizedException();
+    }
+    // An access token must never be usable as a refresh token.
+    if (payload.typ !== 'refresh') throw new UnauthorizedException();
+    return payload;
   }
 
   decode(token: string) {

@@ -50,9 +50,9 @@ export class IngestionService {
   // ------------------------------------------------------------------ keys
 
   async listKeys(user: AuthenticatedUser, organizationId?: string) {
-    const orgId = this.tenancy.scopeOrganizationId(user, organizationId);
+    // Organization boundary plus support lock (super admins don't see locked organizations).
     const keys = await (this.prisma as any).ingestionKey.findMany({
-      where: orgId ? { organizationId: orgId } : {},
+      where: this.tenancy.organizationFilter(user, organizationId),
       include: {
         organization: { select: { id: true, name: true } },
         building: { select: { id: true, name: true } },

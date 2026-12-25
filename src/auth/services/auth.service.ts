@@ -80,14 +80,19 @@ export class AuthService {
 
     const session = await this.sessionsService.findSession(payload.sessionId);
 
-    if (!session) throw new UnauthorizedException();
+    if (!session || session.isRevoked || session.expiresAt < new Date() || session.userId !== payload.sub)
+      throw new UnauthorizedException();
 
     const valid = await this.passwordService.compare(
       refreshToken,
       session.refreshToken,
     );
 
-    if (!valid) throw new UnauthorizedException();
+    // A refresh token that was already used (rotated) is replayed: end the session.
+    if (!valid) {
+      await this.sessionsService.deleteSession(session.id).catch(() => undefined);
+      throw new UnauthorizedException();
+    }
 
     const user = await this.usersService.findById(payload.sub);
 

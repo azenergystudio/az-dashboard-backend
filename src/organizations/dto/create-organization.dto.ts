@@ -43,16 +43,26 @@ export class CreateOrganizationDto {
   @IsBoolean()
   useOwnBranding?: boolean;
 
+  /** Super admin: AZ Energy Studio watermark + rights line on PDF reports. */
+  @IsOptional()
+  @IsBoolean()
+  reportBranding?: boolean;
+
+  /** Super admin: users of this organization may switch the interface to Arabic. */
+  @IsOptional()
+  @IsBoolean()
+  arabicEnabled?: boolean;
+
   @IsOptional()
   @IsString()
   @MaxLength(80)
   brandName?: string | null;
 
-  /** Colour theme as "#primary,#accent" (two hex colours). Send null for the AZ Energy theme. */
+  /** Colour theme as "#primary,#accent" (two hex colours), optionally ",dark" for a dark sidebar. Send null for the AZ Energy theme. */
   @IsOptional()
   @IsString()
-  @Matches(/^#[0-9a-fA-F]{6},#[0-9a-fA-F]{6}$/, {
-    message: 'theme must be two colours like "#123d32,#20bfa7".',
+  @Matches(/^#[0-9a-fA-F]{6},#[0-9a-fA-F]{6}(,dark)?$/, {
+    message: 'theme must be two colours like "#123d32,#20bfa7" (optionally followed by ",dark").',
   })
   theme?: string | null;
 

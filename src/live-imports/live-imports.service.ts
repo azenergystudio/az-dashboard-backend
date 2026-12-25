@@ -449,8 +449,9 @@ export class LiveImportsService {
       await this.tenancy.assertBuilding(user, buildingId);
       where.buildingId = buildingId;
     } else {
-      const orgId = this.tenancy.scopeOrganizationId(user);
-      if (orgId) where.organizationId = orgId;
+      // Organization boundary, support lock and (for users) their buildings only.
+      const scope = this.tenancy.buildingWhere(user);
+      if (Object.keys(scope).length) where.building = scope;
     }
     const batches = await (this.prisma as any).liveImportBatch.findMany({
       where,

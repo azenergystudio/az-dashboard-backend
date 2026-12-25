@@ -22,6 +22,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
+      algorithms: ['HS256'],
       secretOrKey: configService.getOrThrow<string>('JWT_SECRET'),
       passReqToCallback: true,
     });
@@ -31,6 +32,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     request: Request,
     payload: JwtPayload,
   ): Promise<AuthenticatedUser> {
+    // Only access tokens are accepted here (a refresh token must never work as an access token).
+    if ((payload as { typ?: string }).typ !== 'access') throw new UnauthorizedException();
     const session = await this.sessionsService.findSession(payload.sessionId);
     if (!session || session.isRevoked || session.expiresAt < new Date()) {
       throw new UnauthorizedException();
@@ -69,6 +72,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       lockedOrganizationIds:
         roleName === ROLE_NAMES.SUPER_ADMIN
           ? await this.supportAccess.lockedOrganizationIds()
+          : undefined,
+      // Users see only the buildings they are given; admins see their whole organization.
+      buildingIds:
+        roleName === ROLE_NAMES.USER
+          ? ((user as { buildings?: { buildingId: string }[] }).buildings ?? []).map((b) => b.buildingId)
           : undefined,
     };
   }

@@ -16,6 +16,7 @@ import {
 } from './reading-tables';
 import { CreateReadingsDto, ReadingItemDto } from './dto/create-reading.dto';
 import { LatestValuesService } from './latest-values.service';
+import { TenancyService } from '../tenancy/tenancy.service';
 import {
   BuildingAvailabilityQueryDto,
   DataRangeQueryDto,
@@ -51,9 +52,12 @@ export class ReadingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly latestValues: LatestValuesService,
+    private readonly tenancy: TenancyService,
   ) {}
 
   private async assertBuildingAccess(buildingId: string, user: JwtPayload) {
+    // Organization, support-access lock and (for users) building assignment.
+    await this.tenancy.assertBuilding(user, buildingId);
     const building = await this.prisma.building.findFirst({
       where: { id: buildingId, isActive: true },
       select: { id: true, name: true, organizationId: true, timezone: true },

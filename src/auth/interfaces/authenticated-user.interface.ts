@@ -25,6 +25,13 @@ export interface AuthenticatedUser {
    */
   lockedOrganizationIds?: string[];
 
+  /**
+   * USER role only: the buildings this person may see (UserBuilding).
+   * Undefined for super admins and organization admins (no building limit
+   * inside their organization).
+   */
+  buildingIds?: string[];
+
   /** Compatibility alias for code written against JwtPayload. */
   sub: string;
 }

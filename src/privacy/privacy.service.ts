@@ -166,7 +166,11 @@ export class PrivacyService implements OnModuleInit, OnModuleDestroy {
   listToHandle(user: AuthenticatedUser) {
     if (!this.canHandle(user)) throw new ForbiddenException('Only administrators handle privacy requests.');
     return this.prisma.privacyRequest.findMany({
-      where: isSuperAdmin(user) ? {} : { organizationId: user.organizationId ?? '__none__' },
+      where: isSuperAdmin(user)
+        ? user.lockedOrganizationIds?.length
+          ? { OR: [{ organizationId: null }, { organizationId: { notIn: user.lockedOrganizationIds } }] }
+          : {}
+        : { organizationId: user.organizationId ?? '__none__' },
       orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
       take: 500,
     });

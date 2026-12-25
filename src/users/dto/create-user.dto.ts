@@ -1,11 +1,11 @@
 import {
+  IsArray,
   IsBoolean,
   IsEmail,
   IsNotEmpty,
   IsOptional,
   IsString,
-  MinLength,
-} from 'class-validator';
+  MinLength, Matches, MaxLength } from 'class-validator';
 
 export class CreateUserDto {
   @IsString()
@@ -16,7 +16,10 @@ export class CreateUserDto {
   email!: string;
 
   @IsString()
-  @MinLength(8)
+  @MinLength(10, { message: 'The password must have at least 10 characters.' })
+  @MaxLength(128)
+  @Matches(/[A-Za-z]/, { message: 'The password must contain a letter.' })
+  @Matches(/\d/, { message: 'The password must contain a number.' })
   password!: string;
 
   /**
@@ -42,4 +45,10 @@ export class CreateUserDto {
   @IsOptional()
   @IsBoolean()
   supportControl?: boolean;
+
+  /** USER role: the buildings this person may see (ids of buildings in their organization). */
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  buildingIds?: string[];
 }

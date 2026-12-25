@@ -279,3 +279,18 @@ export type LiveImportConflict = Prisma.LiveImportConflictModel
  * Kept after completion as the record that the request was handled.
  */
 export type PrivacyRequest = Prisma.PrivacyRequestModel
+/**
+ * Model UserBuilding
+ * Building access for users with the USER role (one row per user and building).
+ */
+export type UserBuilding = Prisma.UserBuildingModel
+/**
+ * Model AlertRule
+ * Alert rule from the client's alert list (one row of the Alert Rules form).
+ */
+export type AlertRule = Prisma.AlertRuleModel
+/**
+ * Model AlertEvent
+ * One raised alert. ACTIVE -> ACKNOWLEDGED -> CLEARED (reading back to normal) -> CLOSED.
+ */
+export type AlertEvent = Prisma.AlertEventModel

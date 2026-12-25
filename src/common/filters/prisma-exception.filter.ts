@@ -50,6 +50,11 @@ export class PrismaExceptionFilter implements ExceptionFilter {
           message: 'Record not found.',
         });
     }
+    // Invalid query built from user input (e.g. sorting by a field the list does not have).
+    if (exception?.name === 'PrismaClientValidationError') {
+      this.logger.warn(String(exception?.message ?? '').split('\n').slice(-1)[0]);
+      return response.status(HttpStatus.BAD_REQUEST).json({ statusCode: 400, error: 'Bad Request', message: 'Invalid query.' });
+    }
     this.logger.error(exception?.message ?? exception, exception?.stack);
     return response
       .status(HttpStatus.INTERNAL_SERVER_ERROR)

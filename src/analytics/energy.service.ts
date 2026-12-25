@@ -556,7 +556,7 @@ export class EnergyService {
   }
 
   /** Predicted energy (kWh per bucket) for one scenario type. */
-  private async scenarioEnergy(
+  async scenarioEnergy(
     buildingId: string,
     scenarioType: string,
     from: Date,

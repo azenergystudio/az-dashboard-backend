@@ -6,13 +6,25 @@ import { Permissions } from '../auth/decorators/permissions.decorator';
 import { PermissionsList } from '../auth/constants/permissions';
 import { EnergyService } from './energy.service';
 import { AlertsService } from './alerts.service';
+import { ReportsService } from './reports.service';
 
 @Controller()
 export class AnalyticsController {
   constructor(
     private readonly energy: EnergyService,
     private readonly alerts: AlertsService,
+    private readonly reports: ReportsService,
   ) {}
+
+  /**
+   * GET /reports/data?buildingId&from=YYYY-MM-DD&to=YYYY-MM-DD&category=all|energy|weather|device|equipment|floor|room&itemId&kind=LIVE|PREDICTED
+   * Ready-made report tables for the Reports page (CSV / PDF downloads).
+   */
+  @Get('reports/data')
+  @Permissions(PermissionsList.DATA_READ)
+  reportData(@Query() query: Record<string, string>, @CurrentUser() user: AuthenticatedUser) {
+    return this.reports.data(user, query);
+  }
 
   /**
    * GET /energy/summary?buildingId=…&period=today|daily|weekly|monthly|yearly|cumulative

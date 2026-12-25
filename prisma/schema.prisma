@@ -69,6 +69,10 @@ model Organization {
 
   /// Show the organization's own logo / name in the sidebar instead of AZ Energy Studio.
   useOwnBranding Boolean @default(false)
+  /// Super admin: add the AZ Energy Studio watermark and "All rights reserved" line to this organization's PDF reports.
+  reportBranding Boolean @default(false)
+  /// Super admin: users of this organization may switch the interface to Arabic.
+  arabicEnabled  Boolean @default(false)
   /// Name shown next to the logo when useOwnBranding is on (default: organization name).
   brandName      String?
   /// Colour theme "#primary,#accent" (hex). Null = AZ Energy theme.
@@ -217,6 +221,9 @@ model User {
 
   privacyRequests PrivacyRequest[] @relation("PrivacyRequestUser")
 
+  /// USER role only: the buildings this person may see. Organization admins see every building of their organization.
+  buildings UserBuilding[]
+
   auditLogs   AuditLog[]
   sessions    UserSession[]
   permissions UserPermission[]
@@ -320,6 +327,11 @@ model Building {
   @@unique([organizationId, name])
   @@index([organizationId])
   @@index([isActive])
+
+  /// Users (role USER) allowed to see this building.
+  userAccess UserBuilding[]
+  alertRules  AlertRule[]
+  alertEvents AlertEvent[]
 }
 
 // ======================================================
@@ -1469,4 +1481,82 @@ model PrivacyRequest {
 
   @@index([status, createdAt])
   @@index([organizationId])
+}
+
+/// Building access for users with the USER role (one row per user and building).
+model UserBuilding {
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  buildingId String
+  building   Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([userId, buildingId])
+  @@index([buildingId])
+}
+
+/// Alert rule from the client's alert list (one row of the Alert Rules form).
+model AlertRule {
+  id             String   @id @default(cuid())
+  organizationId String
+  buildingId     String
+  building       Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  name           String
+  /// Optional scope: floor and room codes / names as written ("All" = null).
+  floorText      String?
+  roomText       String?
+  /// Device tag, equipment type ("all AHUs") or "Building total".
+  target         String
+  parameter      String
+  /// ABOVE | BELOW | OUTSIDE | CHANGE | NO_DATA | PREDICTED
+  condition      String
+  threshold      Float?
+  thresholdHigh  Float?
+  /// CHANGE: minutes over which the change is measured.
+  changeWindowMin Int?
+  durationMin    Int      @default(15)
+  /// "Always" (null) or e.g. "Sun-Thu 08:00-18:00".
+  schedule       String?
+  /// INFO | WARNING | CRITICAL
+  severity       String   @default("WARNING")
+  message        String
+  notify         String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  events         AlertEvent[]
+
+  @@index([buildingId, isActive])
+}
+
+/// One raised alert. ACTIVE -> ACKNOWLEDGED -> CLEARED (reading back to normal) -> CLOSED.
+model AlertEvent {
+  id             String    @id @default(cuid())
+  ruleId         String
+  rule           AlertRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  buildingId     String
+  building       Building  @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  entityType     String?
+  entityId       String?
+  entityTag      String?
+  location       String?
+  parameterName  String?
+  unit           String?
+  status         String    @default("ACTIVE")
+  severity       String
+  value          Float?
+  limitText      String?
+  message        String
+  startedAt      DateTime  @default(now())
+  lastSeenAt     DateTime  @default(now())
+  clearedAt      DateTime?
+  acknowledgedAt DateTime?
+  acknowledgedBy String?
+  closedAt       DateTime?
+  closedBy       String?
+  note           String?
+  emailedAt      DateTime?
+
+  @@index([buildingId, status])
+  @@index([ruleId, entityId, status])
 }

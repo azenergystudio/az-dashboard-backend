@@ -49,8 +49,31 @@ export class FloorPlanStorage {
         'Floor plan images must be 10 MB or smaller.',
       );
 
+    // The bytes must really be the declared image type (no renamed files).
+    const head = buffer.subarray(0, 16);
+    const isPng = head.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    const isJpeg = head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+    const isWebp = head.subarray(0, 4).toString('latin1') === 'RIFF' && head.subarray(8, 12).toString('latin1') === 'WEBP';
+    const ok = extension === 'png' ? isPng : extension === 'jpg' ? isJpeg : extension === 'webp' ? isWebp : true;
+    if (!ok) throw new BadRequestException('The file content does not match its image type.');
+
+    let bytes = buffer;
+    if (extension === 'svg') {
+      // SVG can carry scripts: keep only the drawing.
+      const text = buffer.toString('utf8');
+      if (!/<svg[\s>]/i.test(text)) throw new BadRequestException('Invalid SVG file.');
+      const clean = text
+        .replace(/<script[\s\S]*?<\/script\s*>/gi, '')
+        .replace(/<script[^>]*\/>/gi, '')
+        .replace(/<foreignObject[\s\S]*?<\/foreignObject\s*>/gi, '')
+        .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+        .replace(/(href|xlink:href)\s*=\s*("\s*javascript:[^"]*"|'\s*javascript:[^']*')/gi, '$1="#"')
+        .replace(/<!ENTITY[\s\S]*?>/gi, '');
+      bytes = Buffer.from(clean, 'utf8');
+    }
+
     const fileName = `${floorId}-${randomUUID()}.${extension}`;
-    await writeFile(join(this.root, fileName), buffer);
+    await writeFile(join(this.root, fileName), bytes);
     return { fileName, mime };
   }
 
