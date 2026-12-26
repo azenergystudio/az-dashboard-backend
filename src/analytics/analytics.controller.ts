@@ -20,6 +20,13 @@ export class AnalyticsController {
    * GET /reports/data?buildingId&from=YYYY-MM-DD&to=YYYY-MM-DD&category=all|energy|weather|device|equipment|floor|room&itemId&kind=LIVE|PREDICTED
    * Ready-made report tables for the Reports page (CSV / PDF downloads).
    */
+  /** GET /reports/availability?buildingId – which kinds of data a building has (lighting, sensors, water …). */
+  @Get('reports/availability')
+  @Permissions(PermissionsList.DATA_READ)
+  reportAvailability(@Query('buildingId') buildingId: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.reports.availability(user, buildingId);
+  }
+
   @Get('reports/data')
   @Permissions(PermissionsList.DATA_READ)
   reportData(@Query() query: Record<string, string>, @CurrentUser() user: AuthenticatedUser) {

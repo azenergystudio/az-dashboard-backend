@@ -59,6 +59,7 @@ export type PredictedDatasetMinAggregateOutputType = {
   toAt: Date | null
   createdById: string | null
   createdAt: Date | null
+  categoryId: string | null
 }
 
 export type PredictedDatasetMaxAggregateOutputType = {
@@ -78,6 +79,7 @@ export type PredictedDatasetMaxAggregateOutputType = {
   toAt: Date | null
   createdById: string | null
   createdAt: Date | null
+  categoryId: string | null
 }
 
 export type PredictedDatasetCountAggregateOutputType = {
@@ -98,6 +100,7 @@ export type PredictedDatasetCountAggregateOutputType = {
   summary: number
   createdById: number
   createdAt: number
+  categoryId: number
   _all: number
 }
 
@@ -133,6 +136,7 @@ export type PredictedDatasetMinAggregateInputType = {
   toAt?: true
   createdById?: true
   createdAt?: true
+  categoryId?: true
 }
 
 export type PredictedDatasetMaxAggregateInputType = {
@@ -152,6 +156,7 @@ export type PredictedDatasetMaxAggregateInputType = {
   toAt?: true
   createdById?: true
   createdAt?: true
+  categoryId?: true
 }
 
 export type PredictedDatasetCountAggregateInputType = {
@@ -172,6 +177,7 @@ export type PredictedDatasetCountAggregateInputType = {
   summary?: true
   createdById?: true
   createdAt?: true
+  categoryId?: true
   _all?: true
 }
 
@@ -279,6 +285,7 @@ export type PredictedDatasetGroupByOutputType = {
   summary: runtime.JsonValue | null
   createdById: string | null
   createdAt: Date
+  categoryId: string | null
   _count: PredictedDatasetCountAggregateOutputType | null
   _avg: PredictedDatasetAvgAggregateOutputType | null
   _sum: PredictedDatasetSumAggregateOutputType | null
@@ -322,6 +329,7 @@ export type PredictedDatasetWhereInput = {
   summary?: Prisma.JsonNullableFilter<"PredictedDataset">
   createdById?: Prisma.StringNullableFilter<"PredictedDataset"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PredictedDataset"> | Date | string
+  categoryId?: Prisma.StringNullableFilter<"PredictedDataset"> | string | null
   building?: Prisma.XOR<Prisma.BuildingScalarRelationFilter, Prisma.BuildingWhereInput>
 }
 
@@ -343,6 +351,7 @@ export type PredictedDatasetOrderByWithRelationInput = {
   summary?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   building?: Prisma.BuildingOrderByWithRelationInput
 }
 
@@ -367,6 +376,7 @@ export type PredictedDatasetWhereUniqueInput = Prisma.AtLeast<{
   summary?: Prisma.JsonNullableFilter<"PredictedDataset">
   createdById?: Prisma.StringNullableFilter<"PredictedDataset"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PredictedDataset"> | Date | string
+  categoryId?: Prisma.StringNullableFilter<"PredictedDataset"> | string | null
   building?: Prisma.XOR<Prisma.BuildingScalarRelationFilter, Prisma.BuildingWhereInput>
 }, "id">
 
@@ -388,6 +398,7 @@ export type PredictedDatasetOrderByWithAggregationInput = {
   summary?: Prisma.SortOrderInput | Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.PredictedDatasetCountOrderByAggregateInput
   _avg?: Prisma.PredictedDatasetAvgOrderByAggregateInput
   _max?: Prisma.PredictedDatasetMaxOrderByAggregateInput
@@ -416,6 +427,7 @@ export type PredictedDatasetScalarWhereWithAggregatesInput = {
   summary?: Prisma.JsonNullableWithAggregatesFilter<"PredictedDataset">
   createdById?: Prisma.StringNullableWithAggregatesFilter<"PredictedDataset"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PredictedDataset"> | Date | string
+  categoryId?: Prisma.StringNullableWithAggregatesFilter<"PredictedDataset"> | string | null
 }
 
 export type PredictedDatasetCreateInput = {
@@ -435,6 +447,7 @@ export type PredictedDatasetCreateInput = {
   summary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdById?: string | null
   createdAt?: Date | string
+  categoryId?: string | null
   building: Prisma.BuildingCreateNestedOneWithoutPredictedDatasetsInput
 }
 
@@ -456,6 +469,7 @@ export type PredictedDatasetUncheckedCreateInput = {
   summary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdById?: string | null
   createdAt?: Date | string
+  categoryId?: string | null
 }
 
 export type PredictedDatasetUpdateInput = {
@@ -475,6 +489,7 @@ export type PredictedDatasetUpdateInput = {
   summary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   building?: Prisma.BuildingUpdateOneRequiredWithoutPredictedDatasetsNestedInput
 }
 
@@ -496,6 +511,7 @@ export type PredictedDatasetUncheckedUpdateInput = {
   summary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PredictedDatasetCreateManyInput = {
@@ -516,6 +532,7 @@ export type PredictedDatasetCreateManyInput = {
   summary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdById?: string | null
   createdAt?: Date | string
+  categoryId?: string | null
 }
 
 export type PredictedDatasetUpdateManyMutationInput = {
@@ -535,6 +552,7 @@ export type PredictedDatasetUpdateManyMutationInput = {
   summary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PredictedDatasetUncheckedUpdateManyInput = {
@@ -555,6 +573,7 @@ export type PredictedDatasetUncheckedUpdateManyInput = {
   summary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PredictedDatasetListRelationFilter = {
@@ -585,6 +604,7 @@ export type PredictedDatasetCountOrderByAggregateInput = {
   summary?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
 }
 
 export type PredictedDatasetAvgOrderByAggregateInput = {
@@ -611,6 +631,7 @@ export type PredictedDatasetMaxOrderByAggregateInput = {
   toAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
 }
 
 export type PredictedDatasetMinOrderByAggregateInput = {
@@ -630,6 +651,7 @@ export type PredictedDatasetMinOrderByAggregateInput = {
   toAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
 }
 
 export type PredictedDatasetSumOrderByAggregateInput = {
@@ -698,6 +720,7 @@ export type PredictedDatasetCreateWithoutBuildingInput = {
   summary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdById?: string | null
   createdAt?: Date | string
+  categoryId?: string | null
 }
 
 export type PredictedDatasetUncheckedCreateWithoutBuildingInput = {
@@ -717,6 +740,7 @@ export type PredictedDatasetUncheckedCreateWithoutBuildingInput = {
   summary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdById?: string | null
   createdAt?: Date | string
+  categoryId?: string | null
 }
 
 export type PredictedDatasetCreateOrConnectWithoutBuildingInput = {
@@ -766,6 +790,7 @@ export type PredictedDatasetScalarWhereInput = {
   summary?: Prisma.JsonNullableFilter<"PredictedDataset">
   createdById?: Prisma.StringNullableFilter<"PredictedDataset"> | string | null
   createdAt?: Prisma.DateTimeFilter<"PredictedDataset"> | Date | string
+  categoryId?: Prisma.StringNullableFilter<"PredictedDataset"> | string | null
 }
 
 export type PredictedDatasetCreateManyBuildingInput = {
@@ -785,6 +810,7 @@ export type PredictedDatasetCreateManyBuildingInput = {
   summary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdById?: string | null
   createdAt?: Date | string
+  categoryId?: string | null
 }
 
 export type PredictedDatasetUpdateWithoutBuildingInput = {
@@ -804,6 +830,7 @@ export type PredictedDatasetUpdateWithoutBuildingInput = {
   summary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PredictedDatasetUncheckedUpdateWithoutBuildingInput = {
@@ -823,6 +850,7 @@ export type PredictedDatasetUncheckedUpdateWithoutBuildingInput = {
   summary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type PredictedDatasetUncheckedUpdateManyWithoutBuildingInput = {
@@ -842,6 +870,7 @@ export type PredictedDatasetUncheckedUpdateManyWithoutBuildingInput = {
   summary?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -864,6 +893,7 @@ export type PredictedDatasetSelect<ExtArgs extends runtime.Types.Extensions.Inte
   summary?: boolean
   createdById?: boolean
   createdAt?: boolean
+  categoryId?: boolean
   building?: boolean | Prisma.BuildingDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["predictedDataset"]>
 
@@ -885,6 +915,7 @@ export type PredictedDatasetSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   summary?: boolean
   createdById?: boolean
   createdAt?: boolean
+  categoryId?: boolean
   building?: boolean | Prisma.BuildingDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["predictedDataset"]>
 
@@ -906,6 +937,7 @@ export type PredictedDatasetSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   summary?: boolean
   createdById?: boolean
   createdAt?: boolean
+  categoryId?: boolean
   building?: boolean | Prisma.BuildingDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["predictedDataset"]>
 
@@ -927,9 +959,10 @@ export type PredictedDatasetSelectScalar = {
   summary?: boolean
   createdById?: boolean
   createdAt?: boolean
+  categoryId?: boolean
 }
 
-export type PredictedDatasetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "buildingId" | "kind" | "scenarioType" | "mode" | "fileName" | "sheetName" | "columnCount" | "timestampCount" | "valueCount" | "deletedCount" | "fromAt" | "toAt" | "summary" | "createdById" | "createdAt", ExtArgs["result"]["predictedDataset"]>
+export type PredictedDatasetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "buildingId" | "kind" | "scenarioType" | "mode" | "fileName" | "sheetName" | "columnCount" | "timestampCount" | "valueCount" | "deletedCount" | "fromAt" | "toAt" | "summary" | "createdById" | "createdAt" | "categoryId", ExtArgs["result"]["predictedDataset"]>
 export type PredictedDatasetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   building?: boolean | Prisma.BuildingDefaultArgs<ExtArgs>
 }
@@ -972,6 +1005,10 @@ export type $PredictedDatasetPayload<ExtArgs extends runtime.Types.Extensions.In
     summary: runtime.JsonValue | null
     createdById: string | null
     createdAt: Date
+    /**
+     * Predicted-data category of this upload.
+     */
+    categoryId: string | null
   }, ExtArgs["result"]["predictedDataset"]>
   composites: {}
 }
@@ -1413,6 +1450,7 @@ export interface PredictedDatasetFieldRefs {
   readonly summary: Prisma.FieldRef<"PredictedDataset", 'Json'>
   readonly createdById: Prisma.FieldRef<"PredictedDataset", 'String'>
   readonly createdAt: Prisma.FieldRef<"PredictedDataset", 'DateTime'>
+  readonly categoryId: Prisma.FieldRef<"PredictedDataset", 'String'>
 }
     
 

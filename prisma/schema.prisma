@@ -332,6 +332,8 @@ model Building {
   userAccess UserBuilding[]
   alertRules  AlertRule[]
   alertEvents AlertEvent[]
+  predictedCategories   PredictedCategory[]
+  predictedCategoryData PredictedCategoryData[]
 }
 
 // ======================================================
@@ -511,6 +513,7 @@ model Device {
   @@index([roomId])
   @@index([tag])
   @@index([isActive])
+  predictedCategoryData PredictedCategoryData[]
 }
 
 model DeviceRoomMapping {
@@ -601,6 +604,7 @@ model Equipment {
   @@index([roomId])
   @@index([tag])
   @@index([isActive])
+  predictedCategoryData PredictedCategoryData[]
 }
 
 // ======================================================
@@ -752,6 +756,7 @@ model Parameter {
   templateItems   ParameterTemplateItem[]
 
   @@index([isActive])
+  predictedCategoryData PredictedCategoryData[]
 }
 
 // ======================================================
@@ -1072,6 +1077,9 @@ model EnergyScenario {
   @@unique([buildingId, name])
   @@index([organizationId, buildingId])
   @@index([scenarioType])
+  /// Predicted-data category (Baseline, Reference, ECM1 …).
+  categoryId     String?
+  category       PredictedCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 }
 
 model EnergyScenarioResult {
@@ -1124,6 +1132,8 @@ model PredictedDataset {
 
   @@index([organizationId])
   @@index([buildingId, kind])
+  /// Predicted-data category of this upload.
+  categoryId     String?
 }
 
 
@@ -1559,4 +1569,69 @@ model AlertEvent {
 
   @@index([buildingId, status])
   @@index([ruleId, entityId, status])
+}
+
+/// A named set of predicted (model) data for one building: "Baseline" (the calibrated
+/// model, stored in PredictedData and PROPOSED energy scenarios), "Reference" (old
+/// BASELINE energy scenarios) and any number of others (ECM1, ECM2 …) whose values are
+/// kept in PredictedCategoryData / CATEGORY energy scenarios, so Baseline is never changed.
+model PredictedCategory {
+  id                 String   @id @default(cuid())
+  buildingId         String
+  name               String
+  /// Upper-case key used to match file names, e.g. "ECM1".
+  code               String
+  description        String?
+  isBaseline         Boolean  @default(false)
+  /// Energy scenarioType used by this category: PROPOSED (Baseline), BASELINE (Reference) or CATEGORY.
+  energyScenarioType String   @default("CATEGORY")
+  sortOrder          Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  building  Building                @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  data      PredictedCategoryData[]
+  scenarios EnergyScenario[]
+
+  @@unique([buildingId, code])
+  @@index([buildingId])
+}
+
+/// Predicted values of a non-Baseline category (same shape as PredictedData).
+model PredictedCategoryData {
+  id          BigInt     @id @default(autoincrement())
+  categoryId  String
+  buildingId  String
+  entityType  AssetKind
+  entityId    String
+  deviceId    String?
+  equipmentId String?
+  parameterId String
+  recordedAt  DateTime
+  value       Float
+  source      DataSource @default(IMPORT)
+  createdAt   DateTime   @default(now())
+
+  category  PredictedCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  building  Building          @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  device    Device?           @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  equipment Equipment?        @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  parameter Parameter         @relation(fields: [parameterId], references: [id])
+
+  @@unique([categoryId, entityId, parameterId, recordedAt])
+  @@index([buildingId, categoryId, recordedAt])
+  @@index([entityId, parameterId, recordedAt])
+}
+
+/// Full colour theme made on the Custom theme page (super admin). Organizations use it
+/// with theme = "custom:<id>". light / dark: { tokenName: "#rrggbb" }.
+model CustomTheme {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  light       Json
+  dark        Json
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

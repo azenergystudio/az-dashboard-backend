@@ -1,3 +1,5 @@
+import { CustomThemesModule } from './custom-themes/custom-themes.module';
+import { PredictedCategoriesModule } from './predicted-categories/predicted-categories.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import * as Joi from 'joi';
@@ -51,6 +53,8 @@ import { LiveImportsModule } from './live-imports/live-imports.module';
 
 @Module({
   imports: [
+    CustomThemesModule,
+    PredictedCategoriesModule,
     ConfigModule.forRoot({
       isGlobal: true,
 

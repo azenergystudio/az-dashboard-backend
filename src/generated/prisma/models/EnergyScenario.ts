@@ -47,6 +47,7 @@ export type EnergyScenarioMinAggregateOutputType = {
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
+  categoryId: string | null
 }
 
 export type EnergyScenarioMaxAggregateOutputType = {
@@ -62,6 +63,7 @@ export type EnergyScenarioMaxAggregateOutputType = {
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
+  categoryId: string | null
 }
 
 export type EnergyScenarioCountAggregateOutputType = {
@@ -77,6 +79,7 @@ export type EnergyScenarioCountAggregateOutputType = {
   isActive: number
   createdAt: number
   updatedAt: number
+  categoryId: number
   _all: number
 }
 
@@ -102,6 +105,7 @@ export type EnergyScenarioMinAggregateInputType = {
   isActive?: true
   createdAt?: true
   updatedAt?: true
+  categoryId?: true
 }
 
 export type EnergyScenarioMaxAggregateInputType = {
@@ -117,6 +121,7 @@ export type EnergyScenarioMaxAggregateInputType = {
   isActive?: true
   createdAt?: true
   updatedAt?: true
+  categoryId?: true
 }
 
 export type EnergyScenarioCountAggregateInputType = {
@@ -132,6 +137,7 @@ export type EnergyScenarioCountAggregateInputType = {
   isActive?: true
   createdAt?: true
   updatedAt?: true
+  categoryId?: true
   _all?: true
 }
 
@@ -234,6 +240,7 @@ export type EnergyScenarioGroupByOutputType = {
   isActive: boolean
   createdAt: Date
   updatedAt: Date
+  categoryId: string | null
   _count: EnergyScenarioCountAggregateOutputType | null
   _avg: EnergyScenarioAvgAggregateOutputType | null
   _sum: EnergyScenarioSumAggregateOutputType | null
@@ -272,9 +279,11 @@ export type EnergyScenarioWhereInput = {
   isActive?: Prisma.BoolFilter<"EnergyScenario"> | boolean
   createdAt?: Prisma.DateTimeFilter<"EnergyScenario"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EnergyScenario"> | Date | string
+  categoryId?: Prisma.StringNullableFilter<"EnergyScenario"> | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   building?: Prisma.XOR<Prisma.BuildingScalarRelationFilter, Prisma.BuildingWhereInput>
   results?: Prisma.EnergyScenarioResultListRelationFilter
+  category?: Prisma.XOR<Prisma.PredictedCategoryNullableScalarRelationFilter, Prisma.PredictedCategoryWhereInput> | null
 }
 
 export type EnergyScenarioOrderByWithRelationInput = {
@@ -290,9 +299,11 @@ export type EnergyScenarioOrderByWithRelationInput = {
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   building?: Prisma.BuildingOrderByWithRelationInput
   results?: Prisma.EnergyScenarioResultOrderByRelationAggregateInput
+  category?: Prisma.PredictedCategoryOrderByWithRelationInput
 }
 
 export type EnergyScenarioWhereUniqueInput = Prisma.AtLeast<{
@@ -312,9 +323,11 @@ export type EnergyScenarioWhereUniqueInput = Prisma.AtLeast<{
   isActive?: Prisma.BoolFilter<"EnergyScenario"> | boolean
   createdAt?: Prisma.DateTimeFilter<"EnergyScenario"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EnergyScenario"> | Date | string
+  categoryId?: Prisma.StringNullableFilter<"EnergyScenario"> | string | null
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   building?: Prisma.XOR<Prisma.BuildingScalarRelationFilter, Prisma.BuildingWhereInput>
   results?: Prisma.EnergyScenarioResultListRelationFilter
+  category?: Prisma.XOR<Prisma.PredictedCategoryNullableScalarRelationFilter, Prisma.PredictedCategoryWhereInput> | null
 }, "id" | "seqNo" | "buildingId_name">
 
 export type EnergyScenarioOrderByWithAggregationInput = {
@@ -330,6 +343,7 @@ export type EnergyScenarioOrderByWithAggregationInput = {
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.EnergyScenarioCountOrderByAggregateInput
   _avg?: Prisma.EnergyScenarioAvgOrderByAggregateInput
   _max?: Prisma.EnergyScenarioMaxOrderByAggregateInput
@@ -353,6 +367,7 @@ export type EnergyScenarioScalarWhereWithAggregatesInput = {
   isActive?: Prisma.BoolWithAggregatesFilter<"EnergyScenario"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EnergyScenario"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"EnergyScenario"> | Date | string
+  categoryId?: Prisma.StringNullableWithAggregatesFilter<"EnergyScenario"> | string | null
 }
 
 export type EnergyScenarioCreateInput = {
@@ -369,6 +384,7 @@ export type EnergyScenarioCreateInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutEnergyScenariosInput
   building: Prisma.BuildingCreateNestedOneWithoutEnergyScenariosInput
   results?: Prisma.EnergyScenarioResultCreateNestedManyWithoutScenarioInput
+  category?: Prisma.PredictedCategoryCreateNestedOneWithoutScenariosInput
 }
 
 export type EnergyScenarioUncheckedCreateInput = {
@@ -384,6 +400,7 @@ export type EnergyScenarioUncheckedCreateInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  categoryId?: string | null
   results?: Prisma.EnergyScenarioResultUncheckedCreateNestedManyWithoutScenarioInput
 }
 
@@ -401,6 +418,7 @@ export type EnergyScenarioUpdateInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEnergyScenariosNestedInput
   building?: Prisma.BuildingUpdateOneRequiredWithoutEnergyScenariosNestedInput
   results?: Prisma.EnergyScenarioResultUpdateManyWithoutScenarioNestedInput
+  category?: Prisma.PredictedCategoryUpdateOneWithoutScenariosNestedInput
 }
 
 export type EnergyScenarioUncheckedUpdateInput = {
@@ -416,6 +434,7 @@ export type EnergyScenarioUncheckedUpdateInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   results?: Prisma.EnergyScenarioResultUncheckedUpdateManyWithoutScenarioNestedInput
 }
 
@@ -432,6 +451,7 @@ export type EnergyScenarioCreateManyInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  categoryId?: string | null
 }
 
 export type EnergyScenarioUpdateManyMutationInput = {
@@ -460,6 +480,7 @@ export type EnergyScenarioUncheckedUpdateManyInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EnergyScenarioListRelationFilter = {
@@ -490,6 +511,7 @@ export type EnergyScenarioCountOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
 }
 
 export type EnergyScenarioAvgOrderByAggregateInput = {
@@ -509,6 +531,7 @@ export type EnergyScenarioMaxOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
 }
 
 export type EnergyScenarioMinOrderByAggregateInput = {
@@ -524,6 +547,7 @@ export type EnergyScenarioMinOrderByAggregateInput = {
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  categoryId?: Prisma.SortOrder
 }
 
 export type EnergyScenarioSumOrderByAggregateInput = {
@@ -633,6 +657,48 @@ export type EnergyScenarioUpdateOneRequiredWithoutResultsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EnergyScenarioUpdateToOneWithWhereWithoutResultsInput, Prisma.EnergyScenarioUpdateWithoutResultsInput>, Prisma.EnergyScenarioUncheckedUpdateWithoutResultsInput>
 }
 
+export type EnergyScenarioCreateNestedManyWithoutCategoryInput = {
+  create?: Prisma.XOR<Prisma.EnergyScenarioCreateWithoutCategoryInput, Prisma.EnergyScenarioUncheckedCreateWithoutCategoryInput> | Prisma.EnergyScenarioCreateWithoutCategoryInput[] | Prisma.EnergyScenarioUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.EnergyScenarioCreateOrConnectWithoutCategoryInput | Prisma.EnergyScenarioCreateOrConnectWithoutCategoryInput[]
+  createMany?: Prisma.EnergyScenarioCreateManyCategoryInputEnvelope
+  connect?: Prisma.EnergyScenarioWhereUniqueInput | Prisma.EnergyScenarioWhereUniqueInput[]
+}
+
+export type EnergyScenarioUncheckedCreateNestedManyWithoutCategoryInput = {
+  create?: Prisma.XOR<Prisma.EnergyScenarioCreateWithoutCategoryInput, Prisma.EnergyScenarioUncheckedCreateWithoutCategoryInput> | Prisma.EnergyScenarioCreateWithoutCategoryInput[] | Prisma.EnergyScenarioUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.EnergyScenarioCreateOrConnectWithoutCategoryInput | Prisma.EnergyScenarioCreateOrConnectWithoutCategoryInput[]
+  createMany?: Prisma.EnergyScenarioCreateManyCategoryInputEnvelope
+  connect?: Prisma.EnergyScenarioWhereUniqueInput | Prisma.EnergyScenarioWhereUniqueInput[]
+}
+
+export type EnergyScenarioUpdateManyWithoutCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.EnergyScenarioCreateWithoutCategoryInput, Prisma.EnergyScenarioUncheckedCreateWithoutCategoryInput> | Prisma.EnergyScenarioCreateWithoutCategoryInput[] | Prisma.EnergyScenarioUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.EnergyScenarioCreateOrConnectWithoutCategoryInput | Prisma.EnergyScenarioCreateOrConnectWithoutCategoryInput[]
+  upsert?: Prisma.EnergyScenarioUpsertWithWhereUniqueWithoutCategoryInput | Prisma.EnergyScenarioUpsertWithWhereUniqueWithoutCategoryInput[]
+  createMany?: Prisma.EnergyScenarioCreateManyCategoryInputEnvelope
+  set?: Prisma.EnergyScenarioWhereUniqueInput | Prisma.EnergyScenarioWhereUniqueInput[]
+  disconnect?: Prisma.EnergyScenarioWhereUniqueInput | Prisma.EnergyScenarioWhereUniqueInput[]
+  delete?: Prisma.EnergyScenarioWhereUniqueInput | Prisma.EnergyScenarioWhereUniqueInput[]
+  connect?: Prisma.EnergyScenarioWhereUniqueInput | Prisma.EnergyScenarioWhereUniqueInput[]
+  update?: Prisma.EnergyScenarioUpdateWithWhereUniqueWithoutCategoryInput | Prisma.EnergyScenarioUpdateWithWhereUniqueWithoutCategoryInput[]
+  updateMany?: Prisma.EnergyScenarioUpdateManyWithWhereWithoutCategoryInput | Prisma.EnergyScenarioUpdateManyWithWhereWithoutCategoryInput[]
+  deleteMany?: Prisma.EnergyScenarioScalarWhereInput | Prisma.EnergyScenarioScalarWhereInput[]
+}
+
+export type EnergyScenarioUncheckedUpdateManyWithoutCategoryNestedInput = {
+  create?: Prisma.XOR<Prisma.EnergyScenarioCreateWithoutCategoryInput, Prisma.EnergyScenarioUncheckedCreateWithoutCategoryInput> | Prisma.EnergyScenarioCreateWithoutCategoryInput[] | Prisma.EnergyScenarioUncheckedCreateWithoutCategoryInput[]
+  connectOrCreate?: Prisma.EnergyScenarioCreateOrConnectWithoutCategoryInput | Prisma.EnergyScenarioCreateOrConnectWithoutCategoryInput[]
+  upsert?: Prisma.EnergyScenarioUpsertWithWhereUniqueWithoutCategoryInput | Prisma.EnergyScenarioUpsertWithWhereUniqueWithoutCategoryInput[]
+  createMany?: Prisma.EnergyScenarioCreateManyCategoryInputEnvelope
+  set?: Prisma.EnergyScenarioWhereUniqueInput | Prisma.EnergyScenarioWhereUniqueInput[]
+  disconnect?: Prisma.EnergyScenarioWhereUniqueInput | Prisma.EnergyScenarioWhereUniqueInput[]
+  delete?: Prisma.EnergyScenarioWhereUniqueInput | Prisma.EnergyScenarioWhereUniqueInput[]
+  connect?: Prisma.EnergyScenarioWhereUniqueInput | Prisma.EnergyScenarioWhereUniqueInput[]
+  update?: Prisma.EnergyScenarioUpdateWithWhereUniqueWithoutCategoryInput | Prisma.EnergyScenarioUpdateWithWhereUniqueWithoutCategoryInput[]
+  updateMany?: Prisma.EnergyScenarioUpdateManyWithWhereWithoutCategoryInput | Prisma.EnergyScenarioUpdateManyWithWhereWithoutCategoryInput[]
+  deleteMany?: Prisma.EnergyScenarioScalarWhereInput | Prisma.EnergyScenarioScalarWhereInput[]
+}
+
 export type EnergyScenarioCreateWithoutOrganizationInput = {
   id?: string
   seqNo: number
@@ -646,6 +712,7 @@ export type EnergyScenarioCreateWithoutOrganizationInput = {
   updatedAt?: Date | string
   building: Prisma.BuildingCreateNestedOneWithoutEnergyScenariosInput
   results?: Prisma.EnergyScenarioResultCreateNestedManyWithoutScenarioInput
+  category?: Prisma.PredictedCategoryCreateNestedOneWithoutScenariosInput
 }
 
 export type EnergyScenarioUncheckedCreateWithoutOrganizationInput = {
@@ -660,6 +727,7 @@ export type EnergyScenarioUncheckedCreateWithoutOrganizationInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  categoryId?: string | null
   results?: Prisma.EnergyScenarioResultUncheckedCreateNestedManyWithoutScenarioInput
 }
 
@@ -705,6 +773,7 @@ export type EnergyScenarioScalarWhereInput = {
   isActive?: Prisma.BoolFilter<"EnergyScenario"> | boolean
   createdAt?: Prisma.DateTimeFilter<"EnergyScenario"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"EnergyScenario"> | Date | string
+  categoryId?: Prisma.StringNullableFilter<"EnergyScenario"> | string | null
 }
 
 export type EnergyScenarioCreateWithoutBuildingInput = {
@@ -720,6 +789,7 @@ export type EnergyScenarioCreateWithoutBuildingInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEnergyScenariosInput
   results?: Prisma.EnergyScenarioResultCreateNestedManyWithoutScenarioInput
+  category?: Prisma.PredictedCategoryCreateNestedOneWithoutScenariosInput
 }
 
 export type EnergyScenarioUncheckedCreateWithoutBuildingInput = {
@@ -734,6 +804,7 @@ export type EnergyScenarioUncheckedCreateWithoutBuildingInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  categoryId?: string | null
   results?: Prisma.EnergyScenarioResultUncheckedCreateNestedManyWithoutScenarioInput
 }
 
@@ -776,6 +847,7 @@ export type EnergyScenarioCreateWithoutResultsInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutEnergyScenariosInput
   building: Prisma.BuildingCreateNestedOneWithoutEnergyScenariosInput
+  category?: Prisma.PredictedCategoryCreateNestedOneWithoutScenariosInput
 }
 
 export type EnergyScenarioUncheckedCreateWithoutResultsInput = {
@@ -791,6 +863,7 @@ export type EnergyScenarioUncheckedCreateWithoutResultsInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  categoryId?: string | null
 }
 
 export type EnergyScenarioCreateOrConnectWithoutResultsInput = {
@@ -822,6 +895,7 @@ export type EnergyScenarioUpdateWithoutResultsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEnergyScenariosNestedInput
   building?: Prisma.BuildingUpdateOneRequiredWithoutEnergyScenariosNestedInput
+  category?: Prisma.PredictedCategoryUpdateOneWithoutScenariosNestedInput
 }
 
 export type EnergyScenarioUncheckedUpdateWithoutResultsInput = {
@@ -837,6 +911,65 @@ export type EnergyScenarioUncheckedUpdateWithoutResultsInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type EnergyScenarioCreateWithoutCategoryInput = {
+  id?: string
+  seqNo: number
+  name: string
+  scenarioType: string
+  description?: string | null
+  startDate: Date | string
+  endDate: Date | string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutEnergyScenariosInput
+  building: Prisma.BuildingCreateNestedOneWithoutEnergyScenariosInput
+  results?: Prisma.EnergyScenarioResultCreateNestedManyWithoutScenarioInput
+}
+
+export type EnergyScenarioUncheckedCreateWithoutCategoryInput = {
+  id?: string
+  seqNo: number
+  name: string
+  scenarioType: string
+  description?: string | null
+  organizationId: string
+  buildingId: string
+  startDate: Date | string
+  endDate: Date | string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  results?: Prisma.EnergyScenarioResultUncheckedCreateNestedManyWithoutScenarioInput
+}
+
+export type EnergyScenarioCreateOrConnectWithoutCategoryInput = {
+  where: Prisma.EnergyScenarioWhereUniqueInput
+  create: Prisma.XOR<Prisma.EnergyScenarioCreateWithoutCategoryInput, Prisma.EnergyScenarioUncheckedCreateWithoutCategoryInput>
+}
+
+export type EnergyScenarioCreateManyCategoryInputEnvelope = {
+  data: Prisma.EnergyScenarioCreateManyCategoryInput | Prisma.EnergyScenarioCreateManyCategoryInput[]
+  skipDuplicates?: boolean
+}
+
+export type EnergyScenarioUpsertWithWhereUniqueWithoutCategoryInput = {
+  where: Prisma.EnergyScenarioWhereUniqueInput
+  update: Prisma.XOR<Prisma.EnergyScenarioUpdateWithoutCategoryInput, Prisma.EnergyScenarioUncheckedUpdateWithoutCategoryInput>
+  create: Prisma.XOR<Prisma.EnergyScenarioCreateWithoutCategoryInput, Prisma.EnergyScenarioUncheckedCreateWithoutCategoryInput>
+}
+
+export type EnergyScenarioUpdateWithWhereUniqueWithoutCategoryInput = {
+  where: Prisma.EnergyScenarioWhereUniqueInput
+  data: Prisma.XOR<Prisma.EnergyScenarioUpdateWithoutCategoryInput, Prisma.EnergyScenarioUncheckedUpdateWithoutCategoryInput>
+}
+
+export type EnergyScenarioUpdateManyWithWhereWithoutCategoryInput = {
+  where: Prisma.EnergyScenarioScalarWhereInput
+  data: Prisma.XOR<Prisma.EnergyScenarioUpdateManyMutationInput, Prisma.EnergyScenarioUncheckedUpdateManyWithoutCategoryInput>
 }
 
 export type EnergyScenarioCreateManyOrganizationInput = {
@@ -851,6 +984,7 @@ export type EnergyScenarioCreateManyOrganizationInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  categoryId?: string | null
 }
 
 export type EnergyScenarioUpdateWithoutOrganizationInput = {
@@ -866,6 +1000,7 @@ export type EnergyScenarioUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   building?: Prisma.BuildingUpdateOneRequiredWithoutEnergyScenariosNestedInput
   results?: Prisma.EnergyScenarioResultUpdateManyWithoutScenarioNestedInput
+  category?: Prisma.PredictedCategoryUpdateOneWithoutScenariosNestedInput
 }
 
 export type EnergyScenarioUncheckedUpdateWithoutOrganizationInput = {
@@ -880,6 +1015,7 @@ export type EnergyScenarioUncheckedUpdateWithoutOrganizationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   results?: Prisma.EnergyScenarioResultUncheckedUpdateManyWithoutScenarioNestedInput
 }
 
@@ -895,6 +1031,7 @@ export type EnergyScenarioUncheckedUpdateManyWithoutOrganizationInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EnergyScenarioCreateManyBuildingInput = {
@@ -909,6 +1046,7 @@ export type EnergyScenarioCreateManyBuildingInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  categoryId?: string | null
 }
 
 export type EnergyScenarioUpdateWithoutBuildingInput = {
@@ -924,6 +1062,7 @@ export type EnergyScenarioUpdateWithoutBuildingInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutEnergyScenariosNestedInput
   results?: Prisma.EnergyScenarioResultUpdateManyWithoutScenarioNestedInput
+  category?: Prisma.PredictedCategoryUpdateOneWithoutScenariosNestedInput
 }
 
 export type EnergyScenarioUncheckedUpdateWithoutBuildingInput = {
@@ -938,6 +1077,7 @@ export type EnergyScenarioUncheckedUpdateWithoutBuildingInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   results?: Prisma.EnergyScenarioResultUncheckedUpdateManyWithoutScenarioNestedInput
 }
 
@@ -948,6 +1088,69 @@ export type EnergyScenarioUncheckedUpdateManyWithoutBuildingInput = {
   scenarioType?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type EnergyScenarioCreateManyCategoryInput = {
+  id?: string
+  seqNo: number
+  name: string
+  scenarioType: string
+  description?: string | null
+  organizationId: string
+  buildingId: string
+  startDate: Date | string
+  endDate: Date | string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EnergyScenarioUpdateWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  scenarioType?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutEnergyScenariosNestedInput
+  building?: Prisma.BuildingUpdateOneRequiredWithoutEnergyScenariosNestedInput
+  results?: Prisma.EnergyScenarioResultUpdateManyWithoutScenarioNestedInput
+}
+
+export type EnergyScenarioUncheckedUpdateWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  scenarioType?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  buildingId?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  results?: Prisma.EnergyScenarioResultUncheckedUpdateManyWithoutScenarioNestedInput
+}
+
+export type EnergyScenarioUncheckedUpdateManyWithoutCategoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  scenarioType?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  buildingId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -999,9 +1202,11 @@ export type EnergyScenarioSelect<ExtArgs extends runtime.Types.Extensions.Intern
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  categoryId?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   building?: boolean | Prisma.BuildingDefaultArgs<ExtArgs>
   results?: boolean | Prisma.EnergyScenario$resultsArgs<ExtArgs>
+  category?: boolean | Prisma.EnergyScenario$categoryArgs<ExtArgs>
   _count?: boolean | Prisma.EnergyScenarioCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["energyScenario"]>
 
@@ -1018,8 +1223,10 @@ export type EnergyScenarioSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  categoryId?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   building?: boolean | Prisma.BuildingDefaultArgs<ExtArgs>
+  category?: boolean | Prisma.EnergyScenario$categoryArgs<ExtArgs>
 }, ExtArgs["result"]["energyScenario"]>
 
 export type EnergyScenarioSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1035,8 +1242,10 @@ export type EnergyScenarioSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  categoryId?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   building?: boolean | Prisma.BuildingDefaultArgs<ExtArgs>
+  category?: boolean | Prisma.EnergyScenario$categoryArgs<ExtArgs>
 }, ExtArgs["result"]["energyScenario"]>
 
 export type EnergyScenarioSelectScalar = {
@@ -1052,22 +1261,26 @@ export type EnergyScenarioSelectScalar = {
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  categoryId?: boolean
 }
 
-export type EnergyScenarioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "name" | "scenarioType" | "description" | "organizationId" | "buildingId" | "startDate" | "endDate" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["energyScenario"]>
+export type EnergyScenarioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "name" | "scenarioType" | "description" | "organizationId" | "buildingId" | "startDate" | "endDate" | "isActive" | "createdAt" | "updatedAt" | "categoryId", ExtArgs["result"]["energyScenario"]>
 export type EnergyScenarioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   building?: boolean | Prisma.BuildingDefaultArgs<ExtArgs>
   results?: boolean | Prisma.EnergyScenario$resultsArgs<ExtArgs>
+  category?: boolean | Prisma.EnergyScenario$categoryArgs<ExtArgs>
   _count?: boolean | Prisma.EnergyScenarioCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EnergyScenarioIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   building?: boolean | Prisma.BuildingDefaultArgs<ExtArgs>
+  category?: boolean | Prisma.EnergyScenario$categoryArgs<ExtArgs>
 }
 export type EnergyScenarioIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   building?: boolean | Prisma.BuildingDefaultArgs<ExtArgs>
+  category?: boolean | Prisma.EnergyScenario$categoryArgs<ExtArgs>
 }
 
 export type $EnergyScenarioPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1076,6 +1289,7 @@ export type $EnergyScenarioPayload<ExtArgs extends runtime.Types.Extensions.Inte
     organization: Prisma.$OrganizationPayload<ExtArgs>
     building: Prisma.$BuildingPayload<ExtArgs>
     results: Prisma.$EnergyScenarioResultPayload<ExtArgs>[]
+    category: Prisma.$PredictedCategoryPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1090,6 +1304,10 @@ export type $EnergyScenarioPayload<ExtArgs extends runtime.Types.Extensions.Inte
     isActive: boolean
     createdAt: Date
     updatedAt: Date
+    /**
+     * Predicted-data category (Baseline, Reference, ECM1 …).
+     */
+    categoryId: string | null
   }, ExtArgs["result"]["energyScenario"]>
   composites: {}
 }
@@ -1487,6 +1705,7 @@ export interface Prisma__EnergyScenarioClient<T, Null = never, ExtArgs extends r
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   building<T extends Prisma.BuildingDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BuildingDefaultArgs<ExtArgs>>): Prisma.Prisma__BuildingClient<runtime.Types.Result.GetResult<Prisma.$BuildingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   results<T extends Prisma.EnergyScenario$resultsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EnergyScenario$resultsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EnergyScenarioResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  category<T extends Prisma.EnergyScenario$categoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EnergyScenario$categoryArgs<ExtArgs>>): Prisma.Prisma__PredictedCategoryClient<runtime.Types.Result.GetResult<Prisma.$PredictedCategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1528,6 +1747,7 @@ export interface EnergyScenarioFieldRefs {
   readonly isActive: Prisma.FieldRef<"EnergyScenario", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"EnergyScenario", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"EnergyScenario", 'DateTime'>
+  readonly categoryId: Prisma.FieldRef<"EnergyScenario", 'String'>
 }
     
 
@@ -1950,6 +2170,25 @@ export type EnergyScenario$resultsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.EnergyScenarioResultScalarFieldEnum | Prisma.EnergyScenarioResultScalarFieldEnum[]
+}
+
+/**
+ * EnergyScenario.category
+ */
+export type EnergyScenario$categoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PredictedCategory
+   */
+  select?: Prisma.PredictedCategorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PredictedCategory
+   */
+  omit?: Prisma.PredictedCategoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PredictedCategoryInclude<ExtArgs> | null
+  where?: Prisma.PredictedCategoryWhereInput
 }
 
 /**

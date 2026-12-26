@@ -444,7 +444,10 @@ export const ModelName = {
   PrivacyRequest: 'PrivacyRequest',
   UserBuilding: 'UserBuilding',
   AlertRule: 'AlertRule',
-  AlertEvent: 'AlertEvent'
+  AlertEvent: 'AlertEvent',
+  PredictedCategory: 'PredictedCategory',
+  PredictedCategoryData: 'PredictedCategoryData',
+  CustomTheme: 'CustomTheme'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -460,7 +463,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "role" | "permission" | "rolePermission" | "user" | "userPermission" | "building" | "floor" | "room" | "deviceType" | "device" | "deviceRoomMapping" | "equipmentType" | "equipment" | "equipmentDevice" | "equipmentRoomMapping" | "lighting" | "lightingInstallation" | "sensor" | "parameter" | "parameterTemplate" | "parameterTemplateItem" | "auditLog" | "userSession" | "deployment" | "platformConfiguration" | "predictedData" | "liveData" | "weatherStation" | "weatherReading" | "energyEndUse" | "energyScenario" | "energyScenarioResult" | "predictedDataset" | "assetParameter" | "latestValue" | "ingestionKey" | "emissionFactor" | "utilityTariff" | "utilityBill" | "calibrationResult" | "benchmark" | "liveImportBatch" | "liveImportConflict" | "privacyRequest" | "userBuilding" | "alertRule" | "alertEvent"
+    modelProps: "organization" | "role" | "permission" | "rolePermission" | "user" | "userPermission" | "building" | "floor" | "room" | "deviceType" | "device" | "deviceRoomMapping" | "equipmentType" | "equipment" | "equipmentDevice" | "equipmentRoomMapping" | "lighting" | "lightingInstallation" | "sensor" | "parameter" | "parameterTemplate" | "parameterTemplateItem" | "auditLog" | "userSession" | "deployment" | "platformConfiguration" | "predictedData" | "liveData" | "weatherStation" | "weatherReading" | "energyEndUse" | "energyScenario" | "energyScenarioResult" | "predictedDataset" | "assetParameter" | "latestValue" | "ingestionKey" | "emissionFactor" | "utilityTariff" | "utilityBill" | "calibrationResult" | "benchmark" | "liveImportBatch" | "liveImportConflict" | "privacyRequest" | "userBuilding" | "alertRule" | "alertEvent" | "predictedCategory" | "predictedCategoryData" | "customTheme"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4016,6 +4019,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PredictedCategory: {
+      payload: Prisma.$PredictedCategoryPayload<ExtArgs>
+      fields: Prisma.PredictedCategoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PredictedCategoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PredictedCategoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryPayload>
+        }
+        findFirst: {
+          args: Prisma.PredictedCategoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PredictedCategoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryPayload>
+        }
+        findMany: {
+          args: Prisma.PredictedCategoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryPayload>[]
+        }
+        create: {
+          args: Prisma.PredictedCategoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryPayload>
+        }
+        createMany: {
+          args: Prisma.PredictedCategoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PredictedCategoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryPayload>[]
+        }
+        delete: {
+          args: Prisma.PredictedCategoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryPayload>
+        }
+        update: {
+          args: Prisma.PredictedCategoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.PredictedCategoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PredictedCategoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PredictedCategoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.PredictedCategoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryPayload>
+        }
+        aggregate: {
+          args: Prisma.PredictedCategoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePredictedCategory>
+        }
+        groupBy: {
+          args: Prisma.PredictedCategoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PredictedCategoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PredictedCategoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PredictedCategoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    PredictedCategoryData: {
+      payload: Prisma.$PredictedCategoryDataPayload<ExtArgs>
+      fields: Prisma.PredictedCategoryDataFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PredictedCategoryDataFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryDataPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PredictedCategoryDataFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryDataPayload>
+        }
+        findFirst: {
+          args: Prisma.PredictedCategoryDataFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryDataPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PredictedCategoryDataFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryDataPayload>
+        }
+        findMany: {
+          args: Prisma.PredictedCategoryDataFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryDataPayload>[]
+        }
+        create: {
+          args: Prisma.PredictedCategoryDataCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryDataPayload>
+        }
+        createMany: {
+          args: Prisma.PredictedCategoryDataCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PredictedCategoryDataCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryDataPayload>[]
+        }
+        delete: {
+          args: Prisma.PredictedCategoryDataDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryDataPayload>
+        }
+        update: {
+          args: Prisma.PredictedCategoryDataUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryDataPayload>
+        }
+        deleteMany: {
+          args: Prisma.PredictedCategoryDataDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PredictedCategoryDataUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PredictedCategoryDataUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryDataPayload>[]
+        }
+        upsert: {
+          args: Prisma.PredictedCategoryDataUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PredictedCategoryDataPayload>
+        }
+        aggregate: {
+          args: Prisma.PredictedCategoryDataAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePredictedCategoryData>
+        }
+        groupBy: {
+          args: Prisma.PredictedCategoryDataGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PredictedCategoryDataGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PredictedCategoryDataCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PredictedCategoryDataCountAggregateOutputType> | number
+        }
+      }
+    }
+    CustomTheme: {
+      payload: Prisma.$CustomThemePayload<ExtArgs>
+      fields: Prisma.CustomThemeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CustomThemeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomThemePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CustomThemeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomThemePayload>
+        }
+        findFirst: {
+          args: Prisma.CustomThemeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomThemePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CustomThemeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomThemePayload>
+        }
+        findMany: {
+          args: Prisma.CustomThemeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomThemePayload>[]
+        }
+        create: {
+          args: Prisma.CustomThemeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomThemePayload>
+        }
+        createMany: {
+          args: Prisma.CustomThemeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CustomThemeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomThemePayload>[]
+        }
+        delete: {
+          args: Prisma.CustomThemeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomThemePayload>
+        }
+        update: {
+          args: Prisma.CustomThemeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomThemePayload>
+        }
+        deleteMany: {
+          args: Prisma.CustomThemeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CustomThemeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CustomThemeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomThemePayload>[]
+        }
+        upsert: {
+          args: Prisma.CustomThemeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomThemePayload>
+        }
+        aggregate: {
+          args: Prisma.CustomThemeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCustomTheme>
+        }
+        groupBy: {
+          args: Prisma.CustomThemeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CustomThemeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CustomThemeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CustomThemeCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4572,7 +4797,8 @@ export const EnergyScenarioScalarFieldEnum = {
   endDate: 'endDate',
   isActive: 'isActive',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  categoryId: 'categoryId'
 } as const
 
 export type EnergyScenarioScalarFieldEnum = (typeof EnergyScenarioScalarFieldEnum)[keyof typeof EnergyScenarioScalarFieldEnum]
@@ -4611,7 +4837,8 @@ export const PredictedDatasetScalarFieldEnum = {
   toAt: 'toAt',
   summary: 'summary',
   createdById: 'createdById',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  categoryId: 'categoryId'
 } as const
 
 export type PredictedDatasetScalarFieldEnum = (typeof PredictedDatasetScalarFieldEnum)[keyof typeof PredictedDatasetScalarFieldEnum]
@@ -4916,6 +5143,54 @@ export const AlertEventScalarFieldEnum = {
 } as const
 
 export type AlertEventScalarFieldEnum = (typeof AlertEventScalarFieldEnum)[keyof typeof AlertEventScalarFieldEnum]
+
+
+export const PredictedCategoryScalarFieldEnum = {
+  id: 'id',
+  buildingId: 'buildingId',
+  name: 'name',
+  code: 'code',
+  description: 'description',
+  isBaseline: 'isBaseline',
+  energyScenarioType: 'energyScenarioType',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PredictedCategoryScalarFieldEnum = (typeof PredictedCategoryScalarFieldEnum)[keyof typeof PredictedCategoryScalarFieldEnum]
+
+
+export const PredictedCategoryDataScalarFieldEnum = {
+  id: 'id',
+  categoryId: 'categoryId',
+  buildingId: 'buildingId',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  deviceId: 'deviceId',
+  equipmentId: 'equipmentId',
+  parameterId: 'parameterId',
+  recordedAt: 'recordedAt',
+  value: 'value',
+  source: 'source',
+  createdAt: 'createdAt'
+} as const
+
+export type PredictedCategoryDataScalarFieldEnum = (typeof PredictedCategoryDataScalarFieldEnum)[keyof typeof PredictedCategoryDataScalarFieldEnum]
+
+
+export const CustomThemeScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  light: 'light',
+  dark: 'dark',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CustomThemeScalarFieldEnum = (typeof CustomThemeScalarFieldEnum)[keyof typeof CustomThemeScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -5345,6 +5620,9 @@ export type GlobalOmitConfig = {
   userBuilding?: Prisma.UserBuildingOmit
   alertRule?: Prisma.AlertRuleOmit
   alertEvent?: Prisma.AlertEventOmit
+  predictedCategory?: Prisma.PredictedCategoryOmit
+  predictedCategoryData?: Prisma.PredictedCategoryDataOmit
+  customTheme?: Prisma.CustomThemeOmit
 }
 
 /* Types for Logging */

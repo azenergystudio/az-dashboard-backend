@@ -280,6 +280,7 @@ export type EquipmentWhereInput = {
   liveData?: Prisma.LiveDataListRelationFilter
   parameters?: Prisma.AssetParameterListRelationFilter
   latestValues?: Prisma.LatestValueListRelationFilter
+  predictedCategoryData?: Prisma.PredictedCategoryDataListRelationFilter
 }
 
 export type EquipmentOrderByWithRelationInput = {
@@ -303,6 +304,7 @@ export type EquipmentOrderByWithRelationInput = {
   liveData?: Prisma.LiveDataOrderByRelationAggregateInput
   parameters?: Prisma.AssetParameterOrderByRelationAggregateInput
   latestValues?: Prisma.LatestValueOrderByRelationAggregateInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataOrderByRelationAggregateInput
 }
 
 export type EquipmentWhereUniqueInput = Prisma.AtLeast<{
@@ -329,6 +331,7 @@ export type EquipmentWhereUniqueInput = Prisma.AtLeast<{
   liveData?: Prisma.LiveDataListRelationFilter
   parameters?: Prisma.AssetParameterListRelationFilter
   latestValues?: Prisma.LatestValueListRelationFilter
+  predictedCategoryData?: Prisma.PredictedCategoryDataListRelationFilter
 }, "id" | "seqNo">
 
 export type EquipmentOrderByWithAggregationInput = {
@@ -388,6 +391,7 @@ export type EquipmentCreateInput = {
   liveData?: Prisma.LiveDataCreateNestedManyWithoutEquipmentInput
   parameters?: Prisma.AssetParameterCreateNestedManyWithoutEquipmentInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentUncheckedCreateInput = {
@@ -409,6 +413,7 @@ export type EquipmentUncheckedCreateInput = {
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutEquipmentInput
   parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutEquipmentInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentUpdateInput = {
@@ -430,6 +435,7 @@ export type EquipmentUpdateInput = {
   liveData?: Prisma.LiveDataUpdateManyWithoutEquipmentNestedInput
   parameters?: Prisma.AssetParameterUpdateManyWithoutEquipmentNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentUncheckedUpdateInput = {
@@ -451,6 +457,7 @@ export type EquipmentUncheckedUpdateInput = {
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutEquipmentNestedInput
   parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutEquipmentNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentCreateManyInput = {
@@ -745,6 +752,22 @@ export type EquipmentUpdateOneWithoutLatestValuesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EquipmentUpdateToOneWithWhereWithoutLatestValuesInput, Prisma.EquipmentUpdateWithoutLatestValuesInput>, Prisma.EquipmentUncheckedUpdateWithoutLatestValuesInput>
 }
 
+export type EquipmentCreateNestedOneWithoutPredictedCategoryDataInput = {
+  create?: Prisma.XOR<Prisma.EquipmentCreateWithoutPredictedCategoryDataInput, Prisma.EquipmentUncheckedCreateWithoutPredictedCategoryDataInput>
+  connectOrCreate?: Prisma.EquipmentCreateOrConnectWithoutPredictedCategoryDataInput
+  connect?: Prisma.EquipmentWhereUniqueInput
+}
+
+export type EquipmentUpdateOneWithoutPredictedCategoryDataNestedInput = {
+  create?: Prisma.XOR<Prisma.EquipmentCreateWithoutPredictedCategoryDataInput, Prisma.EquipmentUncheckedCreateWithoutPredictedCategoryDataInput>
+  connectOrCreate?: Prisma.EquipmentCreateOrConnectWithoutPredictedCategoryDataInput
+  upsert?: Prisma.EquipmentUpsertWithoutPredictedCategoryDataInput
+  disconnect?: Prisma.EquipmentWhereInput | boolean
+  delete?: Prisma.EquipmentWhereInput | boolean
+  connect?: Prisma.EquipmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EquipmentUpdateToOneWithWhereWithoutPredictedCategoryDataInput, Prisma.EquipmentUpdateWithoutPredictedCategoryDataInput>, Prisma.EquipmentUncheckedUpdateWithoutPredictedCategoryDataInput>
+}
+
 export type EquipmentCreateWithoutRoomInput = {
   id?: string
   seqNo: number
@@ -763,6 +786,7 @@ export type EquipmentCreateWithoutRoomInput = {
   liveData?: Prisma.LiveDataCreateNestedManyWithoutEquipmentInput
   parameters?: Prisma.AssetParameterCreateNestedManyWithoutEquipmentInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentUncheckedCreateWithoutRoomInput = {
@@ -783,6 +807,7 @@ export type EquipmentUncheckedCreateWithoutRoomInput = {
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutEquipmentInput
   parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutEquipmentInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentCreateOrConnectWithoutRoomInput = {
@@ -847,6 +872,7 @@ export type EquipmentCreateWithoutEquipmentTypeInput = {
   liveData?: Prisma.LiveDataCreateNestedManyWithoutEquipmentInput
   parameters?: Prisma.AssetParameterCreateNestedManyWithoutEquipmentInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentUncheckedCreateWithoutEquipmentTypeInput = {
@@ -867,6 +893,7 @@ export type EquipmentUncheckedCreateWithoutEquipmentTypeInput = {
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutEquipmentInput
   parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutEquipmentInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentCreateOrConnectWithoutEquipmentTypeInput = {
@@ -913,6 +940,7 @@ export type EquipmentCreateWithoutDevicesInput = {
   liveData?: Prisma.LiveDataCreateNestedManyWithoutEquipmentInput
   parameters?: Prisma.AssetParameterCreateNestedManyWithoutEquipmentInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentUncheckedCreateWithoutDevicesInput = {
@@ -933,6 +961,7 @@ export type EquipmentUncheckedCreateWithoutDevicesInput = {
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutEquipmentInput
   parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutEquipmentInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentCreateOrConnectWithoutDevicesInput = {
@@ -969,6 +998,7 @@ export type EquipmentUpdateWithoutDevicesInput = {
   liveData?: Prisma.LiveDataUpdateManyWithoutEquipmentNestedInput
   parameters?: Prisma.AssetParameterUpdateManyWithoutEquipmentNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentUncheckedUpdateWithoutDevicesInput = {
@@ -989,6 +1019,7 @@ export type EquipmentUncheckedUpdateWithoutDevicesInput = {
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutEquipmentNestedInput
   parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutEquipmentNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentCreateWithoutConnectedRoomsInput = {
@@ -1009,6 +1040,7 @@ export type EquipmentCreateWithoutConnectedRoomsInput = {
   liveData?: Prisma.LiveDataCreateNestedManyWithoutEquipmentInput
   parameters?: Prisma.AssetParameterCreateNestedManyWithoutEquipmentInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentUncheckedCreateWithoutConnectedRoomsInput = {
@@ -1029,6 +1061,7 @@ export type EquipmentUncheckedCreateWithoutConnectedRoomsInput = {
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutEquipmentInput
   parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutEquipmentInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentCreateOrConnectWithoutConnectedRoomsInput = {
@@ -1065,6 +1098,7 @@ export type EquipmentUpdateWithoutConnectedRoomsInput = {
   liveData?: Prisma.LiveDataUpdateManyWithoutEquipmentNestedInput
   parameters?: Prisma.AssetParameterUpdateManyWithoutEquipmentNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentUncheckedUpdateWithoutConnectedRoomsInput = {
@@ -1085,6 +1119,7 @@ export type EquipmentUncheckedUpdateWithoutConnectedRoomsInput = {
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutEquipmentNestedInput
   parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutEquipmentNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentCreateWithoutPredictedDataInput = {
@@ -1105,6 +1140,7 @@ export type EquipmentCreateWithoutPredictedDataInput = {
   liveData?: Prisma.LiveDataCreateNestedManyWithoutEquipmentInput
   parameters?: Prisma.AssetParameterCreateNestedManyWithoutEquipmentInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentUncheckedCreateWithoutPredictedDataInput = {
@@ -1125,6 +1161,7 @@ export type EquipmentUncheckedCreateWithoutPredictedDataInput = {
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutEquipmentInput
   parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutEquipmentInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentCreateOrConnectWithoutPredictedDataInput = {
@@ -1161,6 +1198,7 @@ export type EquipmentUpdateWithoutPredictedDataInput = {
   liveData?: Prisma.LiveDataUpdateManyWithoutEquipmentNestedInput
   parameters?: Prisma.AssetParameterUpdateManyWithoutEquipmentNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentUncheckedUpdateWithoutPredictedDataInput = {
@@ -1181,6 +1219,7 @@ export type EquipmentUncheckedUpdateWithoutPredictedDataInput = {
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutEquipmentNestedInput
   parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutEquipmentNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentCreateWithoutLiveDataInput = {
@@ -1201,6 +1240,7 @@ export type EquipmentCreateWithoutLiveDataInput = {
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutEquipmentInput
   parameters?: Prisma.AssetParameterCreateNestedManyWithoutEquipmentInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentUncheckedCreateWithoutLiveDataInput = {
@@ -1221,6 +1261,7 @@ export type EquipmentUncheckedCreateWithoutLiveDataInput = {
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutEquipmentInput
   parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutEquipmentInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentCreateOrConnectWithoutLiveDataInput = {
@@ -1257,6 +1298,7 @@ export type EquipmentUpdateWithoutLiveDataInput = {
   predictedData?: Prisma.PredictedDataUpdateManyWithoutEquipmentNestedInput
   parameters?: Prisma.AssetParameterUpdateManyWithoutEquipmentNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentUncheckedUpdateWithoutLiveDataInput = {
@@ -1277,6 +1319,7 @@ export type EquipmentUncheckedUpdateWithoutLiveDataInput = {
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutEquipmentNestedInput
   parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutEquipmentNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentCreateWithoutParametersInput = {
@@ -1297,6 +1340,7 @@ export type EquipmentCreateWithoutParametersInput = {
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutEquipmentInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutEquipmentInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentUncheckedCreateWithoutParametersInput = {
@@ -1317,6 +1361,7 @@ export type EquipmentUncheckedCreateWithoutParametersInput = {
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutEquipmentInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutEquipmentInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentCreateOrConnectWithoutParametersInput = {
@@ -1353,6 +1398,7 @@ export type EquipmentUpdateWithoutParametersInput = {
   predictedData?: Prisma.PredictedDataUpdateManyWithoutEquipmentNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutEquipmentNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentUncheckedUpdateWithoutParametersInput = {
@@ -1373,6 +1419,7 @@ export type EquipmentUncheckedUpdateWithoutParametersInput = {
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutEquipmentNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutEquipmentNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentCreateWithoutLatestValuesInput = {
@@ -1393,6 +1440,7 @@ export type EquipmentCreateWithoutLatestValuesInput = {
   predictedData?: Prisma.PredictedDataCreateNestedManyWithoutEquipmentInput
   liveData?: Prisma.LiveDataCreateNestedManyWithoutEquipmentInput
   parameters?: Prisma.AssetParameterCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentUncheckedCreateWithoutLatestValuesInput = {
@@ -1413,6 +1461,7 @@ export type EquipmentUncheckedCreateWithoutLatestValuesInput = {
   predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutEquipmentInput
   liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutEquipmentInput
   parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutEquipmentInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedCreateNestedManyWithoutEquipmentInput
 }
 
 export type EquipmentCreateOrConnectWithoutLatestValuesInput = {
@@ -1449,6 +1498,7 @@ export type EquipmentUpdateWithoutLatestValuesInput = {
   predictedData?: Prisma.PredictedDataUpdateManyWithoutEquipmentNestedInput
   liveData?: Prisma.LiveDataUpdateManyWithoutEquipmentNestedInput
   parameters?: Prisma.AssetParameterUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentUncheckedUpdateWithoutLatestValuesInput = {
@@ -1469,6 +1519,107 @@ export type EquipmentUncheckedUpdateWithoutLatestValuesInput = {
   predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutEquipmentNestedInput
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutEquipmentNestedInput
   parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedUpdateManyWithoutEquipmentNestedInput
+}
+
+export type EquipmentCreateWithoutPredictedCategoryDataInput = {
+  id?: string
+  seqNo: number
+  tag: string
+  name?: string | null
+  manufacturer?: string | null
+  model?: string | null
+  serialNumber?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  equipmentType: Prisma.EquipmentTypeCreateNestedOneWithoutEquipmentInput
+  room: Prisma.RoomCreateNestedOneWithoutEquipmentInput
+  devices?: Prisma.EquipmentDeviceCreateNestedManyWithoutEquipmentInput
+  connectedRooms?: Prisma.EquipmentRoomMappingCreateNestedManyWithoutEquipmentInput
+  predictedData?: Prisma.PredictedDataCreateNestedManyWithoutEquipmentInput
+  liveData?: Prisma.LiveDataCreateNestedManyWithoutEquipmentInput
+  parameters?: Prisma.AssetParameterCreateNestedManyWithoutEquipmentInput
+  latestValues?: Prisma.LatestValueCreateNestedManyWithoutEquipmentInput
+}
+
+export type EquipmentUncheckedCreateWithoutPredictedCategoryDataInput = {
+  id?: string
+  seqNo: number
+  tag: string
+  name?: string | null
+  manufacturer?: string | null
+  model?: string | null
+  serialNumber?: string | null
+  equipmentTypeId: string
+  roomId: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  devices?: Prisma.EquipmentDeviceUncheckedCreateNestedManyWithoutEquipmentInput
+  connectedRooms?: Prisma.EquipmentRoomMappingUncheckedCreateNestedManyWithoutEquipmentInput
+  predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutEquipmentInput
+  liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutEquipmentInput
+  parameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutEquipmentInput
+  latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutEquipmentInput
+}
+
+export type EquipmentCreateOrConnectWithoutPredictedCategoryDataInput = {
+  where: Prisma.EquipmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.EquipmentCreateWithoutPredictedCategoryDataInput, Prisma.EquipmentUncheckedCreateWithoutPredictedCategoryDataInput>
+}
+
+export type EquipmentUpsertWithoutPredictedCategoryDataInput = {
+  update: Prisma.XOR<Prisma.EquipmentUpdateWithoutPredictedCategoryDataInput, Prisma.EquipmentUncheckedUpdateWithoutPredictedCategoryDataInput>
+  create: Prisma.XOR<Prisma.EquipmentCreateWithoutPredictedCategoryDataInput, Prisma.EquipmentUncheckedCreateWithoutPredictedCategoryDataInput>
+  where?: Prisma.EquipmentWhereInput
+}
+
+export type EquipmentUpdateToOneWithWhereWithoutPredictedCategoryDataInput = {
+  where?: Prisma.EquipmentWhereInput
+  data: Prisma.XOR<Prisma.EquipmentUpdateWithoutPredictedCategoryDataInput, Prisma.EquipmentUncheckedUpdateWithoutPredictedCategoryDataInput>
+}
+
+export type EquipmentUpdateWithoutPredictedCategoryDataInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  equipmentType?: Prisma.EquipmentTypeUpdateOneRequiredWithoutEquipmentNestedInput
+  room?: Prisma.RoomUpdateOneRequiredWithoutEquipmentNestedInput
+  devices?: Prisma.EquipmentDeviceUpdateManyWithoutEquipmentNestedInput
+  connectedRooms?: Prisma.EquipmentRoomMappingUpdateManyWithoutEquipmentNestedInput
+  predictedData?: Prisma.PredictedDataUpdateManyWithoutEquipmentNestedInput
+  liveData?: Prisma.LiveDataUpdateManyWithoutEquipmentNestedInput
+  parameters?: Prisma.AssetParameterUpdateManyWithoutEquipmentNestedInput
+  latestValues?: Prisma.LatestValueUpdateManyWithoutEquipmentNestedInput
+}
+
+export type EquipmentUncheckedUpdateWithoutPredictedCategoryDataInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  equipmentTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  devices?: Prisma.EquipmentDeviceUncheckedUpdateManyWithoutEquipmentNestedInput
+  connectedRooms?: Prisma.EquipmentRoomMappingUncheckedUpdateManyWithoutEquipmentNestedInput
+  predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutEquipmentNestedInput
+  liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutEquipmentNestedInput
+  parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutEquipmentNestedInput
+  latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentCreateManyRoomInput = {
@@ -1503,6 +1654,7 @@ export type EquipmentUpdateWithoutRoomInput = {
   liveData?: Prisma.LiveDataUpdateManyWithoutEquipmentNestedInput
   parameters?: Prisma.AssetParameterUpdateManyWithoutEquipmentNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentUncheckedUpdateWithoutRoomInput = {
@@ -1523,6 +1675,7 @@ export type EquipmentUncheckedUpdateWithoutRoomInput = {
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutEquipmentNestedInput
   parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutEquipmentNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentUncheckedUpdateManyWithoutRoomInput = {
@@ -1571,6 +1724,7 @@ export type EquipmentUpdateWithoutEquipmentTypeInput = {
   liveData?: Prisma.LiveDataUpdateManyWithoutEquipmentNestedInput
   parameters?: Prisma.AssetParameterUpdateManyWithoutEquipmentNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentUncheckedUpdateWithoutEquipmentTypeInput = {
@@ -1591,6 +1745,7 @@ export type EquipmentUncheckedUpdateWithoutEquipmentTypeInput = {
   liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutEquipmentNestedInput
   parameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutEquipmentNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutEquipmentNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedUpdateManyWithoutEquipmentNestedInput
 }
 
 export type EquipmentUncheckedUpdateManyWithoutEquipmentTypeInput = {
@@ -1619,6 +1774,7 @@ export type EquipmentCountOutputType = {
   liveData: number
   parameters: number
   latestValues: number
+  predictedCategoryData: number
 }
 
 export type EquipmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1628,6 +1784,7 @@ export type EquipmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensi
   liveData?: boolean | EquipmentCountOutputTypeCountLiveDataArgs
   parameters?: boolean | EquipmentCountOutputTypeCountParametersArgs
   latestValues?: boolean | EquipmentCountOutputTypeCountLatestValuesArgs
+  predictedCategoryData?: boolean | EquipmentCountOutputTypeCountPredictedCategoryDataArgs
 }
 
 /**
@@ -1682,6 +1839,13 @@ export type EquipmentCountOutputTypeCountLatestValuesArgs<ExtArgs extends runtim
   where?: Prisma.LatestValueWhereInput
 }
 
+/**
+ * EquipmentCountOutputType without action
+ */
+export type EquipmentCountOutputTypeCountPredictedCategoryDataArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PredictedCategoryDataWhereInput
+}
+
 
 export type EquipmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1704,6 +1868,7 @@ export type EquipmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   liveData?: boolean | Prisma.Equipment$liveDataArgs<ExtArgs>
   parameters?: boolean | Prisma.Equipment$parametersArgs<ExtArgs>
   latestValues?: boolean | Prisma.Equipment$latestValuesArgs<ExtArgs>
+  predictedCategoryData?: boolean | Prisma.Equipment$predictedCategoryDataArgs<ExtArgs>
   _count?: boolean | Prisma.EquipmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["equipment"]>
 
@@ -1766,6 +1931,7 @@ export type EquipmentInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   liveData?: boolean | Prisma.Equipment$liveDataArgs<ExtArgs>
   parameters?: boolean | Prisma.Equipment$parametersArgs<ExtArgs>
   latestValues?: boolean | Prisma.Equipment$latestValuesArgs<ExtArgs>
+  predictedCategoryData?: boolean | Prisma.Equipment$predictedCategoryDataArgs<ExtArgs>
   _count?: boolean | Prisma.EquipmentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EquipmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1788,6 +1954,7 @@ export type $EquipmentPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     liveData: Prisma.$LiveDataPayload<ExtArgs>[]
     parameters: Prisma.$AssetParameterPayload<ExtArgs>[]
     latestValues: Prisma.$LatestValuePayload<ExtArgs>[]
+    predictedCategoryData: Prisma.$PredictedCategoryDataPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2204,6 +2371,7 @@ export interface Prisma__EquipmentClient<T, Null = never, ExtArgs extends runtim
   liveData<T extends Prisma.Equipment$liveDataArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Equipment$liveDataArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LiveDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   parameters<T extends Prisma.Equipment$parametersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Equipment$parametersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetParameterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   latestValues<T extends Prisma.Equipment$latestValuesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Equipment$latestValuesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LatestValuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  predictedCategoryData<T extends Prisma.Equipment$predictedCategoryDataArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Equipment$predictedCategoryDataArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PredictedCategoryDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2787,6 +2955,30 @@ export type Equipment$latestValuesArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.LatestValueScalarFieldEnum | Prisma.LatestValueScalarFieldEnum[]
+}
+
+/**
+ * Equipment.predictedCategoryData
+ */
+export type Equipment$predictedCategoryDataArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PredictedCategoryData
+   */
+  select?: Prisma.PredictedCategoryDataSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PredictedCategoryData
+   */
+  omit?: Prisma.PredictedCategoryDataOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PredictedCategoryDataInclude<ExtArgs> | null
+  where?: Prisma.PredictedCategoryDataWhereInput
+  orderBy?: Prisma.PredictedCategoryDataOrderByWithRelationInput | Prisma.PredictedCategoryDataOrderByWithRelationInput[]
+  cursor?: Prisma.PredictedCategoryDataWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PredictedCategoryDataScalarFieldEnum | Prisma.PredictedCategoryDataScalarFieldEnum[]
 }
 
 /**

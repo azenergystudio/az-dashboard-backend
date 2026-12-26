@@ -58,11 +58,14 @@ export class CreateOrganizationDto {
   @MaxLength(80)
   brandName?: string | null;
 
-  /** Colour theme as "#primary,#accent" (two hex colours), optionally ",dark" for a dark sidebar. Send null for the AZ Energy theme. */
+  /**
+   * Colour theme: "#primary,#accent" (two hex colours, optionally ",dark" for a dark sidebar),
+   * or "custom:<id>" for a theme made on the Custom theme page. Send null for the AZ Energy theme.
+   */
   @IsOptional()
   @IsString()
-  @Matches(/^#[0-9a-fA-F]{6},#[0-9a-fA-F]{6}(,dark)?$/, {
-    message: 'theme must be two colours like "#123d32,#20bfa7" (optionally followed by ",dark").',
+  @Matches(/^(#[0-9a-fA-F]{6},#[0-9a-fA-F]{6}(,dark)?|custom:[a-z0-9]{8,40})$/, {
+    message: 'theme must be two colours like "#123d32,#20bfa7" (optionally followed by ",dark"), or a saved custom theme.',
   })
   theme?: string | null;
 

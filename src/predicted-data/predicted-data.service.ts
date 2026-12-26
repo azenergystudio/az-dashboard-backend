@@ -8,6 +8,7 @@ import { Prisma } from '../generated/prisma/client';
 import { LatestValuesService } from '../readings/latest-values.service';
 import { LINK_SOURCE_METERS_SQL } from '../readings/reading-tables';
 import { PrismaService } from '../prisma/prisma.service';
+import { CategoryRow, ensureBaseline, resolveCategory } from '../predicted-categories/category.util';
 import { TenancyService, isSuperAdmin } from '../tenancy/tenancy.service';
 import { AuthorizationService } from '../authorization/authorization.service';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
@@ -132,12 +133,27 @@ export class PredictedDataService {
       take: 30,
     });
 
+    const categories = await this.prisma.$queryRaw<
+      { id: string; name: string; code: string; description: string | null; isBaseline: boolean; energyScenarioType: string; assetValues: number; energyValues: number; first: Date | null; last: Date | null }[]
+    >`
+      SELECT c."id", c."name", c."code", c."description", c."isBaseline", c."energyScenarioType",
+             (CASE WHEN c."isBaseline" THEN (SELECT COUNT(*) FROM "PredictedData" d WHERE d."buildingId" = c."buildingId")
+                   ELSE (SELECT COUNT(*) FROM "PredictedCategoryData" d WHERE d."categoryId" = c."id") END)::int AS "assetValues",
+             (SELECT COUNT(r."id") FROM "EnergyScenario" s JOIN "EnergyScenarioResult" r ON r."scenarioId" = s."id"
+               WHERE s."buildingId" = c."buildingId" AND (s."categoryId" = c."id"
+                 OR (s."categoryId" IS NULL AND s."scenarioType" = c."energyScenarioType" AND c."energyScenarioType" <> 'CATEGORY')))::int AS "energyValues",
+             NULL::timestamp AS first, NULL::timestamp AS last
+      FROM "PredictedCategory" c
+      WHERE c."buildingId" = ${buildingId}
+      ORDER BY c."isBaseline" DESC, c."sortOrder", c."name"`;
+
     return {
       buildingId,
       assets,
       energy: Object.fromEntries(energy.map((row) => [row.scenario, row])),
       weather,
       datasets,
+      categories,
     };
   }
 
@@ -367,18 +383,38 @@ export class PredictedDataService {
     return { building, resolved };
   }
 
+  /** Energy scenario holding a category's end-use results (older rows: matched by scenarioType). */
+  private async findScenario(db: Db, buildingId: string, category: CategoryRow) {
+    return (
+      (await db.energyScenario.findFirst({ where: { buildingId, categoryId: category.id } })) ??
+      (category.energyScenarioType !== 'CATEGORY'
+        ? await db.energyScenario.findFirst({
+            where: { buildingId, scenarioType: category.energyScenarioType, categoryId: null },
+          })
+        : null)
+    );
+  }
+
+  /** Prisma model that stores a category's device / equipment values. */
+  private assetModel(category: CategoryRow | null) {
+    return !category || category.isBaseline ? 'predictedData' : 'predictedCategoryData';
+  }
+
   private async existingCount(
     db: Db,
     dto: PredictedUploadDto,
     resolved: Resolved[],
     from: Date,
     to: Date,
+    category: CategoryRow | null,
   ) {
     if (dto.kind === 'ASSET') {
       const pairs = resolved.filter((c) => c.entity?.id && c.parameter.id);
       if (!pairs.length) return 0;
-      return db.predictedData.count({
+      if (dto.kind === 'ASSET' && dto.categoryName && !category) return 0;
+      return db[this.assetModel(category)].count({
         where: {
+          ...(category && !category.isBaseline ? { categoryId: category.id } : {}),
           recordedAt: { gte: from, lte: to },
           OR: pairs.map((c) => ({
             parameterId: c.parameter.id,
@@ -388,9 +424,8 @@ export class PredictedDataService {
       });
     }
     if (dto.kind === 'ENERGY') {
-      const scenario = await db.energyScenario.findFirst({
-        where: { buildingId: dto.buildingId, scenarioType: dto.scenarioType },
-      });
+      if (!category) return 0;
+      const scenario = await this.findScenario(db, dto.buildingId, category);
       const ids = resolved.map((c) => c.parameter.id).filter(Boolean);
       if (!scenario || !ids.length) return 0;
       return db.energyScenarioResult.count({
@@ -417,10 +452,6 @@ export class PredictedDataService {
 
   async preview(user: AuthenticatedUser, dto: PredictedUploadDto) {
     const permissions = await this.assertCanImport(user);
-    if (dto.kind === 'ENERGY' && !dto.scenarioType)
-      throw new BadRequestException(
-        'Choose Baseline or Proposed for energy data.',
-      );
     const { dates, from, to, duplicates } = this.parseTimestamps(
       dto.timestamps,
     );
@@ -430,12 +461,17 @@ export class PredictedDataService {
       dto,
       permissions,
     );
+    const cat =
+      dto.kind === 'WEATHER'
+        ? { category: null, isNew: false, name: '' }
+        : await resolveCategory(this.prisma, dto.buildingId, dto, false);
     const existing = await this.existingCount(
       this.prisma,
       dto,
       resolved,
       from,
       to,
+      cat.category,
     );
     const errors =
       resolved.reduce((sum, c) => sum + c.errors.length, 0) +
@@ -455,6 +491,16 @@ export class PredictedDataService {
           : null,
       valueCount: resolved.reduce((sum, c) => sum + c.values, 0),
       columns: resolved,
+      category:
+        dto.kind === 'WEATHER'
+          ? null
+          : {
+              id: cat.category?.id ?? null,
+              name: cat.name,
+              isNew: cat.isNew,
+              isBaseline: Boolean(cat.category?.isBaseline),
+              description: cat.category?.description ?? null,
+            },
     };
   }
 
@@ -477,6 +523,16 @@ export class PredictedDataService {
       JOIN "Parameter" p ON p."id" = tl."parameterId"
       WHERE tl."buildingId" = ${buildingId}
       ON CONFLICT DO NOTHING`;
+    // Items / parameters that so far only have ECM (non-Baseline) values.
+    await this.prisma.$executeRaw`
+      INSERT INTO "AssetParameter" ("id", "entityType", "deviceId", "equipmentId", "parameterId", "isEnergyMeter", "updatedAt")
+      SELECT 'ap_' || md5(COALESCE(d."deviceId", '') || COALESCE(d."equipmentId", '') || d."parameterId"),
+             d."entityType", d."deviceId", d."equipmentId", d."parameterId",
+             (p."unit" ILIKE 'kw' AND p."name" ~* '(electric|power)'), NOW()
+      FROM (SELECT DISTINCT "entityType", "deviceId", "equipmentId", "parameterId"
+            FROM "PredictedCategoryData" WHERE "buildingId" = ${buildingId}) d
+      JOIN "Parameter" p ON p."id" = d."parameterId"
+      ON CONFLICT DO NOTHING`;
     await this.prisma.$executeRaw(LINK_SOURCE_METERS_SQL(buildingId));
   }
 
@@ -485,10 +541,6 @@ export class PredictedDataService {
     dto: PredictedUploadDto,
   ) {
     const permissions = await this.assertCanImport(user);
-    if (dto.kind === 'ENERGY' && !dto.scenarioType)
-      throw new BadRequestException(
-        'Choose Baseline or Proposed for energy data.',
-      );
     const { dates, from, to, duplicates } = this.parseTimestamps(
       dto.timestamps,
     );
@@ -516,7 +568,9 @@ export class PredictedDataService {
             errors: errors.slice(0, 50),
           });
 
-        const existing = await this.existingCount(db, dto, resolved, from, to);
+        const category =
+          dto.kind === 'WEATHER' ? null : (await resolveCategory(db, dto.buildingId, dto, true)).category;
+        const existing = await this.existingCount(db, dto, resolved, from, to, category);
         if (dto.mode === 'NEW' && existing > 0) {
           throw new ConflictException(
             `${existing} predicted values already exist for these items in this period. Use "Update existing" or "Replace all".`,
@@ -610,14 +664,9 @@ export class PredictedDataService {
         // ---- delete according to mode ------------------------------------
         let deleted = 0;
         if (dto.mode === 'REPLACE')
-          deleted = await this.deleteAll(
-            db,
-            dto.buildingId,
-            dto.kind,
-            dto.scenarioType,
-          );
+          deleted = await this.deleteAll(db, dto.buildingId, dto.kind, category);
         else if (dto.mode === 'UPDATE')
-          deleted = await this.deleteOverlap(db, dto, resolved, from, to);
+          deleted = await this.deleteOverlap(db, dto, resolved, from, to, category);
 
         // ---- insert -------------------------------------------------------
         let inserted = 0;
@@ -628,7 +677,7 @@ export class PredictedDataService {
           for (let i = 0; i < rows.length; i += BATCH) {
             const chunk = rows.slice(i, i + BATCH);
             // PredictedData numbers itself (BIGINT identity); other tables still use seqNo counters.
-            if (model !== 'predictedData') {
+            if (model !== 'predictedData' && model !== 'predictedCategoryData') {
               const start = await next(model);
               seq.set(model, start - 1 + chunk.length);
               chunk.forEach((row, k) => (row.seqNo = start + k));
@@ -666,27 +715,26 @@ export class PredictedDataService {
                 recordedAt: dates[i],
                 value: Number(value),
                 source: PREDICTED_SOURCE,
+                ...(category && !category.isBaseline ? { categoryId: category.id } : {}),
               });
             });
             if (rows.length >= BATCH * 4)
-              await write('predictedData', rows.splice(0));
+              await write(this.assetModel(category), rows.splice(0));
           }
-          await write('predictedData', rows);
+          await write(this.assetModel(category), rows);
         } else if (dto.kind === 'ENERGY') {
-          const label =
-            dto.scenarioType === 'BASELINE' ? 'Baseline' : 'Proposed';
-          let scenario = await db.energyScenario.findFirst({
-            where: {
-              buildingId: dto.buildingId,
-              scenarioType: dto.scenarioType,
-            },
-          });
+          const cat = category!;
+          let scenario = await this.findScenario(db, dto.buildingId, cat);
           if (!scenario) {
+            let name = `${cat.name} model`;
+            if (await db.energyScenario.findFirst({ where: { buildingId: dto.buildingId, name } }))
+              name = `${cat.name} model (${cat.code})`;
             scenario = await db.energyScenario.create({
               data: {
                 seqNo: await next('energyScenario'),
-                name: `${label} model`,
-                scenarioType: dto.scenarioType,
+                name,
+                scenarioType: cat.energyScenarioType,
+                categoryId: cat.id,
                 description: 'Created by predicted-data import',
                 organizationId: building.organizationId,
                 buildingId: dto.buildingId,
@@ -699,6 +747,7 @@ export class PredictedDataService {
               where: { id: scenario.id },
               data: {
                 isActive: true,
+                categoryId: cat.id,
                 startDate:
                   dto.mode === 'REPLACE' || from < scenario.startDate
                     ? from
@@ -777,7 +826,8 @@ export class PredictedDataService {
             organizationId: building.organizationId,
             buildingId: dto.buildingId,
             kind: dto.kind,
-            scenarioType: dto.scenarioType ?? null,
+            scenarioType: category?.energyScenarioType ?? dto.scenarioType ?? null,
+            categoryId: category?.id ?? null,
             mode: dto.mode,
             fileName: dto.fileName ?? null,
             sheetName: dto.sheetName ?? null,
@@ -799,7 +849,13 @@ export class PredictedDataService {
           },
         });
 
-        return { dataset, inserted, deleted, created };
+        return {
+          dataset,
+          inserted,
+          deleted,
+          created,
+          category: category ? { id: category.id, name: category.name, isBaseline: category.isBaseline } : null,
+        };
       },
       { timeout: 600_000, maxWait: 30_000 },
     );
@@ -813,12 +869,14 @@ export class PredictedDataService {
     resolved: Resolved[],
     from: Date,
     to: Date,
+    category: CategoryRow | null,
   ) {
     if (dto.kind === 'ASSET') {
       let count = 0;
       for (const column of resolved) {
-        const result = await db.predictedData.deleteMany({
+        const result = await db[this.assetModel(category)].deleteMany({
           where: {
+            ...(category && !category.isBaseline ? { categoryId: category.id } : {}),
             entityId: column.entity!.id,
             parameterId: column.parameter.id,
             recordedAt: { gte: from, lte: to },
@@ -829,9 +887,8 @@ export class PredictedDataService {
       return count;
     }
     if (dto.kind === 'ENERGY') {
-      const scenario = await db.energyScenario.findFirst({
-        where: { buildingId: dto.buildingId, scenarioType: dto.scenarioType },
-      });
+      if (!category) return 0;
+      const scenario = await this.findScenario(db, dto.buildingId, category);
       if (!scenario) return 0;
       const result = await db.energyScenarioResult.deleteMany({
         where: {
@@ -856,24 +913,26 @@ export class PredictedDataService {
     return result.count;
   }
 
-  /** Removes every predicted value of a kind for the building. */
+  /** Removes every predicted value of a kind (and category) for the building. */
   private async deleteAll(
     db: Db,
     buildingId: string,
     kind: string,
-    scenarioType?: string,
+    category: CategoryRow | null,
   ) {
     if (kind === 'ASSET') {
-      const result = await db.predictedData.deleteMany({
-        where: { buildingId },
-      });
+      const result =
+        !category || category.isBaseline
+          ? await db.predictedData.deleteMany({ where: { buildingId } })
+          : await db.predictedCategoryData.deleteMany({ where: { buildingId, categoryId: category.id } });
       return result.count;
     }
     if (kind === 'ENERGY') {
+      if (!category) return 0;
+      const scenario = await this.findScenario(db, buildingId, category);
+      if (!scenario) return 0;
       const result = await db.energyScenarioResult.deleteMany({
-        where: {
-          scenario: { buildingId, ...(scenarioType ? { scenarioType } : {}) },
-        },
+        where: { scenarioId: scenario.id },
       });
       return result.count;
     }
@@ -898,18 +957,22 @@ export class PredictedDataService {
     const building = await this.tenancy.assertBuilding(user, dto.buildingId);
     return this.prisma.$transaction(
       async (tx) => {
-        const deleted = await this.deleteAll(
-          tx,
-          dto.buildingId,
-          dto.kind,
-          dto.scenarioType,
-        );
+        const category =
+          dto.kind === 'WEATHER'
+            ? null
+            : dto.categoryId
+              ? (await resolveCategory(tx, dto.buildingId, { categoryId: dto.categoryId }, false)).category
+              : dto.scenarioType === 'BASELINE'
+                ? await (tx as Db).predictedCategory.findFirst({ where: { buildingId: dto.buildingId, energyScenarioType: 'BASELINE' } })
+                : await ensureBaseline(tx, dto.buildingId);
+        const deleted = await this.deleteAll(tx, dto.buildingId, dto.kind, category);
         await (tx as Db).predictedDataset.create({
           data: {
             organizationId: building.organizationId,
             buildingId: dto.buildingId,
             kind: dto.kind,
-            scenarioType: dto.scenarioType ?? null,
+            scenarioType: category?.energyScenarioType ?? dto.scenarioType ?? null,
+            categoryId: category?.id ?? null,
             mode: 'DELETE',
             deletedCount: deleted,
             createdById: user.id,

@@ -246,6 +246,7 @@ export type ParameterWhereInput = {
   assetParameters?: Prisma.AssetParameterListRelationFilter
   latestValues?: Prisma.LatestValueListRelationFilter
   templateItems?: Prisma.ParameterTemplateItemListRelationFilter
+  predictedCategoryData?: Prisma.PredictedCategoryDataListRelationFilter
 }
 
 export type ParameterOrderByWithRelationInput = {
@@ -263,6 +264,7 @@ export type ParameterOrderByWithRelationInput = {
   assetParameters?: Prisma.AssetParameterOrderByRelationAggregateInput
   latestValues?: Prisma.LatestValueOrderByRelationAggregateInput
   templateItems?: Prisma.ParameterTemplateItemOrderByRelationAggregateInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataOrderByRelationAggregateInput
 }
 
 export type ParameterWhereUniqueInput = Prisma.AtLeast<{
@@ -283,6 +285,7 @@ export type ParameterWhereUniqueInput = Prisma.AtLeast<{
   assetParameters?: Prisma.AssetParameterListRelationFilter
   latestValues?: Prisma.LatestValueListRelationFilter
   templateItems?: Prisma.ParameterTemplateItemListRelationFilter
+  predictedCategoryData?: Prisma.PredictedCategoryDataListRelationFilter
 }, "id" | "seqNo" | "name">
 
 export type ParameterOrderByWithAggregationInput = {
@@ -330,6 +333,7 @@ export type ParameterCreateInput = {
   assetParameters?: Prisma.AssetParameterCreateNestedManyWithoutParameterInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutParameterInput
   templateItems?: Prisma.ParameterTemplateItemCreateNestedManyWithoutParameterInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataCreateNestedManyWithoutParameterInput
 }
 
 export type ParameterUncheckedCreateInput = {
@@ -347,6 +351,7 @@ export type ParameterUncheckedCreateInput = {
   assetParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutParameterInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutParameterInput
   templateItems?: Prisma.ParameterTemplateItemUncheckedCreateNestedManyWithoutParameterInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedCreateNestedManyWithoutParameterInput
 }
 
 export type ParameterUpdateInput = {
@@ -364,6 +369,7 @@ export type ParameterUpdateInput = {
   assetParameters?: Prisma.AssetParameterUpdateManyWithoutParameterNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutParameterNestedInput
   templateItems?: Prisma.ParameterTemplateItemUpdateManyWithoutParameterNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUpdateManyWithoutParameterNestedInput
 }
 
 export type ParameterUncheckedUpdateInput = {
@@ -381,6 +387,7 @@ export type ParameterUncheckedUpdateInput = {
   assetParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutParameterNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutParameterNestedInput
   templateItems?: Prisma.ParameterTemplateItemUncheckedUpdateManyWithoutParameterNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedUpdateManyWithoutParameterNestedInput
 }
 
 export type ParameterCreateManyInput = {
@@ -546,6 +553,20 @@ export type ParameterUpdateOneRequiredWithoutLatestValuesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ParameterUpdateToOneWithWhereWithoutLatestValuesInput, Prisma.ParameterUpdateWithoutLatestValuesInput>, Prisma.ParameterUncheckedUpdateWithoutLatestValuesInput>
 }
 
+export type ParameterCreateNestedOneWithoutPredictedCategoryDataInput = {
+  create?: Prisma.XOR<Prisma.ParameterCreateWithoutPredictedCategoryDataInput, Prisma.ParameterUncheckedCreateWithoutPredictedCategoryDataInput>
+  connectOrCreate?: Prisma.ParameterCreateOrConnectWithoutPredictedCategoryDataInput
+  connect?: Prisma.ParameterWhereUniqueInput
+}
+
+export type ParameterUpdateOneRequiredWithoutPredictedCategoryDataNestedInput = {
+  create?: Prisma.XOR<Prisma.ParameterCreateWithoutPredictedCategoryDataInput, Prisma.ParameterUncheckedCreateWithoutPredictedCategoryDataInput>
+  connectOrCreate?: Prisma.ParameterCreateOrConnectWithoutPredictedCategoryDataInput
+  upsert?: Prisma.ParameterUpsertWithoutPredictedCategoryDataInput
+  connect?: Prisma.ParameterWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ParameterUpdateToOneWithWhereWithoutPredictedCategoryDataInput, Prisma.ParameterUpdateWithoutPredictedCategoryDataInput>, Prisma.ParameterUncheckedUpdateWithoutPredictedCategoryDataInput>
+}
+
 export type ParameterCreateWithoutTemplateItemsInput = {
   id?: string
   seqNo: number
@@ -560,6 +581,7 @@ export type ParameterCreateWithoutTemplateItemsInput = {
   weatherReadings?: Prisma.WeatherReadingCreateNestedManyWithoutParameterInput
   assetParameters?: Prisma.AssetParameterCreateNestedManyWithoutParameterInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutParameterInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataCreateNestedManyWithoutParameterInput
 }
 
 export type ParameterUncheckedCreateWithoutTemplateItemsInput = {
@@ -576,6 +598,7 @@ export type ParameterUncheckedCreateWithoutTemplateItemsInput = {
   weatherReadings?: Prisma.WeatherReadingUncheckedCreateNestedManyWithoutParameterInput
   assetParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutParameterInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutParameterInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedCreateNestedManyWithoutParameterInput
 }
 
 export type ParameterCreateOrConnectWithoutTemplateItemsInput = {
@@ -608,6 +631,7 @@ export type ParameterUpdateWithoutTemplateItemsInput = {
   weatherReadings?: Prisma.WeatherReadingUpdateManyWithoutParameterNestedInput
   assetParameters?: Prisma.AssetParameterUpdateManyWithoutParameterNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutParameterNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUpdateManyWithoutParameterNestedInput
 }
 
 export type ParameterUncheckedUpdateWithoutTemplateItemsInput = {
@@ -624,6 +648,7 @@ export type ParameterUncheckedUpdateWithoutTemplateItemsInput = {
   weatherReadings?: Prisma.WeatherReadingUncheckedUpdateManyWithoutParameterNestedInput
   assetParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutParameterNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutParameterNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedUpdateManyWithoutParameterNestedInput
 }
 
 export type ParameterCreateWithoutPredictedDataInput = {
@@ -640,6 +665,7 @@ export type ParameterCreateWithoutPredictedDataInput = {
   assetParameters?: Prisma.AssetParameterCreateNestedManyWithoutParameterInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutParameterInput
   templateItems?: Prisma.ParameterTemplateItemCreateNestedManyWithoutParameterInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataCreateNestedManyWithoutParameterInput
 }
 
 export type ParameterUncheckedCreateWithoutPredictedDataInput = {
@@ -656,6 +682,7 @@ export type ParameterUncheckedCreateWithoutPredictedDataInput = {
   assetParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutParameterInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutParameterInput
   templateItems?: Prisma.ParameterTemplateItemUncheckedCreateNestedManyWithoutParameterInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedCreateNestedManyWithoutParameterInput
 }
 
 export type ParameterCreateOrConnectWithoutPredictedDataInput = {
@@ -688,6 +715,7 @@ export type ParameterUpdateWithoutPredictedDataInput = {
   assetParameters?: Prisma.AssetParameterUpdateManyWithoutParameterNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutParameterNestedInput
   templateItems?: Prisma.ParameterTemplateItemUpdateManyWithoutParameterNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUpdateManyWithoutParameterNestedInput
 }
 
 export type ParameterUncheckedUpdateWithoutPredictedDataInput = {
@@ -704,6 +732,7 @@ export type ParameterUncheckedUpdateWithoutPredictedDataInput = {
   assetParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutParameterNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutParameterNestedInput
   templateItems?: Prisma.ParameterTemplateItemUncheckedUpdateManyWithoutParameterNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedUpdateManyWithoutParameterNestedInput
 }
 
 export type ParameterCreateWithoutLiveDataInput = {
@@ -720,6 +749,7 @@ export type ParameterCreateWithoutLiveDataInput = {
   assetParameters?: Prisma.AssetParameterCreateNestedManyWithoutParameterInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutParameterInput
   templateItems?: Prisma.ParameterTemplateItemCreateNestedManyWithoutParameterInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataCreateNestedManyWithoutParameterInput
 }
 
 export type ParameterUncheckedCreateWithoutLiveDataInput = {
@@ -736,6 +766,7 @@ export type ParameterUncheckedCreateWithoutLiveDataInput = {
   assetParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutParameterInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutParameterInput
   templateItems?: Prisma.ParameterTemplateItemUncheckedCreateNestedManyWithoutParameterInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedCreateNestedManyWithoutParameterInput
 }
 
 export type ParameterCreateOrConnectWithoutLiveDataInput = {
@@ -768,6 +799,7 @@ export type ParameterUpdateWithoutLiveDataInput = {
   assetParameters?: Prisma.AssetParameterUpdateManyWithoutParameterNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutParameterNestedInput
   templateItems?: Prisma.ParameterTemplateItemUpdateManyWithoutParameterNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUpdateManyWithoutParameterNestedInput
 }
 
 export type ParameterUncheckedUpdateWithoutLiveDataInput = {
@@ -784,6 +816,7 @@ export type ParameterUncheckedUpdateWithoutLiveDataInput = {
   assetParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutParameterNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutParameterNestedInput
   templateItems?: Prisma.ParameterTemplateItemUncheckedUpdateManyWithoutParameterNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedUpdateManyWithoutParameterNestedInput
 }
 
 export type ParameterCreateWithoutWeatherReadingsInput = {
@@ -800,6 +833,7 @@ export type ParameterCreateWithoutWeatherReadingsInput = {
   assetParameters?: Prisma.AssetParameterCreateNestedManyWithoutParameterInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutParameterInput
   templateItems?: Prisma.ParameterTemplateItemCreateNestedManyWithoutParameterInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataCreateNestedManyWithoutParameterInput
 }
 
 export type ParameterUncheckedCreateWithoutWeatherReadingsInput = {
@@ -816,6 +850,7 @@ export type ParameterUncheckedCreateWithoutWeatherReadingsInput = {
   assetParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutParameterInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutParameterInput
   templateItems?: Prisma.ParameterTemplateItemUncheckedCreateNestedManyWithoutParameterInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedCreateNestedManyWithoutParameterInput
 }
 
 export type ParameterCreateOrConnectWithoutWeatherReadingsInput = {
@@ -848,6 +883,7 @@ export type ParameterUpdateWithoutWeatherReadingsInput = {
   assetParameters?: Prisma.AssetParameterUpdateManyWithoutParameterNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutParameterNestedInput
   templateItems?: Prisma.ParameterTemplateItemUpdateManyWithoutParameterNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUpdateManyWithoutParameterNestedInput
 }
 
 export type ParameterUncheckedUpdateWithoutWeatherReadingsInput = {
@@ -864,6 +900,7 @@ export type ParameterUncheckedUpdateWithoutWeatherReadingsInput = {
   assetParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutParameterNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutParameterNestedInput
   templateItems?: Prisma.ParameterTemplateItemUncheckedUpdateManyWithoutParameterNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedUpdateManyWithoutParameterNestedInput
 }
 
 export type ParameterCreateWithoutAssetParametersInput = {
@@ -880,6 +917,7 @@ export type ParameterCreateWithoutAssetParametersInput = {
   weatherReadings?: Prisma.WeatherReadingCreateNestedManyWithoutParameterInput
   latestValues?: Prisma.LatestValueCreateNestedManyWithoutParameterInput
   templateItems?: Prisma.ParameterTemplateItemCreateNestedManyWithoutParameterInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataCreateNestedManyWithoutParameterInput
 }
 
 export type ParameterUncheckedCreateWithoutAssetParametersInput = {
@@ -896,6 +934,7 @@ export type ParameterUncheckedCreateWithoutAssetParametersInput = {
   weatherReadings?: Prisma.WeatherReadingUncheckedCreateNestedManyWithoutParameterInput
   latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutParameterInput
   templateItems?: Prisma.ParameterTemplateItemUncheckedCreateNestedManyWithoutParameterInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedCreateNestedManyWithoutParameterInput
 }
 
 export type ParameterCreateOrConnectWithoutAssetParametersInput = {
@@ -928,6 +967,7 @@ export type ParameterUpdateWithoutAssetParametersInput = {
   weatherReadings?: Prisma.WeatherReadingUpdateManyWithoutParameterNestedInput
   latestValues?: Prisma.LatestValueUpdateManyWithoutParameterNestedInput
   templateItems?: Prisma.ParameterTemplateItemUpdateManyWithoutParameterNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUpdateManyWithoutParameterNestedInput
 }
 
 export type ParameterUncheckedUpdateWithoutAssetParametersInput = {
@@ -944,6 +984,7 @@ export type ParameterUncheckedUpdateWithoutAssetParametersInput = {
   weatherReadings?: Prisma.WeatherReadingUncheckedUpdateManyWithoutParameterNestedInput
   latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutParameterNestedInput
   templateItems?: Prisma.ParameterTemplateItemUncheckedUpdateManyWithoutParameterNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedUpdateManyWithoutParameterNestedInput
 }
 
 export type ParameterCreateWithoutLatestValuesInput = {
@@ -960,6 +1001,7 @@ export type ParameterCreateWithoutLatestValuesInput = {
   weatherReadings?: Prisma.WeatherReadingCreateNestedManyWithoutParameterInput
   assetParameters?: Prisma.AssetParameterCreateNestedManyWithoutParameterInput
   templateItems?: Prisma.ParameterTemplateItemCreateNestedManyWithoutParameterInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataCreateNestedManyWithoutParameterInput
 }
 
 export type ParameterUncheckedCreateWithoutLatestValuesInput = {
@@ -976,6 +1018,7 @@ export type ParameterUncheckedCreateWithoutLatestValuesInput = {
   weatherReadings?: Prisma.WeatherReadingUncheckedCreateNestedManyWithoutParameterInput
   assetParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutParameterInput
   templateItems?: Prisma.ParameterTemplateItemUncheckedCreateNestedManyWithoutParameterInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedCreateNestedManyWithoutParameterInput
 }
 
 export type ParameterCreateOrConnectWithoutLatestValuesInput = {
@@ -1008,6 +1051,7 @@ export type ParameterUpdateWithoutLatestValuesInput = {
   weatherReadings?: Prisma.WeatherReadingUpdateManyWithoutParameterNestedInput
   assetParameters?: Prisma.AssetParameterUpdateManyWithoutParameterNestedInput
   templateItems?: Prisma.ParameterTemplateItemUpdateManyWithoutParameterNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUpdateManyWithoutParameterNestedInput
 }
 
 export type ParameterUncheckedUpdateWithoutLatestValuesInput = {
@@ -1024,6 +1068,91 @@ export type ParameterUncheckedUpdateWithoutLatestValuesInput = {
   weatherReadings?: Prisma.WeatherReadingUncheckedUpdateManyWithoutParameterNestedInput
   assetParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutParameterNestedInput
   templateItems?: Prisma.ParameterTemplateItemUncheckedUpdateManyWithoutParameterNestedInput
+  predictedCategoryData?: Prisma.PredictedCategoryDataUncheckedUpdateManyWithoutParameterNestedInput
+}
+
+export type ParameterCreateWithoutPredictedCategoryDataInput = {
+  id?: string
+  seqNo: number
+  name: string
+  unit?: string | null
+  description?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  predictedData?: Prisma.PredictedDataCreateNestedManyWithoutParameterInput
+  liveData?: Prisma.LiveDataCreateNestedManyWithoutParameterInput
+  weatherReadings?: Prisma.WeatherReadingCreateNestedManyWithoutParameterInput
+  assetParameters?: Prisma.AssetParameterCreateNestedManyWithoutParameterInput
+  latestValues?: Prisma.LatestValueCreateNestedManyWithoutParameterInput
+  templateItems?: Prisma.ParameterTemplateItemCreateNestedManyWithoutParameterInput
+}
+
+export type ParameterUncheckedCreateWithoutPredictedCategoryDataInput = {
+  id?: string
+  seqNo: number
+  name: string
+  unit?: string | null
+  description?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  predictedData?: Prisma.PredictedDataUncheckedCreateNestedManyWithoutParameterInput
+  liveData?: Prisma.LiveDataUncheckedCreateNestedManyWithoutParameterInput
+  weatherReadings?: Prisma.WeatherReadingUncheckedCreateNestedManyWithoutParameterInput
+  assetParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutParameterInput
+  latestValues?: Prisma.LatestValueUncheckedCreateNestedManyWithoutParameterInput
+  templateItems?: Prisma.ParameterTemplateItemUncheckedCreateNestedManyWithoutParameterInput
+}
+
+export type ParameterCreateOrConnectWithoutPredictedCategoryDataInput = {
+  where: Prisma.ParameterWhereUniqueInput
+  create: Prisma.XOR<Prisma.ParameterCreateWithoutPredictedCategoryDataInput, Prisma.ParameterUncheckedCreateWithoutPredictedCategoryDataInput>
+}
+
+export type ParameterUpsertWithoutPredictedCategoryDataInput = {
+  update: Prisma.XOR<Prisma.ParameterUpdateWithoutPredictedCategoryDataInput, Prisma.ParameterUncheckedUpdateWithoutPredictedCategoryDataInput>
+  create: Prisma.XOR<Prisma.ParameterCreateWithoutPredictedCategoryDataInput, Prisma.ParameterUncheckedCreateWithoutPredictedCategoryDataInput>
+  where?: Prisma.ParameterWhereInput
+}
+
+export type ParameterUpdateToOneWithWhereWithoutPredictedCategoryDataInput = {
+  where?: Prisma.ParameterWhereInput
+  data: Prisma.XOR<Prisma.ParameterUpdateWithoutPredictedCategoryDataInput, Prisma.ParameterUncheckedUpdateWithoutPredictedCategoryDataInput>
+}
+
+export type ParameterUpdateWithoutPredictedCategoryDataInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  predictedData?: Prisma.PredictedDataUpdateManyWithoutParameterNestedInput
+  liveData?: Prisma.LiveDataUpdateManyWithoutParameterNestedInput
+  weatherReadings?: Prisma.WeatherReadingUpdateManyWithoutParameterNestedInput
+  assetParameters?: Prisma.AssetParameterUpdateManyWithoutParameterNestedInput
+  latestValues?: Prisma.LatestValueUpdateManyWithoutParameterNestedInput
+  templateItems?: Prisma.ParameterTemplateItemUpdateManyWithoutParameterNestedInput
+}
+
+export type ParameterUncheckedUpdateWithoutPredictedCategoryDataInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  predictedData?: Prisma.PredictedDataUncheckedUpdateManyWithoutParameterNestedInput
+  liveData?: Prisma.LiveDataUncheckedUpdateManyWithoutParameterNestedInput
+  weatherReadings?: Prisma.WeatherReadingUncheckedUpdateManyWithoutParameterNestedInput
+  assetParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutParameterNestedInput
+  latestValues?: Prisma.LatestValueUncheckedUpdateManyWithoutParameterNestedInput
+  templateItems?: Prisma.ParameterTemplateItemUncheckedUpdateManyWithoutParameterNestedInput
 }
 
 
@@ -1038,6 +1167,7 @@ export type ParameterCountOutputType = {
   assetParameters: number
   latestValues: number
   templateItems: number
+  predictedCategoryData: number
 }
 
 export type ParameterCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1047,6 +1177,7 @@ export type ParameterCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensi
   assetParameters?: boolean | ParameterCountOutputTypeCountAssetParametersArgs
   latestValues?: boolean | ParameterCountOutputTypeCountLatestValuesArgs
   templateItems?: boolean | ParameterCountOutputTypeCountTemplateItemsArgs
+  predictedCategoryData?: boolean | ParameterCountOutputTypeCountPredictedCategoryDataArgs
 }
 
 /**
@@ -1101,6 +1232,13 @@ export type ParameterCountOutputTypeCountTemplateItemsArgs<ExtArgs extends runti
   where?: Prisma.ParameterTemplateItemWhereInput
 }
 
+/**
+ * ParameterCountOutputType without action
+ */
+export type ParameterCountOutputTypeCountPredictedCategoryDataArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PredictedCategoryDataWhereInput
+}
+
 
 export type ParameterSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1117,6 +1255,7 @@ export type ParameterSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   assetParameters?: boolean | Prisma.Parameter$assetParametersArgs<ExtArgs>
   latestValues?: boolean | Prisma.Parameter$latestValuesArgs<ExtArgs>
   templateItems?: boolean | Prisma.Parameter$templateItemsArgs<ExtArgs>
+  predictedCategoryData?: boolean | Prisma.Parameter$predictedCategoryDataArgs<ExtArgs>
   _count?: boolean | Prisma.ParameterCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["parameter"]>
 
@@ -1161,6 +1300,7 @@ export type ParameterInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   assetParameters?: boolean | Prisma.Parameter$assetParametersArgs<ExtArgs>
   latestValues?: boolean | Prisma.Parameter$latestValuesArgs<ExtArgs>
   templateItems?: boolean | Prisma.Parameter$templateItemsArgs<ExtArgs>
+  predictedCategoryData?: boolean | Prisma.Parameter$predictedCategoryDataArgs<ExtArgs>
   _count?: boolean | Prisma.ParameterCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ParameterIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1175,6 +1315,7 @@ export type $ParameterPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     assetParameters: Prisma.$AssetParameterPayload<ExtArgs>[]
     latestValues: Prisma.$LatestValuePayload<ExtArgs>[]
     templateItems: Prisma.$ParameterTemplateItemPayload<ExtArgs>[]
+    predictedCategoryData: Prisma.$PredictedCategoryDataPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1585,6 +1726,7 @@ export interface Prisma__ParameterClient<T, Null = never, ExtArgs extends runtim
   assetParameters<T extends Prisma.Parameter$assetParametersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Parameter$assetParametersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetParameterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   latestValues<T extends Prisma.Parameter$latestValuesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Parameter$latestValuesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LatestValuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   templateItems<T extends Prisma.Parameter$templateItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Parameter$templateItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ParameterTemplateItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  predictedCategoryData<T extends Prisma.Parameter$predictedCategoryDataArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Parameter$predictedCategoryDataArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PredictedCategoryDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2156,6 +2298,30 @@ export type Parameter$templateItemsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.ParameterTemplateItemScalarFieldEnum | Prisma.ParameterTemplateItemScalarFieldEnum[]
+}
+
+/**
+ * Parameter.predictedCategoryData
+ */
+export type Parameter$predictedCategoryDataArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PredictedCategoryData
+   */
+  select?: Prisma.PredictedCategoryDataSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PredictedCategoryData
+   */
+  omit?: Prisma.PredictedCategoryDataOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PredictedCategoryDataInclude<ExtArgs> | null
+  where?: Prisma.PredictedCategoryDataWhereInput
+  orderBy?: Prisma.PredictedCategoryDataOrderByWithRelationInput | Prisma.PredictedCategoryDataOrderByWithRelationInput[]
+  cursor?: Prisma.PredictedCategoryDataWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PredictedCategoryDataScalarFieldEnum | Prisma.PredictedCategoryDataScalarFieldEnum[]
 }
 
 /**

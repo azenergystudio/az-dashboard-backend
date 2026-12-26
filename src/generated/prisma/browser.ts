@@ -272,3 +272,22 @@ export type AlertRule = Prisma.AlertRuleModel
  * One raised alert. ACTIVE -> ACKNOWLEDGED -> CLEARED (reading back to normal) -> CLOSED.
  */
 export type AlertEvent = Prisma.AlertEventModel
+/**
+ * Model PredictedCategory
+ * A named set of predicted (model) data for one building: "Baseline" (the calibrated
+ * model, stored in PredictedData and PROPOSED energy scenarios), "Reference" (old
+ * BASELINE energy scenarios) and any number of others (ECM1, ECM2 …) whose values are
+ * kept in PredictedCategoryData / CATEGORY energy scenarios, so Baseline is never changed.
+ */
+export type PredictedCategory = Prisma.PredictedCategoryModel
+/**
+ * Model PredictedCategoryData
+ * Predicted values of a non-Baseline category (same shape as PredictedData).
+ */
+export type PredictedCategoryData = Prisma.PredictedCategoryDataModel
+/**
+ * Model CustomTheme
+ * Full colour theme made on the Custom theme page (super admin). Organizations use it
+ * with theme = "custom:<id>". light / dark: { tokenName: "#rrggbb" }.
+ */
+export type CustomTheme = Prisma.CustomThemeModel

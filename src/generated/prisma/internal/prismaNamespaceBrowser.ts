@@ -98,7 +98,10 @@ export const ModelName = {
   PrivacyRequest: 'PrivacyRequest',
   UserBuilding: 'UserBuilding',
   AlertRule: 'AlertRule',
-  AlertEvent: 'AlertEvent'
+  AlertEvent: 'AlertEvent',
+  PredictedCategory: 'PredictedCategory',
+  PredictedCategoryData: 'PredictedCategoryData',
+  CustomTheme: 'CustomTheme'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -634,7 +637,8 @@ export const EnergyScenarioScalarFieldEnum = {
   endDate: 'endDate',
   isActive: 'isActive',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  categoryId: 'categoryId'
 } as const
 
 export type EnergyScenarioScalarFieldEnum = (typeof EnergyScenarioScalarFieldEnum)[keyof typeof EnergyScenarioScalarFieldEnum]
@@ -673,7 +677,8 @@ export const PredictedDatasetScalarFieldEnum = {
   toAt: 'toAt',
   summary: 'summary',
   createdById: 'createdById',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  categoryId: 'categoryId'
 } as const
 
 export type PredictedDatasetScalarFieldEnum = (typeof PredictedDatasetScalarFieldEnum)[keyof typeof PredictedDatasetScalarFieldEnum]
@@ -978,6 +983,54 @@ export const AlertEventScalarFieldEnum = {
 } as const
 
 export type AlertEventScalarFieldEnum = (typeof AlertEventScalarFieldEnum)[keyof typeof AlertEventScalarFieldEnum]
+
+
+export const PredictedCategoryScalarFieldEnum = {
+  id: 'id',
+  buildingId: 'buildingId',
+  name: 'name',
+  code: 'code',
+  description: 'description',
+  isBaseline: 'isBaseline',
+  energyScenarioType: 'energyScenarioType',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PredictedCategoryScalarFieldEnum = (typeof PredictedCategoryScalarFieldEnum)[keyof typeof PredictedCategoryScalarFieldEnum]
+
+
+export const PredictedCategoryDataScalarFieldEnum = {
+  id: 'id',
+  categoryId: 'categoryId',
+  buildingId: 'buildingId',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  deviceId: 'deviceId',
+  equipmentId: 'equipmentId',
+  parameterId: 'parameterId',
+  recordedAt: 'recordedAt',
+  value: 'value',
+  source: 'source',
+  createdAt: 'createdAt'
+} as const
+
+export type PredictedCategoryDataScalarFieldEnum = (typeof PredictedCategoryDataScalarFieldEnum)[keyof typeof PredictedCategoryDataScalarFieldEnum]
+
+
+export const CustomThemeScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  description: 'description',
+  light: 'light',
+  dark: 'dark',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CustomThemeScalarFieldEnum = (typeof CustomThemeScalarFieldEnum)[keyof typeof CustomThemeScalarFieldEnum]
 
 
 export const SortOrder = {

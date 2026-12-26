@@ -17,7 +17,7 @@ import { EnergyService } from './energy.service';
  *   kind     = LIVE | PREDICTED (asset readings)
  */
 
-export const REPORT_CATEGORIES = ['all', 'energy', 'weather', 'device', 'equipment', 'floor', 'room'] as const;
+export const REPORT_CATEGORIES = ['all', 'energy', 'weather', 'device', 'equipment', 'floor', 'room', 'lighting', 'sensors'] as const;
 export type ReportCategory = (typeof REPORT_CATEGORIES)[number];
 
 type Cell = string | number | null;
@@ -125,6 +125,18 @@ export class ReportsService {
       );
     }
 
+    // Lighting and sensors: only when the building has them.
+    if (category === 'all' || category === 'lighting' || category === 'floor' || category === 'room') {
+      const scope = category === 'floor' && itemId ? { floorId: itemId } : category === 'room' && itemId ? { id: itemId } : {};
+      const lighting = await this.lightingSection(buildingId, scope);
+      if (lighting) sections.push(lighting);
+    }
+    if (category === 'all' || category === 'sensors' || category === 'floor' || category === 'room') {
+      const scope = category === 'floor' && itemId ? { floorId: itemId } : category === 'room' && itemId ? { id: itemId } : {};
+      const sensors = await this.sensorSection(buildingId, scope);
+      if (sensors) sections.push(sensors);
+    }
+
     if (category === 'all')
       sections.push(
         await this.assetStats(buildingId, kind, from, to, {}, 'Full asset list – floors, rooms, devices and equipment'),
@@ -139,6 +151,98 @@ export class ReportsService {
       days,
       item,
       sections,
+    };
+  }
+
+  /** What a building has, so pages only offer reports / charts that have data. */
+  async availability(user: AuthenticatedUser, buildingId: string) {
+    if (!buildingId) throw new BadRequestException('buildingId is required.');
+    await this.tenancy.assertBuilding(user, buildingId);
+    const room = { floor: { buildingId } };
+    const [lighting, sensors, devices, equipment, live, predicted, scenarios, weather, water] = await Promise.all([
+      this.prisma.lightingInstallation.count({ where: { room } }),
+      this.prisma.sensor.count({ where: { room } }),
+      this.prisma.device.count({ where: { room } }),
+      this.prisma.equipment.count({ where: { room } }),
+      this.prisma.liveData.findFirst({ where: { buildingId }, select: { id: true } }),
+      this.prisma.predictedData.findFirst({ where: { buildingId }, select: { id: true } }),
+      this.prisma.energyScenario.count({ where: { buildingId } }),
+      this.prisma.weatherStation.count({ where: { buildingId } }),
+      this.prisma.$queryRaw<{ n: number }[]>`
+        SELECT COUNT(*)::int AS n FROM "AssetParameter" ap JOIN "Parameter" p ON p."id" = ap."parameterId"
+        LEFT JOIN "Device" d ON d."id" = ap."deviceId" LEFT JOIN "Equipment" e ON e."id" = ap."equipmentId"
+        LEFT JOIN "Room" r ON r."id" = COALESCE(d."roomId", e."roomId") LEFT JOIN "Floor" f ON f."id" = r."floorId"
+        WHERE f."buildingId" = ${buildingId} AND p."name" ~* 'water' AND (p."unit" ILIKE 'l' OR p."unit" ILIKE 'm3' OR p."unit" ILIKE 'm³')`,
+    ]);
+    const hasEnergy = scenarios > 0 || Boolean(predicted) || Boolean(live);
+    return {
+      lighting,
+      sensors,
+      devices,
+      equipment,
+      energy: hasEnergy,
+      water: (water[0]?.n ?? 0) > 0,
+      carbon: hasEnergy || (water[0]?.n ?? 0) > 0,
+      weather: weather > 0,
+    };
+  }
+
+  /** Light fittings per room: wattage × quantity, and W/m² where the room area is known. */
+  private async lightingSection(buildingId: string, roomScope: { id?: string; floorId?: string }): Promise<ReportSection | null> {
+    const rows = await this.prisma.lightingInstallation.findMany({
+      where: { room: { floor: { buildingId }, ...roomScope } },
+      select: {
+        quantity: true,
+        lighting: { select: { tag: true, name: true, wattage: true } },
+        room: { select: { roomNumber: true, name: true, area: true, floor: { select: { name: true } } } },
+      },
+      orderBy: [{ room: { floor: { floorNumber: 'asc' } } }, { room: { roomNumber: 'asc' } }],
+    });
+    if (!rows.length) return null;
+    const totalW = rows.reduce((s, r) => s + r.lighting.wattage * r.quantity, 0);
+    const byRoom = new Map<string, { w: number; area: number | null }>();
+    for (const r of rows) {
+      const key = `${r.room.floor.name}|${r.room.roomNumber}`;
+      const e = byRoom.get(key) ?? { w: 0, area: r.room.area ?? null };
+      e.w += r.lighting.wattage * r.quantity;
+      byRoom.set(key, e);
+    }
+    return {
+      key: 'lighting',
+      heading: 'Lighting – installed fittings',
+      note: `${rows.reduce((s, r) => s + r.quantity, 0)} fittings, ${r2(totalW / 1000, 2)} kW installed. W/m² uses the room area where it is set.`,
+      columns: ['Floor', 'Room', 'Fitting', 'Description', 'Wattage (W)', 'Quantity', 'Total (W)', 'Room W/m²'],
+      rows: rows.map((r) => {
+        const room = byRoom.get(`${r.room.floor.name}|${r.room.roomNumber}`)!;
+        return [
+          r.room.floor.name,
+          r.room.name && r.room.name !== r.room.roomNumber ? `${r.room.roomNumber} – ${r.room.name}` : r.room.roomNumber,
+          r.lighting.tag,
+          r.lighting.name,
+          r2(r.lighting.wattage, 1),
+          r.quantity,
+          r2(r.lighting.wattage * r.quantity, 1),
+          room.area ? r2(room.w / room.area, 2) : null,
+        ];
+      }),
+    };
+  }
+
+  /** Sensors (type, unit, location). */
+  private async sensorSection(buildingId: string, roomScope: { id?: string; floorId?: string }): Promise<ReportSection | null> {
+    const rows = await this.prisma.sensor.findMany({
+      where: { room: { floor: { buildingId }, ...roomScope } },
+      select: { tag: true, name: true, type: true, unit: true, room: { select: { roomNumber: true, name: true, floor: { select: { name: true } } } } },
+      orderBy: [{ room: { floor: { floorNumber: 'asc' } } }, { tag: 'asc' }],
+    });
+    if (!rows.length) return null;
+    const types = [...new Set(rows.map((r) => r.type))];
+    return {
+      key: 'sensors',
+      heading: 'Sensors',
+      note: `${rows.length} sensors · ${types.join(', ')}.`,
+      columns: ['Tag', 'Name', 'Type', 'Unit', 'Floor', 'Room'],
+      rows: rows.map((r) => [r.tag, r.name, r.type, r.unit, r.room.floor.name, r.room.name && r.room.name !== r.room.roomNumber ? `${r.room.roomNumber} – ${r.room.name}` : r.room.roomNumber]),
     };
   }
 
@@ -190,14 +294,14 @@ export class ReportsService {
       {
         key: 'energy',
         heading: bucket === 'hour' ? 'Energy by hour' : 'Energy by day',
-        note: 'Baseline and proposed come from the energy model; live is measured. Savings = proposed vs baseline; live vs model = live compared with proposed.',
-        columns: [bucket === 'hour' ? 'Hour' : 'Date', 'Baseline (kWh)', 'Proposed (kWh)', 'Live (kWh)', 'Savings (%)', 'Live vs model (%)'],
+        note: 'Reference and Baseline (calibrated model) come from the energy model; live is measured. Savings = Baseline vs Reference; live vs model = live compared with Baseline.',
+        columns: [bucket === 'hour' ? 'Hour' : 'Date', 'Reference (kWh)', 'Baseline (kWh)', 'Live (kWh)', 'Savings (%)', 'Live vs model (%)'],
         rows,
       },
       {
         key: 'end-uses',
         heading: 'Energy by end use (energy model)',
-        columns: ['End use', 'Baseline (kWh)', 'Proposed (kWh)', 'Savings (%)', 'Share of proposed (%)'],
+        columns: ['End use', 'Reference (kWh)', 'Baseline (kWh)', 'Savings (%)', 'Share of Baseline (%)'],
         rows: useRows,
       },
     ];
@@ -300,7 +404,7 @@ export class ReportsService {
     return {
       key: `assets-${heading}`,
       heading,
-      note: `${kind === 'LIVE' ? 'Live (measured)' : 'Predicted (energy model)'} readings in the period. Latest = last value before the end of the period.`,
+      note: `${kind === 'LIVE' ? 'Live (measured)' : 'Baseline (energy model)'} readings in the period. Latest = last value before the end of the period.`,
       columns: ['Floor', 'Room', 'Type', 'Tag', 'Name', 'Parameter', 'Unit', 'Average', 'Minimum', 'Maximum', 'Latest', 'Latest at', 'Readings'],
       rows: rows.map((r) => [
         r.floor,

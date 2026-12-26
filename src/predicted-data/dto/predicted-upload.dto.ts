@@ -61,10 +61,25 @@ export class PredictedUploadDto {
   @IsIn(PREDICTED_MODES as unknown as string[])
   mode!: (typeof PREDICTED_MODES)[number];
 
-  /** ENERGY only: BASELINE or PROPOSED. */
+  /** Legacy (ENERGY): BASELINE = "Reference" category, PROPOSED = "Baseline". Use categoryId / categoryName instead. */
   @IsOptional()
   @IsIn(['BASELINE', 'PROPOSED'])
   scenarioType?: 'BASELINE' | 'PROPOSED';
+
+  /** Predicted-data category: an existing category of the building … */
+  @IsOptional()
+  @IsString()
+  categoryId?: string;
+
+  /** … or a name (found by name, created when new), e.g. "ECM1". Neither = Baseline. */
+  @IsOptional()
+  @IsString()
+  categoryName?: string;
+
+  /** Description shown with this category's data (saved on the category). */
+  @IsOptional()
+  @IsString()
+  categoryDescription?: string;
 
   @IsOptional()
   @IsString()
@@ -118,4 +133,9 @@ export class PredictedDeleteDto {
   @IsOptional()
   @IsIn(['BASELINE', 'PROPOSED'])
   scenarioType?: 'BASELINE' | 'PROPOSED';
+
+  /** Delete only this category's data (default Baseline). */
+  @IsOptional()
+  @IsString()
+  categoryId?: string;
 }
