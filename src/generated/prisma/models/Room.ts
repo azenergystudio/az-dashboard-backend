@@ -299,6 +299,8 @@ export type RoomWhereInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingListRelationFilter
   lightingInstallations?: Prisma.LightingInstallationListRelationFilter
   sensors?: Prisma.SensorListRelationFilter
+  sensorRoomMappings?: Prisma.SensorRoomMappingListRelationFilter
+  lightingRoomMappings?: Prisma.LightingRoomMappingListRelationFilter
 }
 
 export type RoomOrderByWithRelationInput = {
@@ -322,6 +324,8 @@ export type RoomOrderByWithRelationInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingOrderByRelationAggregateInput
   lightingInstallations?: Prisma.LightingInstallationOrderByRelationAggregateInput
   sensors?: Prisma.SensorOrderByRelationAggregateInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingOrderByRelationAggregateInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingOrderByRelationAggregateInput
 }
 
 export type RoomWhereUniqueInput = Prisma.AtLeast<{
@@ -348,6 +352,8 @@ export type RoomWhereUniqueInput = Prisma.AtLeast<{
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingListRelationFilter
   lightingInstallations?: Prisma.LightingInstallationListRelationFilter
   sensors?: Prisma.SensorListRelationFilter
+  sensorRoomMappings?: Prisma.SensorRoomMappingListRelationFilter
+  lightingRoomMappings?: Prisma.LightingRoomMappingListRelationFilter
 }, "id" | "seqNo">
 
 export type RoomOrderByWithAggregationInput = {
@@ -410,6 +416,8 @@ export type RoomCreateInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingCreateNestedManyWithoutRoomInput
   lightingInstallations?: Prisma.LightingInstallationCreateNestedManyWithoutRoomInput
   sensors?: Prisma.SensorCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingCreateNestedManyWithoutRoomInput
 }
 
 export type RoomUncheckedCreateInput = {
@@ -432,6 +440,8 @@ export type RoomUncheckedCreateInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedCreateNestedManyWithoutRoomInput
   lightingInstallations?: Prisma.LightingInstallationUncheckedCreateNestedManyWithoutRoomInput
   sensors?: Prisma.SensorUncheckedCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedCreateNestedManyWithoutRoomInput
 }
 
 export type RoomUpdateInput = {
@@ -454,6 +464,8 @@ export type RoomUpdateInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUpdateManyWithoutRoomNestedInput
   lightingInstallations?: Prisma.LightingInstallationUpdateManyWithoutRoomNestedInput
   sensors?: Prisma.SensorUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomUncheckedUpdateInput = {
@@ -476,6 +488,8 @@ export type RoomUncheckedUpdateInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
   lightingInstallations?: Prisma.LightingInstallationUncheckedUpdateManyWithoutRoomNestedInput
   sensors?: Prisma.SensorUncheckedUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomCreateManyInput = {
@@ -736,6 +750,34 @@ export type RoomUpdateOneRequiredWithoutSensorsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.RoomUpdateToOneWithWhereWithoutSensorsInput, Prisma.RoomUpdateWithoutSensorsInput>, Prisma.RoomUncheckedUpdateWithoutSensorsInput>
 }
 
+export type RoomCreateNestedOneWithoutSensorRoomMappingsInput = {
+  create?: Prisma.XOR<Prisma.RoomCreateWithoutSensorRoomMappingsInput, Prisma.RoomUncheckedCreateWithoutSensorRoomMappingsInput>
+  connectOrCreate?: Prisma.RoomCreateOrConnectWithoutSensorRoomMappingsInput
+  connect?: Prisma.RoomWhereUniqueInput
+}
+
+export type RoomUpdateOneRequiredWithoutSensorRoomMappingsNestedInput = {
+  create?: Prisma.XOR<Prisma.RoomCreateWithoutSensorRoomMappingsInput, Prisma.RoomUncheckedCreateWithoutSensorRoomMappingsInput>
+  connectOrCreate?: Prisma.RoomCreateOrConnectWithoutSensorRoomMappingsInput
+  upsert?: Prisma.RoomUpsertWithoutSensorRoomMappingsInput
+  connect?: Prisma.RoomWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RoomUpdateToOneWithWhereWithoutSensorRoomMappingsInput, Prisma.RoomUpdateWithoutSensorRoomMappingsInput>, Prisma.RoomUncheckedUpdateWithoutSensorRoomMappingsInput>
+}
+
+export type RoomCreateNestedOneWithoutLightingRoomMappingsInput = {
+  create?: Prisma.XOR<Prisma.RoomCreateWithoutLightingRoomMappingsInput, Prisma.RoomUncheckedCreateWithoutLightingRoomMappingsInput>
+  connectOrCreate?: Prisma.RoomCreateOrConnectWithoutLightingRoomMappingsInput
+  connect?: Prisma.RoomWhereUniqueInput
+}
+
+export type RoomUpdateOneRequiredWithoutLightingRoomMappingsNestedInput = {
+  create?: Prisma.XOR<Prisma.RoomCreateWithoutLightingRoomMappingsInput, Prisma.RoomUncheckedCreateWithoutLightingRoomMappingsInput>
+  connectOrCreate?: Prisma.RoomCreateOrConnectWithoutLightingRoomMappingsInput
+  upsert?: Prisma.RoomUpsertWithoutLightingRoomMappingsInput
+  connect?: Prisma.RoomWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RoomUpdateToOneWithWhereWithoutLightingRoomMappingsInput, Prisma.RoomUpdateWithoutLightingRoomMappingsInput>, Prisma.RoomUncheckedUpdateWithoutLightingRoomMappingsInput>
+}
+
 export type RoomCreateWithoutFloorInput = {
   id?: string
   seqNo: number
@@ -755,6 +797,8 @@ export type RoomCreateWithoutFloorInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingCreateNestedManyWithoutRoomInput
   lightingInstallations?: Prisma.LightingInstallationCreateNestedManyWithoutRoomInput
   sensors?: Prisma.SensorCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingCreateNestedManyWithoutRoomInput
 }
 
 export type RoomUncheckedCreateWithoutFloorInput = {
@@ -776,6 +820,8 @@ export type RoomUncheckedCreateWithoutFloorInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedCreateNestedManyWithoutRoomInput
   lightingInstallations?: Prisma.LightingInstallationUncheckedCreateNestedManyWithoutRoomInput
   sensors?: Prisma.SensorUncheckedCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedCreateNestedManyWithoutRoomInput
 }
 
 export type RoomCreateOrConnectWithoutFloorInput = {
@@ -842,6 +888,8 @@ export type RoomCreateWithoutDevicesInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingCreateNestedManyWithoutRoomInput
   lightingInstallations?: Prisma.LightingInstallationCreateNestedManyWithoutRoomInput
   sensors?: Prisma.SensorCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingCreateNestedManyWithoutRoomInput
 }
 
 export type RoomUncheckedCreateWithoutDevicesInput = {
@@ -863,6 +911,8 @@ export type RoomUncheckedCreateWithoutDevicesInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedCreateNestedManyWithoutRoomInput
   lightingInstallations?: Prisma.LightingInstallationUncheckedCreateNestedManyWithoutRoomInput
   sensors?: Prisma.SensorUncheckedCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedCreateNestedManyWithoutRoomInput
 }
 
 export type RoomCreateOrConnectWithoutDevicesInput = {
@@ -900,6 +950,8 @@ export type RoomUpdateWithoutDevicesInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUpdateManyWithoutRoomNestedInput
   lightingInstallations?: Prisma.LightingInstallationUpdateManyWithoutRoomNestedInput
   sensors?: Prisma.SensorUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomUncheckedUpdateWithoutDevicesInput = {
@@ -921,6 +973,8 @@ export type RoomUncheckedUpdateWithoutDevicesInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
   lightingInstallations?: Prisma.LightingInstallationUncheckedUpdateManyWithoutRoomNestedInput
   sensors?: Prisma.SensorUncheckedUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomCreateWithoutDeviceRoomMappingsInput = {
@@ -942,6 +996,8 @@ export type RoomCreateWithoutDeviceRoomMappingsInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingCreateNestedManyWithoutRoomInput
   lightingInstallations?: Prisma.LightingInstallationCreateNestedManyWithoutRoomInput
   sensors?: Prisma.SensorCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingCreateNestedManyWithoutRoomInput
 }
 
 export type RoomUncheckedCreateWithoutDeviceRoomMappingsInput = {
@@ -963,6 +1019,8 @@ export type RoomUncheckedCreateWithoutDeviceRoomMappingsInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedCreateNestedManyWithoutRoomInput
   lightingInstallations?: Prisma.LightingInstallationUncheckedCreateNestedManyWithoutRoomInput
   sensors?: Prisma.SensorUncheckedCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedCreateNestedManyWithoutRoomInput
 }
 
 export type RoomCreateOrConnectWithoutDeviceRoomMappingsInput = {
@@ -1000,6 +1058,8 @@ export type RoomUpdateWithoutDeviceRoomMappingsInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUpdateManyWithoutRoomNestedInput
   lightingInstallations?: Prisma.LightingInstallationUpdateManyWithoutRoomNestedInput
   sensors?: Prisma.SensorUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomUncheckedUpdateWithoutDeviceRoomMappingsInput = {
@@ -1021,6 +1081,8 @@ export type RoomUncheckedUpdateWithoutDeviceRoomMappingsInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
   lightingInstallations?: Prisma.LightingInstallationUncheckedUpdateManyWithoutRoomNestedInput
   sensors?: Prisma.SensorUncheckedUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomCreateWithoutEquipmentInput = {
@@ -1042,6 +1104,8 @@ export type RoomCreateWithoutEquipmentInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingCreateNestedManyWithoutRoomInput
   lightingInstallations?: Prisma.LightingInstallationCreateNestedManyWithoutRoomInput
   sensors?: Prisma.SensorCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingCreateNestedManyWithoutRoomInput
 }
 
 export type RoomUncheckedCreateWithoutEquipmentInput = {
@@ -1063,6 +1127,8 @@ export type RoomUncheckedCreateWithoutEquipmentInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedCreateNestedManyWithoutRoomInput
   lightingInstallations?: Prisma.LightingInstallationUncheckedCreateNestedManyWithoutRoomInput
   sensors?: Prisma.SensorUncheckedCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedCreateNestedManyWithoutRoomInput
 }
 
 export type RoomCreateOrConnectWithoutEquipmentInput = {
@@ -1100,6 +1166,8 @@ export type RoomUpdateWithoutEquipmentInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUpdateManyWithoutRoomNestedInput
   lightingInstallations?: Prisma.LightingInstallationUpdateManyWithoutRoomNestedInput
   sensors?: Prisma.SensorUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomUncheckedUpdateWithoutEquipmentInput = {
@@ -1121,6 +1189,8 @@ export type RoomUncheckedUpdateWithoutEquipmentInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
   lightingInstallations?: Prisma.LightingInstallationUncheckedUpdateManyWithoutRoomNestedInput
   sensors?: Prisma.SensorUncheckedUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomCreateWithoutEquipmentRoomMappingsInput = {
@@ -1142,6 +1212,8 @@ export type RoomCreateWithoutEquipmentRoomMappingsInput = {
   deviceRoomMappings?: Prisma.DeviceRoomMappingCreateNestedManyWithoutRoomInput
   lightingInstallations?: Prisma.LightingInstallationCreateNestedManyWithoutRoomInput
   sensors?: Prisma.SensorCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingCreateNestedManyWithoutRoomInput
 }
 
 export type RoomUncheckedCreateWithoutEquipmentRoomMappingsInput = {
@@ -1163,6 +1235,8 @@ export type RoomUncheckedCreateWithoutEquipmentRoomMappingsInput = {
   deviceRoomMappings?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutRoomInput
   lightingInstallations?: Prisma.LightingInstallationUncheckedCreateNestedManyWithoutRoomInput
   sensors?: Prisma.SensorUncheckedCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedCreateNestedManyWithoutRoomInput
 }
 
 export type RoomCreateOrConnectWithoutEquipmentRoomMappingsInput = {
@@ -1200,6 +1274,8 @@ export type RoomUpdateWithoutEquipmentRoomMappingsInput = {
   deviceRoomMappings?: Prisma.DeviceRoomMappingUpdateManyWithoutRoomNestedInput
   lightingInstallations?: Prisma.LightingInstallationUpdateManyWithoutRoomNestedInput
   sensors?: Prisma.SensorUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomUncheckedUpdateWithoutEquipmentRoomMappingsInput = {
@@ -1221,6 +1297,8 @@ export type RoomUncheckedUpdateWithoutEquipmentRoomMappingsInput = {
   deviceRoomMappings?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
   lightingInstallations?: Prisma.LightingInstallationUncheckedUpdateManyWithoutRoomNestedInput
   sensors?: Prisma.SensorUncheckedUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomCreateWithoutLightingInstallationsInput = {
@@ -1242,6 +1320,8 @@ export type RoomCreateWithoutLightingInstallationsInput = {
   deviceRoomMappings?: Prisma.DeviceRoomMappingCreateNestedManyWithoutRoomInput
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingCreateNestedManyWithoutRoomInput
   sensors?: Prisma.SensorCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingCreateNestedManyWithoutRoomInput
 }
 
 export type RoomUncheckedCreateWithoutLightingInstallationsInput = {
@@ -1263,6 +1343,8 @@ export type RoomUncheckedCreateWithoutLightingInstallationsInput = {
   deviceRoomMappings?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutRoomInput
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedCreateNestedManyWithoutRoomInput
   sensors?: Prisma.SensorUncheckedCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedCreateNestedManyWithoutRoomInput
 }
 
 export type RoomCreateOrConnectWithoutLightingInstallationsInput = {
@@ -1300,6 +1382,8 @@ export type RoomUpdateWithoutLightingInstallationsInput = {
   deviceRoomMappings?: Prisma.DeviceRoomMappingUpdateManyWithoutRoomNestedInput
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUpdateManyWithoutRoomNestedInput
   sensors?: Prisma.SensorUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomUncheckedUpdateWithoutLightingInstallationsInput = {
@@ -1321,6 +1405,8 @@ export type RoomUncheckedUpdateWithoutLightingInstallationsInput = {
   deviceRoomMappings?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
   sensors?: Prisma.SensorUncheckedUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomCreateWithoutSensorsInput = {
@@ -1342,6 +1428,8 @@ export type RoomCreateWithoutSensorsInput = {
   deviceRoomMappings?: Prisma.DeviceRoomMappingCreateNestedManyWithoutRoomInput
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingCreateNestedManyWithoutRoomInput
   lightingInstallations?: Prisma.LightingInstallationCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingCreateNestedManyWithoutRoomInput
 }
 
 export type RoomUncheckedCreateWithoutSensorsInput = {
@@ -1363,6 +1451,8 @@ export type RoomUncheckedCreateWithoutSensorsInput = {
   deviceRoomMappings?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutRoomInput
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedCreateNestedManyWithoutRoomInput
   lightingInstallations?: Prisma.LightingInstallationUncheckedCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedCreateNestedManyWithoutRoomInput
 }
 
 export type RoomCreateOrConnectWithoutSensorsInput = {
@@ -1400,6 +1490,8 @@ export type RoomUpdateWithoutSensorsInput = {
   deviceRoomMappings?: Prisma.DeviceRoomMappingUpdateManyWithoutRoomNestedInput
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUpdateManyWithoutRoomNestedInput
   lightingInstallations?: Prisma.LightingInstallationUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomUncheckedUpdateWithoutSensorsInput = {
@@ -1421,6 +1513,224 @@ export type RoomUncheckedUpdateWithoutSensorsInput = {
   deviceRoomMappings?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
   lightingInstallations?: Prisma.LightingInstallationUncheckedUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
+}
+
+export type RoomCreateWithoutSensorRoomMappingsInput = {
+  id?: string
+  seqNo: number
+  modelId?: number | null
+  name: string
+  roomNumber: string
+  area?: number | null
+  polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  centerX?: number | null
+  centerY?: number | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  floor: Prisma.FloorCreateNestedOneWithoutRoomsInput
+  devices?: Prisma.DeviceCreateNestedManyWithoutRoomInput
+  equipment?: Prisma.EquipmentCreateNestedManyWithoutRoomInput
+  deviceRoomMappings?: Prisma.DeviceRoomMappingCreateNestedManyWithoutRoomInput
+  equipmentRoomMappings?: Prisma.EquipmentRoomMappingCreateNestedManyWithoutRoomInput
+  lightingInstallations?: Prisma.LightingInstallationCreateNestedManyWithoutRoomInput
+  sensors?: Prisma.SensorCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingCreateNestedManyWithoutRoomInput
+}
+
+export type RoomUncheckedCreateWithoutSensorRoomMappingsInput = {
+  id?: string
+  seqNo: number
+  modelId?: number | null
+  name: string
+  roomNumber: string
+  area?: number | null
+  polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  centerX?: number | null
+  centerY?: number | null
+  floorId: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutRoomInput
+  equipment?: Prisma.EquipmentUncheckedCreateNestedManyWithoutRoomInput
+  deviceRoomMappings?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutRoomInput
+  equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedCreateNestedManyWithoutRoomInput
+  lightingInstallations?: Prisma.LightingInstallationUncheckedCreateNestedManyWithoutRoomInput
+  sensors?: Prisma.SensorUncheckedCreateNestedManyWithoutRoomInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedCreateNestedManyWithoutRoomInput
+}
+
+export type RoomCreateOrConnectWithoutSensorRoomMappingsInput = {
+  where: Prisma.RoomWhereUniqueInput
+  create: Prisma.XOR<Prisma.RoomCreateWithoutSensorRoomMappingsInput, Prisma.RoomUncheckedCreateWithoutSensorRoomMappingsInput>
+}
+
+export type RoomUpsertWithoutSensorRoomMappingsInput = {
+  update: Prisma.XOR<Prisma.RoomUpdateWithoutSensorRoomMappingsInput, Prisma.RoomUncheckedUpdateWithoutSensorRoomMappingsInput>
+  create: Prisma.XOR<Prisma.RoomCreateWithoutSensorRoomMappingsInput, Prisma.RoomUncheckedCreateWithoutSensorRoomMappingsInput>
+  where?: Prisma.RoomWhereInput
+}
+
+export type RoomUpdateToOneWithWhereWithoutSensorRoomMappingsInput = {
+  where?: Prisma.RoomWhereInput
+  data: Prisma.XOR<Prisma.RoomUpdateWithoutSensorRoomMappingsInput, Prisma.RoomUncheckedUpdateWithoutSensorRoomMappingsInput>
+}
+
+export type RoomUpdateWithoutSensorRoomMappingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  floor?: Prisma.FloorUpdateOneRequiredWithoutRoomsNestedInput
+  devices?: Prisma.DeviceUpdateManyWithoutRoomNestedInput
+  equipment?: Prisma.EquipmentUpdateManyWithoutRoomNestedInput
+  deviceRoomMappings?: Prisma.DeviceRoomMappingUpdateManyWithoutRoomNestedInput
+  equipmentRoomMappings?: Prisma.EquipmentRoomMappingUpdateManyWithoutRoomNestedInput
+  lightingInstallations?: Prisma.LightingInstallationUpdateManyWithoutRoomNestedInput
+  sensors?: Prisma.SensorUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUpdateManyWithoutRoomNestedInput
+}
+
+export type RoomUncheckedUpdateWithoutSensorRoomMappingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  floorId?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  devices?: Prisma.DeviceUncheckedUpdateManyWithoutRoomNestedInput
+  equipment?: Prisma.EquipmentUncheckedUpdateManyWithoutRoomNestedInput
+  deviceRoomMappings?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
+  equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
+  lightingInstallations?: Prisma.LightingInstallationUncheckedUpdateManyWithoutRoomNestedInput
+  sensors?: Prisma.SensorUncheckedUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
+}
+
+export type RoomCreateWithoutLightingRoomMappingsInput = {
+  id?: string
+  seqNo: number
+  modelId?: number | null
+  name: string
+  roomNumber: string
+  area?: number | null
+  polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  centerX?: number | null
+  centerY?: number | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  floor: Prisma.FloorCreateNestedOneWithoutRoomsInput
+  devices?: Prisma.DeviceCreateNestedManyWithoutRoomInput
+  equipment?: Prisma.EquipmentCreateNestedManyWithoutRoomInput
+  deviceRoomMappings?: Prisma.DeviceRoomMappingCreateNestedManyWithoutRoomInput
+  equipmentRoomMappings?: Prisma.EquipmentRoomMappingCreateNestedManyWithoutRoomInput
+  lightingInstallations?: Prisma.LightingInstallationCreateNestedManyWithoutRoomInput
+  sensors?: Prisma.SensorCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingCreateNestedManyWithoutRoomInput
+}
+
+export type RoomUncheckedCreateWithoutLightingRoomMappingsInput = {
+  id?: string
+  seqNo: number
+  modelId?: number | null
+  name: string
+  roomNumber: string
+  area?: number | null
+  polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  centerX?: number | null
+  centerY?: number | null
+  floorId: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  devices?: Prisma.DeviceUncheckedCreateNestedManyWithoutRoomInput
+  equipment?: Prisma.EquipmentUncheckedCreateNestedManyWithoutRoomInput
+  deviceRoomMappings?: Prisma.DeviceRoomMappingUncheckedCreateNestedManyWithoutRoomInput
+  equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedCreateNestedManyWithoutRoomInput
+  lightingInstallations?: Prisma.LightingInstallationUncheckedCreateNestedManyWithoutRoomInput
+  sensors?: Prisma.SensorUncheckedCreateNestedManyWithoutRoomInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedCreateNestedManyWithoutRoomInput
+}
+
+export type RoomCreateOrConnectWithoutLightingRoomMappingsInput = {
+  where: Prisma.RoomWhereUniqueInput
+  create: Prisma.XOR<Prisma.RoomCreateWithoutLightingRoomMappingsInput, Prisma.RoomUncheckedCreateWithoutLightingRoomMappingsInput>
+}
+
+export type RoomUpsertWithoutLightingRoomMappingsInput = {
+  update: Prisma.XOR<Prisma.RoomUpdateWithoutLightingRoomMappingsInput, Prisma.RoomUncheckedUpdateWithoutLightingRoomMappingsInput>
+  create: Prisma.XOR<Prisma.RoomCreateWithoutLightingRoomMappingsInput, Prisma.RoomUncheckedCreateWithoutLightingRoomMappingsInput>
+  where?: Prisma.RoomWhereInput
+}
+
+export type RoomUpdateToOneWithWhereWithoutLightingRoomMappingsInput = {
+  where?: Prisma.RoomWhereInput
+  data: Prisma.XOR<Prisma.RoomUpdateWithoutLightingRoomMappingsInput, Prisma.RoomUncheckedUpdateWithoutLightingRoomMappingsInput>
+}
+
+export type RoomUpdateWithoutLightingRoomMappingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  floor?: Prisma.FloorUpdateOneRequiredWithoutRoomsNestedInput
+  devices?: Prisma.DeviceUpdateManyWithoutRoomNestedInput
+  equipment?: Prisma.EquipmentUpdateManyWithoutRoomNestedInput
+  deviceRoomMappings?: Prisma.DeviceRoomMappingUpdateManyWithoutRoomNestedInput
+  equipmentRoomMappings?: Prisma.EquipmentRoomMappingUpdateManyWithoutRoomNestedInput
+  lightingInstallations?: Prisma.LightingInstallationUpdateManyWithoutRoomNestedInput
+  sensors?: Prisma.SensorUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUpdateManyWithoutRoomNestedInput
+}
+
+export type RoomUncheckedUpdateWithoutLightingRoomMappingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  modelId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  roomNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  area?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  polygon?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  centerX?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  centerY?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  floorId?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  devices?: Prisma.DeviceUncheckedUpdateManyWithoutRoomNestedInput
+  equipment?: Prisma.EquipmentUncheckedUpdateManyWithoutRoomNestedInput
+  deviceRoomMappings?: Prisma.DeviceRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
+  equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
+  lightingInstallations?: Prisma.LightingInstallationUncheckedUpdateManyWithoutRoomNestedInput
+  sensors?: Prisma.SensorUncheckedUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomCreateManyFloorInput = {
@@ -1457,6 +1767,8 @@ export type RoomUpdateWithoutFloorInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUpdateManyWithoutRoomNestedInput
   lightingInstallations?: Prisma.LightingInstallationUpdateManyWithoutRoomNestedInput
   sensors?: Prisma.SensorUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomUncheckedUpdateWithoutFloorInput = {
@@ -1478,6 +1790,8 @@ export type RoomUncheckedUpdateWithoutFloorInput = {
   equipmentRoomMappings?: Prisma.EquipmentRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
   lightingInstallations?: Prisma.LightingInstallationUncheckedUpdateManyWithoutRoomNestedInput
   sensors?: Prisma.SensorUncheckedUpdateManyWithoutRoomNestedInput
+  sensorRoomMappings?: Prisma.SensorRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
+  lightingRoomMappings?: Prisma.LightingRoomMappingUncheckedUpdateManyWithoutRoomNestedInput
 }
 
 export type RoomUncheckedUpdateManyWithoutFloorInput = {
@@ -1507,6 +1821,8 @@ export type RoomCountOutputType = {
   equipmentRoomMappings: number
   lightingInstallations: number
   sensors: number
+  sensorRoomMappings: number
+  lightingRoomMappings: number
 }
 
 export type RoomCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1516,6 +1832,8 @@ export type RoomCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   equipmentRoomMappings?: boolean | RoomCountOutputTypeCountEquipmentRoomMappingsArgs
   lightingInstallations?: boolean | RoomCountOutputTypeCountLightingInstallationsArgs
   sensors?: boolean | RoomCountOutputTypeCountSensorsArgs
+  sensorRoomMappings?: boolean | RoomCountOutputTypeCountSensorRoomMappingsArgs
+  lightingRoomMappings?: boolean | RoomCountOutputTypeCountLightingRoomMappingsArgs
 }
 
 /**
@@ -1570,6 +1888,20 @@ export type RoomCountOutputTypeCountSensorsArgs<ExtArgs extends runtime.Types.Ex
   where?: Prisma.SensorWhereInput
 }
 
+/**
+ * RoomCountOutputType without action
+ */
+export type RoomCountOutputTypeCountSensorRoomMappingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SensorRoomMappingWhereInput
+}
+
+/**
+ * RoomCountOutputType without action
+ */
+export type RoomCountOutputTypeCountLightingRoomMappingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LightingRoomMappingWhereInput
+}
+
 
 export type RoomSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1592,6 +1924,8 @@ export type RoomSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   equipmentRoomMappings?: boolean | Prisma.Room$equipmentRoomMappingsArgs<ExtArgs>
   lightingInstallations?: boolean | Prisma.Room$lightingInstallationsArgs<ExtArgs>
   sensors?: boolean | Prisma.Room$sensorsArgs<ExtArgs>
+  sensorRoomMappings?: boolean | Prisma.Room$sensorRoomMappingsArgs<ExtArgs>
+  lightingRoomMappings?: boolean | Prisma.Room$lightingRoomMappingsArgs<ExtArgs>
   _count?: boolean | Prisma.RoomCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["room"]>
 
@@ -1654,6 +1988,8 @@ export type RoomInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   equipmentRoomMappings?: boolean | Prisma.Room$equipmentRoomMappingsArgs<ExtArgs>
   lightingInstallations?: boolean | Prisma.Room$lightingInstallationsArgs<ExtArgs>
   sensors?: boolean | Prisma.Room$sensorsArgs<ExtArgs>
+  sensorRoomMappings?: boolean | Prisma.Room$sensorRoomMappingsArgs<ExtArgs>
+  lightingRoomMappings?: boolean | Prisma.Room$lightingRoomMappingsArgs<ExtArgs>
   _count?: boolean | Prisma.RoomCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type RoomIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1673,6 +2009,8 @@ export type $RoomPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     equipmentRoomMappings: Prisma.$EquipmentRoomMappingPayload<ExtArgs>[]
     lightingInstallations: Prisma.$LightingInstallationPayload<ExtArgs>[]
     sensors: Prisma.$SensorPayload<ExtArgs>[]
+    sensorRoomMappings: Prisma.$SensorRoomMappingPayload<ExtArgs>[]
+    lightingRoomMappings: Prisma.$LightingRoomMappingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2092,6 +2430,8 @@ export interface Prisma__RoomClient<T, Null = never, ExtArgs extends runtime.Typ
   equipmentRoomMappings<T extends Prisma.Room$equipmentRoomMappingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$equipmentRoomMappingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EquipmentRoomMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lightingInstallations<T extends Prisma.Room$lightingInstallationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$lightingInstallationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LightingInstallationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sensors<T extends Prisma.Room$sensorsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$sensorsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SensorPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sensorRoomMappings<T extends Prisma.Room$sensorRoomMappingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$sensorRoomMappingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SensorRoomMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  lightingRoomMappings<T extends Prisma.Room$lightingRoomMappingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Room$lightingRoomMappingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LightingRoomMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2676,6 +3016,54 @@ export type Room$sensorsArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   distinct?: Prisma.SensorScalarFieldEnum | Prisma.SensorScalarFieldEnum[]
+}
+
+/**
+ * Room.sensorRoomMappings
+ */
+export type Room$sensorRoomMappingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SensorRoomMapping
+   */
+  select?: Prisma.SensorRoomMappingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SensorRoomMapping
+   */
+  omit?: Prisma.SensorRoomMappingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SensorRoomMappingInclude<ExtArgs> | null
+  where?: Prisma.SensorRoomMappingWhereInput
+  orderBy?: Prisma.SensorRoomMappingOrderByWithRelationInput | Prisma.SensorRoomMappingOrderByWithRelationInput[]
+  cursor?: Prisma.SensorRoomMappingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SensorRoomMappingScalarFieldEnum | Prisma.SensorRoomMappingScalarFieldEnum[]
+}
+
+/**
+ * Room.lightingRoomMappings
+ */
+export type Room$lightingRoomMappingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LightingRoomMapping
+   */
+  select?: Prisma.LightingRoomMappingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LightingRoomMapping
+   */
+  omit?: Prisma.LightingRoomMappingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LightingRoomMappingInclude<ExtArgs> | null
+  where?: Prisma.LightingRoomMappingWhereInput
+  orderBy?: Prisma.LightingRoomMappingOrderByWithRelationInput | Prisma.LightingRoomMappingOrderByWithRelationInput[]
+  cursor?: Prisma.LightingRoomMappingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LightingRoomMappingScalarFieldEnum | Prisma.LightingRoomMappingScalarFieldEnum[]
 }
 
 /**

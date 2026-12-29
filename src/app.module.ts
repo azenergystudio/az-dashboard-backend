@@ -1,3 +1,5 @@
+import { ResourceTypesModule } from './resource-types/resource-types.module';
+import { SchematicsModule } from './schematics/schematics.module';
 import { CustomThemesModule } from './custom-themes/custom-themes.module';
 import { PredictedCategoriesModule } from './predicted-categories/predicted-categories.module';
 import { Module } from '@nestjs/common';
@@ -53,6 +55,8 @@ import { LiveImportsModule } from './live-imports/live-imports.module';
 
 @Module({
   imports: [
+    ResourceTypesModule,
+    SchematicsModule,
     CustomThemesModule,
     PredictedCategoriesModule,
     ConfigModule.forRoot({

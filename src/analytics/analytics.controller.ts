@@ -51,14 +51,30 @@ export class AnalyticsController {
     return this.energy.compare(user, buildingId, query);
   }
 
+  /** GET /weather/series?buildingId&from&to&bucket=hour|day|week|month|year */
+  @Get('weather/series')
+  @Permissions(PermissionsList.DATA_READ)
+  weatherSeries(
+    @Query('buildingId') buildingId: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+    @Query('bucket') bucket?: string,
+  ) {
+    return this.energy.weatherSeries(user, buildingId, from, to, bucket);
+  }
+
   @Get('energy/summary')
   @Permissions(PermissionsList.DATA_READ)
   energySummary(
     @Query('buildingId') buildingId: string,
     @Query('period') period: string | undefined,
     @CurrentUser() user: AuthenticatedUser,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+    @Query('bucket') bucket?: string,
   ) {
-    return this.energy.summary(user, buildingId, period);
+    return this.energy.summary(user, buildingId, period, from, to, bucket);
   }
 
   /** GET /alerts?buildingId=…&warning=20&critical=40 */

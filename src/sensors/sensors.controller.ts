@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 
@@ -51,6 +52,23 @@ export class SensorsController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.sensorsService.update(id, dto, user);
+  }
+
+  /** Other rooms the sensor serves. */
+  @Get(':id/rooms')
+  @Permissions(PermissionsList.SENSORS_READ)
+  getRooms(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.sensorsService.getRooms(id, user);
+  }
+
+  @Put(':id/rooms')
+  @Permissions(PermissionsList.SENSORS_UPDATE)
+  setRooms(
+    @Param('id') id: string,
+    @Body() body: { roomIds?: string[] },
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.sensorsService.setRooms(id, Array.isArray(body?.roomIds) ? body.roomIds : [], user);
   }
 
   @Delete(':id')

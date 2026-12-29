@@ -249,6 +249,8 @@ export type SensorWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Sensor"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Sensor"> | Date | string
   room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
+  roomMappings?: Prisma.SensorRoomMappingListRelationFilter
+  assetParameters?: Prisma.AssetParameterListRelationFilter
 }
 
 export type SensorOrderByWithRelationInput = {
@@ -262,6 +264,8 @@ export type SensorOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   room?: Prisma.RoomOrderByWithRelationInput
+  roomMappings?: Prisma.SensorRoomMappingOrderByRelationAggregateInput
+  assetParameters?: Prisma.AssetParameterOrderByRelationAggregateInput
 }
 
 export type SensorWhereUniqueInput = Prisma.AtLeast<{
@@ -278,6 +282,8 @@ export type SensorWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Sensor"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Sensor"> | Date | string
   room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
+  roomMappings?: Prisma.SensorRoomMappingListRelationFilter
+  assetParameters?: Prisma.AssetParameterListRelationFilter
 }, "id" | "seqNo">
 
 export type SensorOrderByWithAggregationInput = {
@@ -322,6 +328,8 @@ export type SensorCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   room: Prisma.RoomCreateNestedOneWithoutSensorsInput
+  roomMappings?: Prisma.SensorRoomMappingCreateNestedManyWithoutSensorInput
+  assetParameters?: Prisma.AssetParameterCreateNestedManyWithoutSensorInput
 }
 
 export type SensorUncheckedCreateInput = {
@@ -334,6 +342,8 @@ export type SensorUncheckedCreateInput = {
   roomId: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  roomMappings?: Prisma.SensorRoomMappingUncheckedCreateNestedManyWithoutSensorInput
+  assetParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutSensorInput
 }
 
 export type SensorUpdateInput = {
@@ -346,6 +356,8 @@ export type SensorUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   room?: Prisma.RoomUpdateOneRequiredWithoutSensorsNestedInput
+  roomMappings?: Prisma.SensorRoomMappingUpdateManyWithoutSensorNestedInput
+  assetParameters?: Prisma.AssetParameterUpdateManyWithoutSensorNestedInput
 }
 
 export type SensorUncheckedUpdateInput = {
@@ -358,6 +370,8 @@ export type SensorUncheckedUpdateInput = {
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roomMappings?: Prisma.SensorRoomMappingUncheckedUpdateManyWithoutSensorNestedInput
+  assetParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutSensorNestedInput
 }
 
 export type SensorCreateManyInput = {
@@ -449,6 +463,16 @@ export type SensorSumOrderByAggregateInput = {
   seqNo?: Prisma.SortOrder
 }
 
+export type SensorScalarRelationFilter = {
+  is?: Prisma.SensorWhereInput
+  isNot?: Prisma.SensorWhereInput
+}
+
+export type SensorNullableScalarRelationFilter = {
+  is?: Prisma.SensorWhereInput | null
+  isNot?: Prisma.SensorWhereInput | null
+}
+
 export type SensorCreateNestedManyWithoutRoomInput = {
   create?: Prisma.XOR<Prisma.SensorCreateWithoutRoomInput, Prisma.SensorUncheckedCreateWithoutRoomInput> | Prisma.SensorCreateWithoutRoomInput[] | Prisma.SensorUncheckedCreateWithoutRoomInput[]
   connectOrCreate?: Prisma.SensorCreateOrConnectWithoutRoomInput | Prisma.SensorCreateOrConnectWithoutRoomInput[]
@@ -491,6 +515,36 @@ export type SensorUncheckedUpdateManyWithoutRoomNestedInput = {
   deleteMany?: Prisma.SensorScalarWhereInput | Prisma.SensorScalarWhereInput[]
 }
 
+export type SensorCreateNestedOneWithoutRoomMappingsInput = {
+  create?: Prisma.XOR<Prisma.SensorCreateWithoutRoomMappingsInput, Prisma.SensorUncheckedCreateWithoutRoomMappingsInput>
+  connectOrCreate?: Prisma.SensorCreateOrConnectWithoutRoomMappingsInput
+  connect?: Prisma.SensorWhereUniqueInput
+}
+
+export type SensorUpdateOneRequiredWithoutRoomMappingsNestedInput = {
+  create?: Prisma.XOR<Prisma.SensorCreateWithoutRoomMappingsInput, Prisma.SensorUncheckedCreateWithoutRoomMappingsInput>
+  connectOrCreate?: Prisma.SensorCreateOrConnectWithoutRoomMappingsInput
+  upsert?: Prisma.SensorUpsertWithoutRoomMappingsInput
+  connect?: Prisma.SensorWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SensorUpdateToOneWithWhereWithoutRoomMappingsInput, Prisma.SensorUpdateWithoutRoomMappingsInput>, Prisma.SensorUncheckedUpdateWithoutRoomMappingsInput>
+}
+
+export type SensorCreateNestedOneWithoutAssetParametersInput = {
+  create?: Prisma.XOR<Prisma.SensorCreateWithoutAssetParametersInput, Prisma.SensorUncheckedCreateWithoutAssetParametersInput>
+  connectOrCreate?: Prisma.SensorCreateOrConnectWithoutAssetParametersInput
+  connect?: Prisma.SensorWhereUniqueInput
+}
+
+export type SensorUpdateOneWithoutAssetParametersNestedInput = {
+  create?: Prisma.XOR<Prisma.SensorCreateWithoutAssetParametersInput, Prisma.SensorUncheckedCreateWithoutAssetParametersInput>
+  connectOrCreate?: Prisma.SensorCreateOrConnectWithoutAssetParametersInput
+  upsert?: Prisma.SensorUpsertWithoutAssetParametersInput
+  disconnect?: Prisma.SensorWhereInput | boolean
+  delete?: Prisma.SensorWhereInput | boolean
+  connect?: Prisma.SensorWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SensorUpdateToOneWithWhereWithoutAssetParametersInput, Prisma.SensorUpdateWithoutAssetParametersInput>, Prisma.SensorUncheckedUpdateWithoutAssetParametersInput>
+}
+
 export type SensorCreateWithoutRoomInput = {
   id?: string
   seqNo: number
@@ -500,6 +554,8 @@ export type SensorCreateWithoutRoomInput = {
   unit: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  roomMappings?: Prisma.SensorRoomMappingCreateNestedManyWithoutSensorInput
+  assetParameters?: Prisma.AssetParameterCreateNestedManyWithoutSensorInput
 }
 
 export type SensorUncheckedCreateWithoutRoomInput = {
@@ -511,6 +567,8 @@ export type SensorUncheckedCreateWithoutRoomInput = {
   unit: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  roomMappings?: Prisma.SensorRoomMappingUncheckedCreateNestedManyWithoutSensorInput
+  assetParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutSensorInput
 }
 
 export type SensorCreateOrConnectWithoutRoomInput = {
@@ -554,6 +612,142 @@ export type SensorScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Sensor"> | Date | string
 }
 
+export type SensorCreateWithoutRoomMappingsInput = {
+  id?: string
+  seqNo: number
+  name: string
+  tag: string
+  type: string
+  unit: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  room: Prisma.RoomCreateNestedOneWithoutSensorsInput
+  assetParameters?: Prisma.AssetParameterCreateNestedManyWithoutSensorInput
+}
+
+export type SensorUncheckedCreateWithoutRoomMappingsInput = {
+  id?: string
+  seqNo: number
+  name: string
+  tag: string
+  type: string
+  unit: string
+  roomId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assetParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutSensorInput
+}
+
+export type SensorCreateOrConnectWithoutRoomMappingsInput = {
+  where: Prisma.SensorWhereUniqueInput
+  create: Prisma.XOR<Prisma.SensorCreateWithoutRoomMappingsInput, Prisma.SensorUncheckedCreateWithoutRoomMappingsInput>
+}
+
+export type SensorUpsertWithoutRoomMappingsInput = {
+  update: Prisma.XOR<Prisma.SensorUpdateWithoutRoomMappingsInput, Prisma.SensorUncheckedUpdateWithoutRoomMappingsInput>
+  create: Prisma.XOR<Prisma.SensorCreateWithoutRoomMappingsInput, Prisma.SensorUncheckedCreateWithoutRoomMappingsInput>
+  where?: Prisma.SensorWhereInput
+}
+
+export type SensorUpdateToOneWithWhereWithoutRoomMappingsInput = {
+  where?: Prisma.SensorWhereInput
+  data: Prisma.XOR<Prisma.SensorUpdateWithoutRoomMappingsInput, Prisma.SensorUncheckedUpdateWithoutRoomMappingsInput>
+}
+
+export type SensorUpdateWithoutRoomMappingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  room?: Prisma.RoomUpdateOneRequiredWithoutSensorsNestedInput
+  assetParameters?: Prisma.AssetParameterUpdateManyWithoutSensorNestedInput
+}
+
+export type SensorUncheckedUpdateWithoutRoomMappingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assetParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutSensorNestedInput
+}
+
+export type SensorCreateWithoutAssetParametersInput = {
+  id?: string
+  seqNo: number
+  name: string
+  tag: string
+  type: string
+  unit: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  room: Prisma.RoomCreateNestedOneWithoutSensorsInput
+  roomMappings?: Prisma.SensorRoomMappingCreateNestedManyWithoutSensorInput
+}
+
+export type SensorUncheckedCreateWithoutAssetParametersInput = {
+  id?: string
+  seqNo: number
+  name: string
+  tag: string
+  type: string
+  unit: string
+  roomId: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roomMappings?: Prisma.SensorRoomMappingUncheckedCreateNestedManyWithoutSensorInput
+}
+
+export type SensorCreateOrConnectWithoutAssetParametersInput = {
+  where: Prisma.SensorWhereUniqueInput
+  create: Prisma.XOR<Prisma.SensorCreateWithoutAssetParametersInput, Prisma.SensorUncheckedCreateWithoutAssetParametersInput>
+}
+
+export type SensorUpsertWithoutAssetParametersInput = {
+  update: Prisma.XOR<Prisma.SensorUpdateWithoutAssetParametersInput, Prisma.SensorUncheckedUpdateWithoutAssetParametersInput>
+  create: Prisma.XOR<Prisma.SensorCreateWithoutAssetParametersInput, Prisma.SensorUncheckedCreateWithoutAssetParametersInput>
+  where?: Prisma.SensorWhereInput
+}
+
+export type SensorUpdateToOneWithWhereWithoutAssetParametersInput = {
+  where?: Prisma.SensorWhereInput
+  data: Prisma.XOR<Prisma.SensorUpdateWithoutAssetParametersInput, Prisma.SensorUncheckedUpdateWithoutAssetParametersInput>
+}
+
+export type SensorUpdateWithoutAssetParametersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  room?: Prisma.RoomUpdateOneRequiredWithoutSensorsNestedInput
+  roomMappings?: Prisma.SensorRoomMappingUpdateManyWithoutSensorNestedInput
+}
+
+export type SensorUncheckedUpdateWithoutAssetParametersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  tag?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  unit?: Prisma.StringFieldUpdateOperationsInput | string
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roomMappings?: Prisma.SensorRoomMappingUncheckedUpdateManyWithoutSensorNestedInput
+}
+
 export type SensorCreateManyRoomInput = {
   id?: string
   seqNo: number
@@ -574,6 +768,8 @@ export type SensorUpdateWithoutRoomInput = {
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roomMappings?: Prisma.SensorRoomMappingUpdateManyWithoutSensorNestedInput
+  assetParameters?: Prisma.AssetParameterUpdateManyWithoutSensorNestedInput
 }
 
 export type SensorUncheckedUpdateWithoutRoomInput = {
@@ -585,6 +781,8 @@ export type SensorUncheckedUpdateWithoutRoomInput = {
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roomMappings?: Prisma.SensorRoomMappingUncheckedUpdateManyWithoutSensorNestedInput
+  assetParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutSensorNestedInput
 }
 
 export type SensorUncheckedUpdateManyWithoutRoomInput = {
@@ -599,6 +797,44 @@ export type SensorUncheckedUpdateManyWithoutRoomInput = {
 }
 
 
+/**
+ * Count Type SensorCountOutputType
+ */
+
+export type SensorCountOutputType = {
+  roomMappings: number
+  assetParameters: number
+}
+
+export type SensorCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  roomMappings?: boolean | SensorCountOutputTypeCountRoomMappingsArgs
+  assetParameters?: boolean | SensorCountOutputTypeCountAssetParametersArgs
+}
+
+/**
+ * SensorCountOutputType without action
+ */
+export type SensorCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SensorCountOutputType
+   */
+  select?: Prisma.SensorCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * SensorCountOutputType without action
+ */
+export type SensorCountOutputTypeCountRoomMappingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SensorRoomMappingWhereInput
+}
+
+/**
+ * SensorCountOutputType without action
+ */
+export type SensorCountOutputTypeCountAssetParametersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssetParameterWhereInput
+}
+
 
 export type SensorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -611,6 +847,9 @@ export type SensorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   createdAt?: boolean
   updatedAt?: boolean
   room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
+  roomMappings?: boolean | Prisma.Sensor$roomMappingsArgs<ExtArgs>
+  assetParameters?: boolean | Prisma.Sensor$assetParametersArgs<ExtArgs>
+  _count?: boolean | Prisma.SensorCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sensor"]>
 
 export type SensorSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -654,6 +893,9 @@ export type SensorSelectScalar = {
 export type SensorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "name" | "tag" | "type" | "unit" | "roomId" | "createdAt" | "updatedAt", ExtArgs["result"]["sensor"]>
 export type SensorInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
+  roomMappings?: boolean | Prisma.Sensor$roomMappingsArgs<ExtArgs>
+  assetParameters?: boolean | Prisma.Sensor$assetParametersArgs<ExtArgs>
+  _count?: boolean | Prisma.SensorCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SensorIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
@@ -666,6 +908,8 @@ export type $SensorPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   name: "Sensor"
   objects: {
     room: Prisma.$RoomPayload<ExtArgs>
+    roomMappings: Prisma.$SensorRoomMappingPayload<ExtArgs>[]
+    assetParameters: Prisma.$AssetParameterPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1072,6 +1316,8 @@ readonly fields: SensorFieldRefs;
 export interface Prisma__SensorClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   room<T extends Prisma.RoomDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoomDefaultArgs<ExtArgs>>): Prisma.Prisma__RoomClient<runtime.Types.Result.GetResult<Prisma.$RoomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  roomMappings<T extends Prisma.Sensor$roomMappingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Sensor$roomMappingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SensorRoomMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assetParameters<T extends Prisma.Sensor$assetParametersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Sensor$assetParametersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetParameterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1508,6 +1754,54 @@ export type SensorDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Limit how many Sensors to delete.
    */
   limit?: number
+}
+
+/**
+ * Sensor.roomMappings
+ */
+export type Sensor$roomMappingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SensorRoomMapping
+   */
+  select?: Prisma.SensorRoomMappingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SensorRoomMapping
+   */
+  omit?: Prisma.SensorRoomMappingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SensorRoomMappingInclude<ExtArgs> | null
+  where?: Prisma.SensorRoomMappingWhereInput
+  orderBy?: Prisma.SensorRoomMappingOrderByWithRelationInput | Prisma.SensorRoomMappingOrderByWithRelationInput[]
+  cursor?: Prisma.SensorRoomMappingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SensorRoomMappingScalarFieldEnum | Prisma.SensorRoomMappingScalarFieldEnum[]
+}
+
+/**
+ * Sensor.assetParameters
+ */
+export type Sensor$assetParametersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetParameter
+   */
+  select?: Prisma.AssetParameterSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetParameter
+   */
+  omit?: Prisma.AssetParameterOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetParameterInclude<ExtArgs> | null
+  where?: Prisma.AssetParameterWhereInput
+  orderBy?: Prisma.AssetParameterOrderByWithRelationInput | Prisma.AssetParameterOrderByWithRelationInput[]
+  cursor?: Prisma.AssetParameterWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssetParameterScalarFieldEnum | Prisma.AssetParameterScalarFieldEnum[]
 }
 
 /**

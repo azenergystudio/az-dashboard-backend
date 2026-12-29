@@ -30,7 +30,7 @@ read -rp "Load the sample villa data for testing? [Y/n]: " SAMPLE
 
 echo "-- 1/7 Swap (the free VM has only 1 GB memory; builds need more)"
 if ! swapon --show | grep -q /swapfile; then
-  sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+  sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
   grep -q /swapfile /etc/fstab || echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
 fi
 
@@ -104,7 +104,7 @@ npm ci
 npx prisma generate
 npx prisma migrate deploy
 SUPER_ADMIN_EMAIL="$SA_EMAIL" SUPER_ADMIN_PASSWORD="$SA_PASS" SEED_SAMPLE_DATA="$SEED_SAMPLE" npx prisma db seed
-npm run build
+NODE_OPTIONS=--max-old-space-size=3072 npm run build
 
 sudo tee /etc/systemd/system/azdash-backend.service >/dev/null <<EOF
 [Unit]
@@ -131,7 +131,7 @@ echo "-- 6/7 Frontend"
 cd "$APP/frontend"
 echo "VITE_API_BASE_URL=https://$DOMAIN/api" > .env.production.local
 npm ci
-NODE_OPTIONS=--max-old-space-size=1536 npm run build
+NODE_OPTIONS=--max-old-space-size=3072 npm run build
 chmod -R o+rX "$APP/frontend/dist"
 
 echo "-- 7/7 Web server with HTTPS"

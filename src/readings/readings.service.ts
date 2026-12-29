@@ -84,6 +84,22 @@ export class ReadingsService {
     entityId: string,
     buildingId: string,
   ) {
+    const kind = String(entityType);
+    if (kind === 'SENSOR' || kind === 'LIGHTING') {
+      const rows: { id: string }[] =
+        kind === 'SENSOR'
+          ? await this.prisma.$queryRaw<{ id: string }[]>`
+              SELECT s."id" FROM "Sensor" s JOIN "Room" r ON r."id" = s."roomId" JOIN "Floor" f ON f."id" = r."floorId"
+              WHERE s."id" = ${entityId} AND f."buildingId" = ${buildingId}`
+          : await this.prisma.$queryRaw<{ id: string }[]>`
+              SELECT li."id" FROM "LightingInstallation" li JOIN "Room" r ON r."id" = li."roomId" JOIN "Floor" f ON f."id" = r."floorId"
+              WHERE li."id" = ${entityId} AND f."buildingId" = ${buildingId}`;
+      if (!rows.length)
+        throw new BadRequestException(
+          `${kind === 'SENSOR' ? 'Sensor' : 'Lighting'} ${entityId} does not belong to the selected building.`,
+        );
+      return;
+    }
     if (entityType === AssetKind.DEVICE) {
       const device = await this.prisma.device.findFirst({
         where: {

@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   Query,
+  Put,
 } from '@nestjs/common';
 import { LightingInstallationsService } from './lighting-installations.service';
 import { CreateLightingInstallationDto } from './dto/create-lighting-installation.dto';
@@ -55,6 +56,23 @@ export class LightingInstallationsController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.lightingInstallationsService.update(id, dto, user);
+  }
+
+  /** Other rooms this lighting serves. */
+  @Get(':id/rooms')
+  @Permissions(PermissionsList.LIGHTING_INSTALLATIONS_READ)
+  getRooms(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.lightingInstallationsService.getRooms(id, user);
+  }
+
+  @Put(':id/rooms')
+  @Permissions(PermissionsList.LIGHTING_INSTALLATIONS_UPDATE)
+  setRooms(
+    @Param('id') id: string,
+    @Body() body: { roomIds?: string[] },
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.lightingInstallationsService.setRooms(id, Array.isArray(body?.roomIds) ? body.roomIds : [], user);
   }
 
   @Delete(':id')

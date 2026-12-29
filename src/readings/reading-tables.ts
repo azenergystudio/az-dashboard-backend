@@ -34,7 +34,9 @@ export const ALL_READINGS = Prisma.raw(`(
 /** Rows ready for createMany on either table. */
 export type ReadingRow = {
   buildingId: string;
-  entityType: 'DEVICE' | 'EQUIPMENT';
+  entityType: 'DEVICE' | 'EQUIPMENT' | 'SENSOR' | 'LIGHTING';
+  /** Needed for sensors / lighting (they have no deviceId / equipmentId). */
+  entityId?: string | null;
   deviceId: string | null;
   equipmentId: string | null;
   parameterId: string;
@@ -52,7 +54,7 @@ export async function insertReadings(db: any, rows: ReadingRow[]) {
   const shape = (row: ReadingRow, withQuality: boolean) => ({
     buildingId: row.buildingId,
     entityType: row.entityType,
-    entityId: (row.deviceId ?? row.equipmentId)!,
+    entityId: (row.entityId ?? row.deviceId ?? row.equipmentId)!,
     deviceId: row.deviceId,
     equipmentId: row.equipmentId,
     parameterId: row.parameterId,

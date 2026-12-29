@@ -20,6 +20,8 @@ const equipmentInclude = {
   connectedRooms: {
     select: { room: { select: { id: true, name: true, roomNumber: true } } },
   },
+  // Meters attached to the equipment (exported as equipment_meters).
+  devices: { select: { device: { select: { id: true, tag: true } } } },
 } as const;
 
 @Injectable()

@@ -416,6 +416,9 @@ export const ModelName = {
   Lighting: 'Lighting',
   LightingInstallation: 'LightingInstallation',
   Sensor: 'Sensor',
+  SensorRoomMapping: 'SensorRoomMapping',
+  LightingRoomMapping: 'LightingRoomMapping',
+  Schematic: 'Schematic',
   Parameter: 'Parameter',
   ParameterTemplate: 'ParameterTemplate',
   ParameterTemplateItem: 'ParameterTemplateItem',
@@ -447,7 +450,8 @@ export const ModelName = {
   AlertEvent: 'AlertEvent',
   PredictedCategory: 'PredictedCategory',
   PredictedCategoryData: 'PredictedCategoryData',
-  CustomTheme: 'CustomTheme'
+  CustomTheme: 'CustomTheme',
+  ResourceType: 'ResourceType'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -463,7 +467,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "role" | "permission" | "rolePermission" | "user" | "userPermission" | "building" | "floor" | "room" | "deviceType" | "device" | "deviceRoomMapping" | "equipmentType" | "equipment" | "equipmentDevice" | "equipmentRoomMapping" | "lighting" | "lightingInstallation" | "sensor" | "parameter" | "parameterTemplate" | "parameterTemplateItem" | "auditLog" | "userSession" | "deployment" | "platformConfiguration" | "predictedData" | "liveData" | "weatherStation" | "weatherReading" | "energyEndUse" | "energyScenario" | "energyScenarioResult" | "predictedDataset" | "assetParameter" | "latestValue" | "ingestionKey" | "emissionFactor" | "utilityTariff" | "utilityBill" | "calibrationResult" | "benchmark" | "liveImportBatch" | "liveImportConflict" | "privacyRequest" | "userBuilding" | "alertRule" | "alertEvent" | "predictedCategory" | "predictedCategoryData" | "customTheme"
+    modelProps: "organization" | "role" | "permission" | "rolePermission" | "user" | "userPermission" | "building" | "floor" | "room" | "deviceType" | "device" | "deviceRoomMapping" | "equipmentType" | "equipment" | "equipmentDevice" | "equipmentRoomMapping" | "lighting" | "lightingInstallation" | "sensor" | "sensorRoomMapping" | "lightingRoomMapping" | "schematic" | "parameter" | "parameterTemplate" | "parameterTemplateItem" | "auditLog" | "userSession" | "deployment" | "platformConfiguration" | "predictedData" | "liveData" | "weatherStation" | "weatherReading" | "energyEndUse" | "energyScenario" | "energyScenarioResult" | "predictedDataset" | "assetParameter" | "latestValue" | "ingestionKey" | "emissionFactor" | "utilityTariff" | "utilityBill" | "calibrationResult" | "benchmark" | "liveImportBatch" | "liveImportConflict" | "privacyRequest" | "userBuilding" | "alertRule" | "alertEvent" | "predictedCategory" | "predictedCategoryData" | "customTheme" | "resourceType"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1870,6 +1874,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.SensorCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.SensorCountAggregateOutputType> | number
+        }
+      }
+    }
+    SensorRoomMapping: {
+      payload: Prisma.$SensorRoomMappingPayload<ExtArgs>
+      fields: Prisma.SensorRoomMappingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SensorRoomMappingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SensorRoomMappingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SensorRoomMappingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SensorRoomMappingPayload>
+        }
+        findFirst: {
+          args: Prisma.SensorRoomMappingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SensorRoomMappingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SensorRoomMappingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SensorRoomMappingPayload>
+        }
+        findMany: {
+          args: Prisma.SensorRoomMappingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SensorRoomMappingPayload>[]
+        }
+        create: {
+          args: Prisma.SensorRoomMappingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SensorRoomMappingPayload>
+        }
+        createMany: {
+          args: Prisma.SensorRoomMappingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SensorRoomMappingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SensorRoomMappingPayload>[]
+        }
+        delete: {
+          args: Prisma.SensorRoomMappingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SensorRoomMappingPayload>
+        }
+        update: {
+          args: Prisma.SensorRoomMappingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SensorRoomMappingPayload>
+        }
+        deleteMany: {
+          args: Prisma.SensorRoomMappingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SensorRoomMappingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SensorRoomMappingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SensorRoomMappingPayload>[]
+        }
+        upsert: {
+          args: Prisma.SensorRoomMappingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SensorRoomMappingPayload>
+        }
+        aggregate: {
+          args: Prisma.SensorRoomMappingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSensorRoomMapping>
+        }
+        groupBy: {
+          args: Prisma.SensorRoomMappingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SensorRoomMappingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SensorRoomMappingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SensorRoomMappingCountAggregateOutputType> | number
+        }
+      }
+    }
+    LightingRoomMapping: {
+      payload: Prisma.$LightingRoomMappingPayload<ExtArgs>
+      fields: Prisma.LightingRoomMappingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LightingRoomMappingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LightingRoomMappingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LightingRoomMappingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LightingRoomMappingPayload>
+        }
+        findFirst: {
+          args: Prisma.LightingRoomMappingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LightingRoomMappingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LightingRoomMappingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LightingRoomMappingPayload>
+        }
+        findMany: {
+          args: Prisma.LightingRoomMappingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LightingRoomMappingPayload>[]
+        }
+        create: {
+          args: Prisma.LightingRoomMappingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LightingRoomMappingPayload>
+        }
+        createMany: {
+          args: Prisma.LightingRoomMappingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LightingRoomMappingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LightingRoomMappingPayload>[]
+        }
+        delete: {
+          args: Prisma.LightingRoomMappingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LightingRoomMappingPayload>
+        }
+        update: {
+          args: Prisma.LightingRoomMappingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LightingRoomMappingPayload>
+        }
+        deleteMany: {
+          args: Prisma.LightingRoomMappingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LightingRoomMappingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LightingRoomMappingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LightingRoomMappingPayload>[]
+        }
+        upsert: {
+          args: Prisma.LightingRoomMappingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LightingRoomMappingPayload>
+        }
+        aggregate: {
+          args: Prisma.LightingRoomMappingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLightingRoomMapping>
+        }
+        groupBy: {
+          args: Prisma.LightingRoomMappingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LightingRoomMappingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LightingRoomMappingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LightingRoomMappingCountAggregateOutputType> | number
+        }
+      }
+    }
+    Schematic: {
+      payload: Prisma.$SchematicPayload<ExtArgs>
+      fields: Prisma.SchematicFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SchematicFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchematicPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SchematicFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchematicPayload>
+        }
+        findFirst: {
+          args: Prisma.SchematicFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchematicPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SchematicFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchematicPayload>
+        }
+        findMany: {
+          args: Prisma.SchematicFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchematicPayload>[]
+        }
+        create: {
+          args: Prisma.SchematicCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchematicPayload>
+        }
+        createMany: {
+          args: Prisma.SchematicCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SchematicCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchematicPayload>[]
+        }
+        delete: {
+          args: Prisma.SchematicDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchematicPayload>
+        }
+        update: {
+          args: Prisma.SchematicUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchematicPayload>
+        }
+        deleteMany: {
+          args: Prisma.SchematicDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SchematicUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SchematicUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchematicPayload>[]
+        }
+        upsert: {
+          args: Prisma.SchematicUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SchematicPayload>
+        }
+        aggregate: {
+          args: Prisma.SchematicAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSchematic>
+        }
+        groupBy: {
+          args: Prisma.SchematicGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SchematicGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SchematicCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SchematicCountAggregateOutputType> | number
         }
       }
     }
@@ -4241,6 +4467,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ResourceType: {
+      payload: Prisma.$ResourceTypePayload<ExtArgs>
+      fields: Prisma.ResourceTypeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ResourceTypeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResourceTypePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ResourceTypeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResourceTypePayload>
+        }
+        findFirst: {
+          args: Prisma.ResourceTypeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResourceTypePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ResourceTypeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResourceTypePayload>
+        }
+        findMany: {
+          args: Prisma.ResourceTypeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResourceTypePayload>[]
+        }
+        create: {
+          args: Prisma.ResourceTypeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResourceTypePayload>
+        }
+        createMany: {
+          args: Prisma.ResourceTypeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ResourceTypeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResourceTypePayload>[]
+        }
+        delete: {
+          args: Prisma.ResourceTypeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResourceTypePayload>
+        }
+        update: {
+          args: Prisma.ResourceTypeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResourceTypePayload>
+        }
+        deleteMany: {
+          args: Prisma.ResourceTypeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ResourceTypeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ResourceTypeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResourceTypePayload>[]
+        }
+        upsert: {
+          args: Prisma.ResourceTypeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResourceTypePayload>
+        }
+        aggregate: {
+          args: Prisma.ResourceTypeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateResourceType>
+        }
+        groupBy: {
+          args: Prisma.ResourceTypeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ResourceTypeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ResourceTypeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ResourceTypeCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4562,6 +4862,8 @@ export const LightingInstallationScalarFieldEnum = {
   seqNo: 'seqNo',
   lightingId: 'lightingId',
   roomId: 'roomId',
+  tag: 'tag',
+  name: 'name',
   quantity: 'quantity',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -4583,6 +4885,42 @@ export const SensorScalarFieldEnum = {
 } as const
 
 export type SensorScalarFieldEnum = (typeof SensorScalarFieldEnum)[keyof typeof SensorScalarFieldEnum]
+
+
+export const SensorRoomMappingScalarFieldEnum = {
+  id: 'id',
+  sensorId: 'sensorId',
+  roomId: 'roomId',
+  createdAt: 'createdAt'
+} as const
+
+export type SensorRoomMappingScalarFieldEnum = (typeof SensorRoomMappingScalarFieldEnum)[keyof typeof SensorRoomMappingScalarFieldEnum]
+
+
+export const LightingRoomMappingScalarFieldEnum = {
+  id: 'id',
+  lightingInstallationId: 'lightingInstallationId',
+  roomId: 'roomId',
+  createdAt: 'createdAt'
+} as const
+
+export type LightingRoomMappingScalarFieldEnum = (typeof LightingRoomMappingScalarFieldEnum)[keyof typeof LightingRoomMappingScalarFieldEnum]
+
+
+export const SchematicScalarFieldEnum = {
+  id: 'id',
+  buildingId: 'buildingId',
+  floorId: 'floorId',
+  name: 'name',
+  image: 'image',
+  width: 'width',
+  height: 'height',
+  shapes: 'shapes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SchematicScalarFieldEnum = (typeof SchematicScalarFieldEnum)[keyof typeof SchematicScalarFieldEnum]
 
 
 export const ParameterScalarFieldEnum = {
@@ -4850,6 +5188,8 @@ export const AssetParameterScalarFieldEnum = {
   entityType: 'entityType',
   deviceId: 'deviceId',
   equipmentId: 'equipmentId',
+  sensorId: 'sensorId',
+  lightingInstallationId: 'lightingInstallationId',
   parameterId: 'parameterId',
   endUseId: 'endUseId',
   isEnergyMeter: 'isEnergyMeter',
@@ -5191,6 +5531,26 @@ export const CustomThemeScalarFieldEnum = {
 } as const
 
 export type CustomThemeScalarFieldEnum = (typeof CustomThemeScalarFieldEnum)[keyof typeof CustomThemeScalarFieldEnum]
+
+
+export const ResourceTypeScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  name: 'name',
+  unit: 'unit',
+  keyword: 'keyword',
+  units: 'units',
+  aggregation: 'aggregation',
+  description: 'description',
+  icon: 'icon',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  isBuiltIn: 'isBuiltIn',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ResourceTypeScalarFieldEnum = (typeof ResourceTypeScalarFieldEnum)[keyof typeof ResourceTypeScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -5591,6 +5951,9 @@ export type GlobalOmitConfig = {
   lighting?: Prisma.LightingOmit
   lightingInstallation?: Prisma.LightingInstallationOmit
   sensor?: Prisma.SensorOmit
+  sensorRoomMapping?: Prisma.SensorRoomMappingOmit
+  lightingRoomMapping?: Prisma.LightingRoomMappingOmit
+  schematic?: Prisma.SchematicOmit
   parameter?: Prisma.ParameterOmit
   parameterTemplate?: Prisma.ParameterTemplateOmit
   parameterTemplateItem?: Prisma.ParameterTemplateItemOmit
@@ -5623,6 +5986,7 @@ export type GlobalOmitConfig = {
   predictedCategory?: Prisma.PredictedCategoryOmit
   predictedCategoryData?: Prisma.PredictedCategoryDataOmit
   customTheme?: Prisma.CustomThemeOmit
+  resourceType?: Prisma.ResourceTypeOmit
 }
 
 /* Types for Logging */

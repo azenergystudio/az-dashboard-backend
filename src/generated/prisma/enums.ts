@@ -59,7 +59,9 @@ export type DataSource = (typeof DataSource)[keyof typeof DataSource]
 
 export const AssetKind = {
   DEVICE: 'DEVICE',
-  EQUIPMENT: 'EQUIPMENT'
+  EQUIPMENT: 'EQUIPMENT',
+  SENSOR: 'SENSOR',
+  LIGHTING: 'LIGHTING'
 } as const
 
 export type AssetKind = (typeof AssetKind)[keyof typeof AssetKind]

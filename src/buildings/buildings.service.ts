@@ -1,3 +1,4 @@
+import { createDefaultSensors } from '../common/utils/asset-extras.util';
 import {
   ConflictException,
   Injectable,
@@ -52,6 +53,8 @@ export class BuildingsService {
       SELECT u.id, ${building.id} FROM "User" u JOIN "Role" r ON r.id = u."roleId"
       WHERE r.name = 'USER' AND u."organizationId" = ${organizationId}
       ON CONFLICT DO NOTHING`;
+    // Every building starts with a MISC room and the default sensors (occupancy, daylight, RH).
+    await createDefaultSensors(this.prisma, building.id);
     return building;
   }
 

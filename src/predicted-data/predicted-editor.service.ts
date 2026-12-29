@@ -20,7 +20,7 @@ import {
   UpdateValuesDto,
 } from './dto/predicted-editor.dto';
 
-type Kind = 'DEVICE' | 'EQUIPMENT';
+type Kind = 'DEVICE' | 'EQUIPMENT' | 'SENSOR' | 'LIGHTING';
 
 /**
  * Editing uploaded predicted data, so it can be lined up with the tags and
@@ -57,8 +57,17 @@ export class PredictedEditorService {
       select: { id: true, tag: true },
     });
     if (equipment) return { kind: 'EQUIPMENT', ...equipment };
+    const other = await this.prisma.$queryRaw<{ kind: string; id: string; tag: string }[]>`
+      SELECT 'SENSOR' AS kind, s."id", s."tag" FROM "Sensor" s
+        JOIN "Room" r ON r."id" = s."roomId" JOIN "Floor" f ON f."id" = r."floorId"
+       WHERE s."id" = ${entityId} AND f."buildingId" = ${buildingId}
+      UNION ALL
+      SELECT 'LIGHTING', li."id", COALESCE(li."tag", li."id") FROM "LightingInstallation" li
+        JOIN "Room" r ON r."id" = li."roomId" JOIN "Floor" f ON f."id" = r."floorId"
+       WHERE li."id" = ${entityId} AND f."buildingId" = ${buildingId}`;
+    if (other[0]) return other[0] as any;
     throw new NotFoundException(
-      'Device / equipment not found in this building.',
+      'Device / equipment / sensor / lighting not found in this building.',
     );
   }
 
@@ -152,6 +161,17 @@ export class PredictedEditorService {
           ] as [string, any],
       ),
     ]);
+    // Sensors and lighting installations.
+    const extra = await this.prisma.$queryRaw<{ id: string; tag: string; name: string | null; room: string; type: string }[]>`
+      SELECT s."id", s."tag", s."name", r."roomNumber" AS room, s."type" FROM "Sensor" s
+        JOIN "Room" r ON r."id" = s."roomId" JOIN "Floor" f ON f."id" = r."floorId"
+       WHERE f."buildingId" = ${buildingId}
+      UNION ALL
+      SELECT li."id", COALESCE(li."tag", l."tag"), COALESCE(li."name", l."name"), r."roomNumber", 'Lighting'
+        FROM "LightingInstallation" li JOIN "Lighting" l ON l."id" = li."lightingId"
+        JOIN "Room" r ON r."id" = li."roomId" JOIN "Floor" f ON f."id" = r."floorId"
+       WHERE f."buildingId" = ${buildingId}`;
+    for (const x of extra) items.set(x.id, { tag: x.tag, name: x.name, room: x.room, type: x.type });
     const params = new Map(parameters.map((p) => [p.id, p]));
     const map = new Map<string, any>(
       mappings.map((m: any) => [
@@ -282,7 +302,11 @@ export class PredictedEditorService {
         const mappingWhere = (kind: Kind, id: string, parameterId: string) =>
           kind === 'DEVICE'
             ? { deviceId_parameterId: { deviceId: id, parameterId } }
-            : { equipmentId_parameterId: { equipmentId: id, parameterId } };
+            : kind === 'EQUIPMENT'
+              ? { equipmentId_parameterId: { equipmentId: id, parameterId } }
+              : kind === 'SENSOR'
+                ? { sensorId_parameterId: { sensorId: id, parameterId } }
+                : { lightingInstallationId_parameterId: { lightingInstallationId: id, parameterId } };
         const old = await (tx as any).assetParameter.findUnique({
           where: mappingWhere(source.kind, source.id, dto.parameterId),
         });
@@ -292,6 +316,8 @@ export class PredictedEditorService {
             entityType: target.kind,
             deviceId: target.kind === 'DEVICE' ? target.id : null,
             equipmentId: target.kind === 'EQUIPMENT' ? target.id : null,
+            sensorId: target.kind === 'SENSOR' ? target.id : null,
+            lightingInstallationId: target.kind === 'LIGHTING' ? target.id : null,
             parameterId: targetParameterId,
             endUseId: old?.endUseId ?? null,
             isEnergyMeter: old?.isEnergyMeter ?? false,

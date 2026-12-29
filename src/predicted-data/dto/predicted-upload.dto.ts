@@ -14,6 +14,12 @@ import {
 
 export const PREDICTED_KINDS = ['ASSET', 'ENERGY', 'WEATHER'] as const;
 export const PREDICTED_MODES = ['NEW', 'UPDATE', 'REPLACE'] as const;
+/**
+ * What row 1 of an ASSET upload names. ASSET: equipment / device tags or room
+ * numbers. SENSOR: sensor tags (a device with the same tag is used or made).
+ * LIGHTING: room numbers or "<lighting tag>@<room>" (an "LT-…" device is used or made).
+ */
+export const PREDICTED_TARGETS = ['ASSET', 'SENSOR', 'LIGHTING'] as const;
 
 export class PredictedColumnDto {
   /**
@@ -121,11 +127,21 @@ export class PredictedUploadDto {
   @IsOptional()
   @IsBoolean()
   createMissingMeters?: boolean;
+
+  /** ASSET only: what the tags in row 1 are (default ASSET). */
+  @IsOptional()
+  @IsIn(PREDICTED_TARGETS)
+  target?: (typeof PREDICTED_TARGETS)[number];
 }
 
 export class PredictedDeleteDto {
   @IsString()
   buildingId!: string;
+
+  /** ASSET only: delete equipment / device (default), sensor or lighting data. */
+  @IsOptional()
+  @IsIn(PREDICTED_TARGETS)
+  target?: (typeof PREDICTED_TARGETS)[number];
 
   @IsIn(PREDICTED_KINDS as unknown as string[])
   kind!: (typeof PREDICTED_KINDS)[number];

@@ -41,6 +41,8 @@ export type LightingInstallationMinAggregateOutputType = {
   seqNo: number | null
   lightingId: string | null
   roomId: string | null
+  tag: string | null
+  name: string | null
   quantity: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -51,6 +53,8 @@ export type LightingInstallationMaxAggregateOutputType = {
   seqNo: number | null
   lightingId: string | null
   roomId: string | null
+  tag: string | null
+  name: string | null
   quantity: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -61,6 +65,8 @@ export type LightingInstallationCountAggregateOutputType = {
   seqNo: number
   lightingId: number
   roomId: number
+  tag: number
+  name: number
   quantity: number
   createdAt: number
   updatedAt: number
@@ -83,6 +89,8 @@ export type LightingInstallationMinAggregateInputType = {
   seqNo?: true
   lightingId?: true
   roomId?: true
+  tag?: true
+  name?: true
   quantity?: true
   createdAt?: true
   updatedAt?: true
@@ -93,6 +101,8 @@ export type LightingInstallationMaxAggregateInputType = {
   seqNo?: true
   lightingId?: true
   roomId?: true
+  tag?: true
+  name?: true
   quantity?: true
   createdAt?: true
   updatedAt?: true
@@ -103,6 +113,8 @@ export type LightingInstallationCountAggregateInputType = {
   seqNo?: true
   lightingId?: true
   roomId?: true
+  tag?: true
+  name?: true
   quantity?: true
   createdAt?: true
   updatedAt?: true
@@ -200,6 +212,8 @@ export type LightingInstallationGroupByOutputType = {
   seqNo: number
   lightingId: string
   roomId: string
+  tag: string | null
+  name: string | null
   quantity: number
   createdAt: Date
   updatedAt: Date
@@ -233,11 +247,15 @@ export type LightingInstallationWhereInput = {
   seqNo?: Prisma.IntFilter<"LightingInstallation"> | number
   lightingId?: Prisma.StringFilter<"LightingInstallation"> | string
   roomId?: Prisma.StringFilter<"LightingInstallation"> | string
+  tag?: Prisma.StringNullableFilter<"LightingInstallation"> | string | null
+  name?: Prisma.StringNullableFilter<"LightingInstallation"> | string | null
   quantity?: Prisma.IntFilter<"LightingInstallation"> | number
   createdAt?: Prisma.DateTimeFilter<"LightingInstallation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LightingInstallation"> | Date | string
   lighting?: Prisma.XOR<Prisma.LightingScalarRelationFilter, Prisma.LightingWhereInput>
   room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
+  roomMappings?: Prisma.LightingRoomMappingListRelationFilter
+  assetParameters?: Prisma.AssetParameterListRelationFilter
 }
 
 export type LightingInstallationOrderByWithRelationInput = {
@@ -245,34 +263,43 @@ export type LightingInstallationOrderByWithRelationInput = {
   seqNo?: Prisma.SortOrder
   lightingId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
+  tag?: Prisma.SortOrderInput | Prisma.SortOrder
+  name?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   lighting?: Prisma.LightingOrderByWithRelationInput
   room?: Prisma.RoomOrderByWithRelationInput
+  roomMappings?: Prisma.LightingRoomMappingOrderByRelationAggregateInput
+  assetParameters?: Prisma.AssetParameterOrderByRelationAggregateInput
 }
 
 export type LightingInstallationWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   seqNo?: number
-  lightingId_roomId?: Prisma.LightingInstallationLightingIdRoomIdCompoundUniqueInput
   AND?: Prisma.LightingInstallationWhereInput | Prisma.LightingInstallationWhereInput[]
   OR?: Prisma.LightingInstallationWhereInput[]
   NOT?: Prisma.LightingInstallationWhereInput | Prisma.LightingInstallationWhereInput[]
   lightingId?: Prisma.StringFilter<"LightingInstallation"> | string
   roomId?: Prisma.StringFilter<"LightingInstallation"> | string
+  tag?: Prisma.StringNullableFilter<"LightingInstallation"> | string | null
+  name?: Prisma.StringNullableFilter<"LightingInstallation"> | string | null
   quantity?: Prisma.IntFilter<"LightingInstallation"> | number
   createdAt?: Prisma.DateTimeFilter<"LightingInstallation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LightingInstallation"> | Date | string
   lighting?: Prisma.XOR<Prisma.LightingScalarRelationFilter, Prisma.LightingWhereInput>
   room?: Prisma.XOR<Prisma.RoomScalarRelationFilter, Prisma.RoomWhereInput>
-}, "id" | "seqNo" | "lightingId_roomId">
+  roomMappings?: Prisma.LightingRoomMappingListRelationFilter
+  assetParameters?: Prisma.AssetParameterListRelationFilter
+}, "id" | "seqNo">
 
 export type LightingInstallationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   seqNo?: Prisma.SortOrder
   lightingId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
+  tag?: Prisma.SortOrderInput | Prisma.SortOrder
+  name?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -291,6 +318,8 @@ export type LightingInstallationScalarWhereWithAggregatesInput = {
   seqNo?: Prisma.IntWithAggregatesFilter<"LightingInstallation"> | number
   lightingId?: Prisma.StringWithAggregatesFilter<"LightingInstallation"> | string
   roomId?: Prisma.StringWithAggregatesFilter<"LightingInstallation"> | string
+  tag?: Prisma.StringNullableWithAggregatesFilter<"LightingInstallation"> | string | null
+  name?: Prisma.StringNullableWithAggregatesFilter<"LightingInstallation"> | string | null
   quantity?: Prisma.IntWithAggregatesFilter<"LightingInstallation"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"LightingInstallation"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"LightingInstallation"> | Date | string
@@ -299,11 +328,15 @@ export type LightingInstallationScalarWhereWithAggregatesInput = {
 export type LightingInstallationCreateInput = {
   id?: string
   seqNo: number
+  tag?: string | null
+  name?: string | null
   quantity?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   lighting: Prisma.LightingCreateNestedOneWithoutInstallationsInput
   room: Prisma.RoomCreateNestedOneWithoutLightingInstallationsInput
+  roomMappings?: Prisma.LightingRoomMappingCreateNestedManyWithoutLightingInstallationInput
+  assetParameters?: Prisma.AssetParameterCreateNestedManyWithoutLightingInstallationInput
 }
 
 export type LightingInstallationUncheckedCreateInput = {
@@ -311,19 +344,27 @@ export type LightingInstallationUncheckedCreateInput = {
   seqNo: number
   lightingId: string
   roomId: string
+  tag?: string | null
+  name?: string | null
   quantity?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  roomMappings?: Prisma.LightingRoomMappingUncheckedCreateNestedManyWithoutLightingInstallationInput
+  assetParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutLightingInstallationInput
 }
 
 export type LightingInstallationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lighting?: Prisma.LightingUpdateOneRequiredWithoutInstallationsNestedInput
   room?: Prisma.RoomUpdateOneRequiredWithoutLightingInstallationsNestedInput
+  roomMappings?: Prisma.LightingRoomMappingUpdateManyWithoutLightingInstallationNestedInput
+  assetParameters?: Prisma.AssetParameterUpdateManyWithoutLightingInstallationNestedInput
 }
 
 export type LightingInstallationUncheckedUpdateInput = {
@@ -331,9 +372,13 @@ export type LightingInstallationUncheckedUpdateInput = {
   seqNo?: Prisma.IntFieldUpdateOperationsInput | number
   lightingId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  tag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roomMappings?: Prisma.LightingRoomMappingUncheckedUpdateManyWithoutLightingInstallationNestedInput
+  assetParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutLightingInstallationNestedInput
 }
 
 export type LightingInstallationCreateManyInput = {
@@ -341,6 +386,8 @@ export type LightingInstallationCreateManyInput = {
   seqNo: number
   lightingId: string
   roomId: string
+  tag?: string | null
+  name?: string | null
   quantity?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -349,6 +396,8 @@ export type LightingInstallationCreateManyInput = {
 export type LightingInstallationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -359,6 +408,8 @@ export type LightingInstallationUncheckedUpdateManyInput = {
   seqNo?: Prisma.IntFieldUpdateOperationsInput | number
   lightingId?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  tag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -374,16 +425,13 @@ export type LightingInstallationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type LightingInstallationLightingIdRoomIdCompoundUniqueInput = {
-  lightingId: string
-  roomId: string
-}
-
 export type LightingInstallationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   seqNo?: Prisma.SortOrder
   lightingId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
+  tag?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -399,6 +447,8 @@ export type LightingInstallationMaxOrderByAggregateInput = {
   seqNo?: Prisma.SortOrder
   lightingId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
+  tag?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -409,6 +459,8 @@ export type LightingInstallationMinOrderByAggregateInput = {
   seqNo?: Prisma.SortOrder
   lightingId?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
+  tag?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -417,6 +469,16 @@ export type LightingInstallationMinOrderByAggregateInput = {
 export type LightingInstallationSumOrderByAggregateInput = {
   seqNo?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+}
+
+export type LightingInstallationScalarRelationFilter = {
+  is?: Prisma.LightingInstallationWhereInput
+  isNot?: Prisma.LightingInstallationWhereInput
+}
+
+export type LightingInstallationNullableScalarRelationFilter = {
+  is?: Prisma.LightingInstallationWhereInput | null
+  isNot?: Prisma.LightingInstallationWhereInput | null
 }
 
 export type LightingInstallationCreateNestedManyWithoutRoomInput = {
@@ -503,22 +565,60 @@ export type LightingInstallationUncheckedUpdateManyWithoutLightingNestedInput = 
   deleteMany?: Prisma.LightingInstallationScalarWhereInput | Prisma.LightingInstallationScalarWhereInput[]
 }
 
+export type LightingInstallationCreateNestedOneWithoutRoomMappingsInput = {
+  create?: Prisma.XOR<Prisma.LightingInstallationCreateWithoutRoomMappingsInput, Prisma.LightingInstallationUncheckedCreateWithoutRoomMappingsInput>
+  connectOrCreate?: Prisma.LightingInstallationCreateOrConnectWithoutRoomMappingsInput
+  connect?: Prisma.LightingInstallationWhereUniqueInput
+}
+
+export type LightingInstallationUpdateOneRequiredWithoutRoomMappingsNestedInput = {
+  create?: Prisma.XOR<Prisma.LightingInstallationCreateWithoutRoomMappingsInput, Prisma.LightingInstallationUncheckedCreateWithoutRoomMappingsInput>
+  connectOrCreate?: Prisma.LightingInstallationCreateOrConnectWithoutRoomMappingsInput
+  upsert?: Prisma.LightingInstallationUpsertWithoutRoomMappingsInput
+  connect?: Prisma.LightingInstallationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LightingInstallationUpdateToOneWithWhereWithoutRoomMappingsInput, Prisma.LightingInstallationUpdateWithoutRoomMappingsInput>, Prisma.LightingInstallationUncheckedUpdateWithoutRoomMappingsInput>
+}
+
+export type LightingInstallationCreateNestedOneWithoutAssetParametersInput = {
+  create?: Prisma.XOR<Prisma.LightingInstallationCreateWithoutAssetParametersInput, Prisma.LightingInstallationUncheckedCreateWithoutAssetParametersInput>
+  connectOrCreate?: Prisma.LightingInstallationCreateOrConnectWithoutAssetParametersInput
+  connect?: Prisma.LightingInstallationWhereUniqueInput
+}
+
+export type LightingInstallationUpdateOneWithoutAssetParametersNestedInput = {
+  create?: Prisma.XOR<Prisma.LightingInstallationCreateWithoutAssetParametersInput, Prisma.LightingInstallationUncheckedCreateWithoutAssetParametersInput>
+  connectOrCreate?: Prisma.LightingInstallationCreateOrConnectWithoutAssetParametersInput
+  upsert?: Prisma.LightingInstallationUpsertWithoutAssetParametersInput
+  disconnect?: Prisma.LightingInstallationWhereInput | boolean
+  delete?: Prisma.LightingInstallationWhereInput | boolean
+  connect?: Prisma.LightingInstallationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LightingInstallationUpdateToOneWithWhereWithoutAssetParametersInput, Prisma.LightingInstallationUpdateWithoutAssetParametersInput>, Prisma.LightingInstallationUncheckedUpdateWithoutAssetParametersInput>
+}
+
 export type LightingInstallationCreateWithoutRoomInput = {
   id?: string
   seqNo: number
+  tag?: string | null
+  name?: string | null
   quantity?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   lighting: Prisma.LightingCreateNestedOneWithoutInstallationsInput
+  roomMappings?: Prisma.LightingRoomMappingCreateNestedManyWithoutLightingInstallationInput
+  assetParameters?: Prisma.AssetParameterCreateNestedManyWithoutLightingInstallationInput
 }
 
 export type LightingInstallationUncheckedCreateWithoutRoomInput = {
   id?: string
   seqNo: number
   lightingId: string
+  tag?: string | null
+  name?: string | null
   quantity?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  roomMappings?: Prisma.LightingRoomMappingUncheckedCreateNestedManyWithoutLightingInstallationInput
+  assetParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutLightingInstallationInput
 }
 
 export type LightingInstallationCreateOrConnectWithoutRoomInput = {
@@ -555,6 +655,8 @@ export type LightingInstallationScalarWhereInput = {
   seqNo?: Prisma.IntFilter<"LightingInstallation"> | number
   lightingId?: Prisma.StringFilter<"LightingInstallation"> | string
   roomId?: Prisma.StringFilter<"LightingInstallation"> | string
+  tag?: Prisma.StringNullableFilter<"LightingInstallation"> | string | null
+  name?: Prisma.StringNullableFilter<"LightingInstallation"> | string | null
   quantity?: Prisma.IntFilter<"LightingInstallation"> | number
   createdAt?: Prisma.DateTimeFilter<"LightingInstallation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"LightingInstallation"> | Date | string
@@ -563,19 +665,27 @@ export type LightingInstallationScalarWhereInput = {
 export type LightingInstallationCreateWithoutLightingInput = {
   id?: string
   seqNo: number
+  tag?: string | null
+  name?: string | null
   quantity?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   room: Prisma.RoomCreateNestedOneWithoutLightingInstallationsInput
+  roomMappings?: Prisma.LightingRoomMappingCreateNestedManyWithoutLightingInstallationInput
+  assetParameters?: Prisma.AssetParameterCreateNestedManyWithoutLightingInstallationInput
 }
 
 export type LightingInstallationUncheckedCreateWithoutLightingInput = {
   id?: string
   seqNo: number
   roomId: string
+  tag?: string | null
+  name?: string | null
   quantity?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  roomMappings?: Prisma.LightingRoomMappingUncheckedCreateNestedManyWithoutLightingInstallationInput
+  assetParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutLightingInstallationInput
 }
 
 export type LightingInstallationCreateOrConnectWithoutLightingInput = {
@@ -604,10 +714,148 @@ export type LightingInstallationUpdateManyWithWhereWithoutLightingInput = {
   data: Prisma.XOR<Prisma.LightingInstallationUpdateManyMutationInput, Prisma.LightingInstallationUncheckedUpdateManyWithoutLightingInput>
 }
 
+export type LightingInstallationCreateWithoutRoomMappingsInput = {
+  id?: string
+  seqNo: number
+  tag?: string | null
+  name?: string | null
+  quantity?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lighting: Prisma.LightingCreateNestedOneWithoutInstallationsInput
+  room: Prisma.RoomCreateNestedOneWithoutLightingInstallationsInput
+  assetParameters?: Prisma.AssetParameterCreateNestedManyWithoutLightingInstallationInput
+}
+
+export type LightingInstallationUncheckedCreateWithoutRoomMappingsInput = {
+  id?: string
+  seqNo: number
+  lightingId: string
+  roomId: string
+  tag?: string | null
+  name?: string | null
+  quantity?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assetParameters?: Prisma.AssetParameterUncheckedCreateNestedManyWithoutLightingInstallationInput
+}
+
+export type LightingInstallationCreateOrConnectWithoutRoomMappingsInput = {
+  where: Prisma.LightingInstallationWhereUniqueInput
+  create: Prisma.XOR<Prisma.LightingInstallationCreateWithoutRoomMappingsInput, Prisma.LightingInstallationUncheckedCreateWithoutRoomMappingsInput>
+}
+
+export type LightingInstallationUpsertWithoutRoomMappingsInput = {
+  update: Prisma.XOR<Prisma.LightingInstallationUpdateWithoutRoomMappingsInput, Prisma.LightingInstallationUncheckedUpdateWithoutRoomMappingsInput>
+  create: Prisma.XOR<Prisma.LightingInstallationCreateWithoutRoomMappingsInput, Prisma.LightingInstallationUncheckedCreateWithoutRoomMappingsInput>
+  where?: Prisma.LightingInstallationWhereInput
+}
+
+export type LightingInstallationUpdateToOneWithWhereWithoutRoomMappingsInput = {
+  where?: Prisma.LightingInstallationWhereInput
+  data: Prisma.XOR<Prisma.LightingInstallationUpdateWithoutRoomMappingsInput, Prisma.LightingInstallationUncheckedUpdateWithoutRoomMappingsInput>
+}
+
+export type LightingInstallationUpdateWithoutRoomMappingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lighting?: Prisma.LightingUpdateOneRequiredWithoutInstallationsNestedInput
+  room?: Prisma.RoomUpdateOneRequiredWithoutLightingInstallationsNestedInput
+  assetParameters?: Prisma.AssetParameterUpdateManyWithoutLightingInstallationNestedInput
+}
+
+export type LightingInstallationUncheckedUpdateWithoutRoomMappingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  lightingId?: Prisma.StringFieldUpdateOperationsInput | string
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  tag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assetParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutLightingInstallationNestedInput
+}
+
+export type LightingInstallationCreateWithoutAssetParametersInput = {
+  id?: string
+  seqNo: number
+  tag?: string | null
+  name?: string | null
+  quantity?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lighting: Prisma.LightingCreateNestedOneWithoutInstallationsInput
+  room: Prisma.RoomCreateNestedOneWithoutLightingInstallationsInput
+  roomMappings?: Prisma.LightingRoomMappingCreateNestedManyWithoutLightingInstallationInput
+}
+
+export type LightingInstallationUncheckedCreateWithoutAssetParametersInput = {
+  id?: string
+  seqNo: number
+  lightingId: string
+  roomId: string
+  tag?: string | null
+  name?: string | null
+  quantity?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roomMappings?: Prisma.LightingRoomMappingUncheckedCreateNestedManyWithoutLightingInstallationInput
+}
+
+export type LightingInstallationCreateOrConnectWithoutAssetParametersInput = {
+  where: Prisma.LightingInstallationWhereUniqueInput
+  create: Prisma.XOR<Prisma.LightingInstallationCreateWithoutAssetParametersInput, Prisma.LightingInstallationUncheckedCreateWithoutAssetParametersInput>
+}
+
+export type LightingInstallationUpsertWithoutAssetParametersInput = {
+  update: Prisma.XOR<Prisma.LightingInstallationUpdateWithoutAssetParametersInput, Prisma.LightingInstallationUncheckedUpdateWithoutAssetParametersInput>
+  create: Prisma.XOR<Prisma.LightingInstallationCreateWithoutAssetParametersInput, Prisma.LightingInstallationUncheckedCreateWithoutAssetParametersInput>
+  where?: Prisma.LightingInstallationWhereInput
+}
+
+export type LightingInstallationUpdateToOneWithWhereWithoutAssetParametersInput = {
+  where?: Prisma.LightingInstallationWhereInput
+  data: Prisma.XOR<Prisma.LightingInstallationUpdateWithoutAssetParametersInput, Prisma.LightingInstallationUncheckedUpdateWithoutAssetParametersInput>
+}
+
+export type LightingInstallationUpdateWithoutAssetParametersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lighting?: Prisma.LightingUpdateOneRequiredWithoutInstallationsNestedInput
+  room?: Prisma.RoomUpdateOneRequiredWithoutLightingInstallationsNestedInput
+  roomMappings?: Prisma.LightingRoomMappingUpdateManyWithoutLightingInstallationNestedInput
+}
+
+export type LightingInstallationUncheckedUpdateWithoutAssetParametersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  lightingId?: Prisma.StringFieldUpdateOperationsInput | string
+  roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  tag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roomMappings?: Prisma.LightingRoomMappingUncheckedUpdateManyWithoutLightingInstallationNestedInput
+}
+
 export type LightingInstallationCreateManyRoomInput = {
   id?: string
   seqNo: number
   lightingId: string
+  tag?: string | null
+  name?: string | null
   quantity?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -616,25 +864,35 @@ export type LightingInstallationCreateManyRoomInput = {
 export type LightingInstallationUpdateWithoutRoomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lighting?: Prisma.LightingUpdateOneRequiredWithoutInstallationsNestedInput
+  roomMappings?: Prisma.LightingRoomMappingUpdateManyWithoutLightingInstallationNestedInput
+  assetParameters?: Prisma.AssetParameterUpdateManyWithoutLightingInstallationNestedInput
 }
 
 export type LightingInstallationUncheckedUpdateWithoutRoomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   seqNo?: Prisma.IntFieldUpdateOperationsInput | number
   lightingId?: Prisma.StringFieldUpdateOperationsInput | string
+  tag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roomMappings?: Prisma.LightingRoomMappingUncheckedUpdateManyWithoutLightingInstallationNestedInput
+  assetParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutLightingInstallationNestedInput
 }
 
 export type LightingInstallationUncheckedUpdateManyWithoutRoomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   seqNo?: Prisma.IntFieldUpdateOperationsInput | number
   lightingId?: Prisma.StringFieldUpdateOperationsInput | string
+  tag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -644,6 +902,8 @@ export type LightingInstallationCreateManyLightingInput = {
   id?: string
   seqNo: number
   roomId: string
+  tag?: string | null
+  name?: string | null
   quantity?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -652,30 +912,78 @@ export type LightingInstallationCreateManyLightingInput = {
 export type LightingInstallationUpdateWithoutLightingInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   seqNo?: Prisma.IntFieldUpdateOperationsInput | number
+  tag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   room?: Prisma.RoomUpdateOneRequiredWithoutLightingInstallationsNestedInput
+  roomMappings?: Prisma.LightingRoomMappingUpdateManyWithoutLightingInstallationNestedInput
+  assetParameters?: Prisma.AssetParameterUpdateManyWithoutLightingInstallationNestedInput
 }
 
 export type LightingInstallationUncheckedUpdateWithoutLightingInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   seqNo?: Prisma.IntFieldUpdateOperationsInput | number
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  tag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roomMappings?: Prisma.LightingRoomMappingUncheckedUpdateManyWithoutLightingInstallationNestedInput
+  assetParameters?: Prisma.AssetParameterUncheckedUpdateManyWithoutLightingInstallationNestedInput
 }
 
 export type LightingInstallationUncheckedUpdateManyWithoutLightingInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   seqNo?: Prisma.IntFieldUpdateOperationsInput | number
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
+  tag?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type LightingInstallationCountOutputType
+ */
+
+export type LightingInstallationCountOutputType = {
+  roomMappings: number
+  assetParameters: number
+}
+
+export type LightingInstallationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  roomMappings?: boolean | LightingInstallationCountOutputTypeCountRoomMappingsArgs
+  assetParameters?: boolean | LightingInstallationCountOutputTypeCountAssetParametersArgs
+}
+
+/**
+ * LightingInstallationCountOutputType without action
+ */
+export type LightingInstallationCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LightingInstallationCountOutputType
+   */
+  select?: Prisma.LightingInstallationCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * LightingInstallationCountOutputType without action
+ */
+export type LightingInstallationCountOutputTypeCountRoomMappingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LightingRoomMappingWhereInput
+}
+
+/**
+ * LightingInstallationCountOutputType without action
+ */
+export type LightingInstallationCountOutputTypeCountAssetParametersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssetParameterWhereInput
+}
 
 
 export type LightingInstallationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -683,11 +991,16 @@ export type LightingInstallationSelect<ExtArgs extends runtime.Types.Extensions.
   seqNo?: boolean
   lightingId?: boolean
   roomId?: boolean
+  tag?: boolean
+  name?: boolean
   quantity?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   lighting?: boolean | Prisma.LightingDefaultArgs<ExtArgs>
   room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
+  roomMappings?: boolean | Prisma.LightingInstallation$roomMappingsArgs<ExtArgs>
+  assetParameters?: boolean | Prisma.LightingInstallation$assetParametersArgs<ExtArgs>
+  _count?: boolean | Prisma.LightingInstallationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lightingInstallation"]>
 
 export type LightingInstallationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -695,6 +1008,8 @@ export type LightingInstallationSelectCreateManyAndReturn<ExtArgs extends runtim
   seqNo?: boolean
   lightingId?: boolean
   roomId?: boolean
+  tag?: boolean
+  name?: boolean
   quantity?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -707,6 +1022,8 @@ export type LightingInstallationSelectUpdateManyAndReturn<ExtArgs extends runtim
   seqNo?: boolean
   lightingId?: boolean
   roomId?: boolean
+  tag?: boolean
+  name?: boolean
   quantity?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -719,15 +1036,20 @@ export type LightingInstallationSelectScalar = {
   seqNo?: boolean
   lightingId?: boolean
   roomId?: boolean
+  tag?: boolean
+  name?: boolean
   quantity?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type LightingInstallationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "lightingId" | "roomId" | "quantity" | "createdAt" | "updatedAt", ExtArgs["result"]["lightingInstallation"]>
+export type LightingInstallationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "lightingId" | "roomId" | "tag" | "name" | "quantity" | "createdAt" | "updatedAt", ExtArgs["result"]["lightingInstallation"]>
 export type LightingInstallationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   lighting?: boolean | Prisma.LightingDefaultArgs<ExtArgs>
   room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
+  roomMappings?: boolean | Prisma.LightingInstallation$roomMappingsArgs<ExtArgs>
+  assetParameters?: boolean | Prisma.LightingInstallation$assetParametersArgs<ExtArgs>
+  _count?: boolean | Prisma.LightingInstallationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LightingInstallationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   lighting?: boolean | Prisma.LightingDefaultArgs<ExtArgs>
@@ -743,12 +1065,19 @@ export type $LightingInstallationPayload<ExtArgs extends runtime.Types.Extension
   objects: {
     lighting: Prisma.$LightingPayload<ExtArgs>
     room: Prisma.$RoomPayload<ExtArgs>
+    roomMappings: Prisma.$LightingRoomMappingPayload<ExtArgs>[]
+    assetParameters: Prisma.$AssetParameterPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     seqNo: number
     lightingId: string
     roomId: string
+    /**
+     * Own tag of this installation, e.g. "L1-C.0.01" (data uploads, schematics).
+     */
+    tag: string | null
+    name: string | null
     quantity: number
     createdAt: Date
     updatedAt: Date
@@ -1148,6 +1477,8 @@ export interface Prisma__LightingInstallationClient<T, Null = never, ExtArgs ext
   readonly [Symbol.toStringTag]: "PrismaPromise"
   lighting<T extends Prisma.LightingDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LightingDefaultArgs<ExtArgs>>): Prisma.Prisma__LightingClient<runtime.Types.Result.GetResult<Prisma.$LightingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   room<T extends Prisma.RoomDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoomDefaultArgs<ExtArgs>>): Prisma.Prisma__RoomClient<runtime.Types.Result.GetResult<Prisma.$RoomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  roomMappings<T extends Prisma.LightingInstallation$roomMappingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LightingInstallation$roomMappingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LightingRoomMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assetParameters<T extends Prisma.LightingInstallation$assetParametersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LightingInstallation$assetParametersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssetParameterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1181,6 +1512,8 @@ export interface LightingInstallationFieldRefs {
   readonly seqNo: Prisma.FieldRef<"LightingInstallation", 'Int'>
   readonly lightingId: Prisma.FieldRef<"LightingInstallation", 'String'>
   readonly roomId: Prisma.FieldRef<"LightingInstallation", 'String'>
+  readonly tag: Prisma.FieldRef<"LightingInstallation", 'String'>
+  readonly name: Prisma.FieldRef<"LightingInstallation", 'String'>
   readonly quantity: Prisma.FieldRef<"LightingInstallation", 'Int'>
   readonly createdAt: Prisma.FieldRef<"LightingInstallation", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"LightingInstallation", 'DateTime'>
@@ -1582,6 +1915,54 @@ export type LightingInstallationDeleteManyArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many LightingInstallations to delete.
    */
   limit?: number
+}
+
+/**
+ * LightingInstallation.roomMappings
+ */
+export type LightingInstallation$roomMappingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LightingRoomMapping
+   */
+  select?: Prisma.LightingRoomMappingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LightingRoomMapping
+   */
+  omit?: Prisma.LightingRoomMappingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LightingRoomMappingInclude<ExtArgs> | null
+  where?: Prisma.LightingRoomMappingWhereInput
+  orderBy?: Prisma.LightingRoomMappingOrderByWithRelationInput | Prisma.LightingRoomMappingOrderByWithRelationInput[]
+  cursor?: Prisma.LightingRoomMappingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LightingRoomMappingScalarFieldEnum | Prisma.LightingRoomMappingScalarFieldEnum[]
+}
+
+/**
+ * LightingInstallation.assetParameters
+ */
+export type LightingInstallation$assetParametersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssetParameter
+   */
+  select?: Prisma.AssetParameterSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssetParameter
+   */
+  omit?: Prisma.AssetParameterOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssetParameterInclude<ExtArgs> | null
+  where?: Prisma.AssetParameterWhereInput
+  orderBy?: Prisma.AssetParameterOrderByWithRelationInput | Prisma.AssetParameterOrderByWithRelationInput[]
+  cursor?: Prisma.AssetParameterWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssetParameterScalarFieldEnum | Prisma.AssetParameterScalarFieldEnum[]
 }
 
 /**

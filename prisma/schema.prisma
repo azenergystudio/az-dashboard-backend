@@ -413,6 +413,8 @@ model Room {
   equipmentRoomMappings EquipmentRoomMapping[]
   lightingInstallations LightingInstallation[]
   sensors               Sensor[]
+  sensorRoomMappings    SensorRoomMapping[]
+  lightingRoomMappings  LightingRoomMapping[]
 
   isActive Boolean @default(true)
 
@@ -684,15 +686,22 @@ model LightingInstallation {
   lightingId String
   roomId     String
 
+  /// Own tag of this installation, e.g. "L1-C.0.01" (data uploads, schematics).
+  tag  String?
+  name String?
+
   quantity Int @default(1)
 
   lighting Lighting @relation(fields: [lightingId], references: [id], onDelete: Cascade)
   room     Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
 
+  roomMappings    LightingRoomMapping[]
+  assetParameters AssetParameter[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([lightingId, roomId])
+  @@index([roomId, tag])
   @@index([lightingId])
   @@index([roomId])
 }
@@ -714,9 +723,53 @@ model Sensor {
 
   room Room @relation(fields: [roomId], references: [id])
 
+  roomMappings    SensorRoomMapping[]
+  assetParameters AssetParameter[]
+
   createdAt DateTime @default(now())
 
   updatedAt DateTime @updatedAt
+}
+
+/// Other rooms a sensor serves / covers (its own room is not listed).
+model SensorRoomMapping {
+  id       String   @id
+  sensorId String
+  roomId   String
+  sensor   Sensor   @relation(fields: [sensorId], references: [id], onDelete: Cascade)
+  room     Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([sensorId, roomId])
+}
+
+/// Other rooms a lighting installation serves.
+model LightingRoomMapping {
+  id                     String               @id
+  lightingInstallationId String
+  roomId                 String
+  lightingInstallation   LightingInstallation @relation(fields: [lightingInstallationId], references: [id], onDelete: Cascade)
+  room                   Room                 @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  createdAt              DateTime             @default(now())
+
+  @@unique([lightingInstallationId, roomId])
+}
+
+/// Schematic drawing of a floor: shapes linked to rooms, devices, equipment,
+/// sensors or lighting. `shapes` = [{id, kind, points, label, links:[{type,id}]}].
+model Schematic {
+  id         String   @id
+  buildingId String
+  floorId    String?
+  name       String
+  image      String?
+  width      Int?
+  height     Int?
+  shapes     Json     @default("[]")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([buildingId])
 }
 
 // ======================================================
@@ -767,6 +820,8 @@ model Parameter {
 enum AssetKind {
   DEVICE
   EQUIPMENT
+  SENSOR
+  LIGHTING
 }
 
 // ======================================================
@@ -1148,6 +1203,8 @@ model AssetParameter {
 
   deviceId    String?
   equipmentId String?
+  sensorId               String?
+  lightingInstallationId String?
   parameterId String
 
   /// Energy end use this value belongs to (Lighting, Cooling, Fans, …).
@@ -1166,6 +1223,8 @@ model AssetParameter {
 
   device       Device?       @relation("AssetParameterDevice", fields: [deviceId], references: [id], onDelete: Cascade)
   equipment    Equipment?    @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+  sensor       Sensor?       @relation(fields: [sensorId], references: [id], onDelete: Cascade)
+  lightingInstallation LightingInstallation? @relation(fields: [lightingInstallationId], references: [id], onDelete: Cascade)
   parameter    Parameter     @relation(fields: [parameterId], references: [id])
   endUse       EnergyEndUse? @relation(fields: [endUseId], references: [id], onDelete: SetNull)
   sourceDevice Device?       @relation("AssetParameterSource", fields: [sourceDeviceId], references: [id], onDelete: SetNull)
@@ -1173,6 +1232,8 @@ model AssetParameter {
   @@unique([deviceId, parameterId])
   @@index([sourceDeviceId])
   @@unique([equipmentId, parameterId])
+  @@unique([sensorId, parameterId])
+  @@unique([lightingInstallationId, parameterId])
   @@index([parameterId])
   @@index([endUseId])
   @@index([pointName])
@@ -1634,4 +1695,33 @@ model CustomTheme {
   createdById String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+/// A measured resource with its own dashboard card and page (Water, Waste, CO2 …).
+/// Parameters whose name contains `keyword` and whose unit is in `units` are added up
+/// (SUM) or averaged (AVG) for every building. Adding a type here adds the card and
+/// the page in the app; no code change is needed.
+model ResourceType {
+  id          String   @id @default(cuid())
+  /// Address of the page: /resources/<key> (water keeps /water).
+  key         String   @unique
+  name        String
+  /// Unit shown on cards and charts, e.g. "m³", "kg".
+  unit        String
+  /// Word in the parameter name, e.g. "water", "waste".
+  keyword     String
+  /// Accepted parameter units → factor to the display unit, e.g. { "L": 0.001, "m3": 1 }.
+  units       Json
+  /// SUM (volumes, masses) or AVG (concentrations, temperatures).
+  aggregation String   @default("SUM")
+  description String?
+  icon        String   @default("Gauge")
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  isBuiltIn   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  /// 'main' = own page in the sidebar; 'energy' = sub page under Energy.
+  placement       String  @default("main")
+  showOnDashboard Boolean @default(true)
 }

@@ -8,7 +8,11 @@ import { Prisma } from '../generated/prisma/client';
 import { LatestValuesService } from '../readings/latest-values.service';
 import { LINK_SOURCE_METERS_SQL } from '../readings/reading-tables';
 import { PrismaService } from '../prisma/prisma.service';
-import { CategoryRow, ensureBaseline, resolveCategory } from '../predicted-categories/category.util';
+import {
+  CategoryRow,
+  ensureBaseline,
+  resolveCategory,
+} from '../predicted-categories/category.util';
 import { TenancyService, isSuperAdmin } from '../tenancy/tenancy.service';
 import { AuthorizationService } from '../authorization/authorization.service';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
@@ -27,10 +31,10 @@ type Resolved = {
   index: number;
   entityInput: string | null;
   entity: {
-    type: 'DEVICE' | 'EQUIPMENT';
+    type: 'DEVICE' | 'EQUIPMENT' | 'SENSOR' | 'LIGHTING';
     id: string | null;
     tag: string;
-    via: 'equipment' | 'device' | 'room' | 'new-meter';
+    via: 'equipment' | 'device' | 'room' | 'new-meter' | 'sensor' | 'lighting';
     roomId?: string;
   } | null;
   parameter: {
@@ -84,6 +88,28 @@ export class PredictedDataService {
     if (!buildingId) throw new BadRequestException('buildingId is required.');
     await this.tenancy.assertBuilding(user, buildingId);
 
+    const byType = await this.prisma.$queryRaw<
+      { type: string; count: number; first: Date | null; last: Date | null; entities: number; parameters: number }[]
+    >`
+      SELECT t."entityType"::text AS type, COUNT(*)::int AS count, MIN(t."recordedAt") AS first, MAX(t."recordedAt") AS last,
+             COUNT(DISTINCT t."entityId")::int AS entities, COUNT(DISTINCT t."parameterId")::int AS parameters
+      FROM "PredictedData" t
+      WHERE t."buildingId" = ${buildingId}
+      GROUP BY 1`;
+    const sumOf = (types: string[]) => {
+      const rows = byType.filter((r) => types.includes(r.type));
+      if (!rows.length) return { count: 0, first: null, last: null, entities: 0, parameters: 0 };
+      const firsts = rows.map((r) => r.first).filter(Boolean) as Date[];
+      const lasts = rows.map((r) => r.last).filter(Boolean) as Date[];
+      return {
+        count: rows.reduce((a, r) => a + r.count, 0),
+        first: firsts.length ? new Date(Math.min(...firsts.map((d) => +d))) : null,
+        last: lasts.length ? new Date(Math.max(...lasts.map((d) => +d))) : null,
+        entities: rows.reduce((a, r) => a + r.entities, 0),
+        parameters: Math.max(...rows.map((r) => r.parameters)),
+      };
+    };
+
     const [assets] = await this.prisma.$queryRaw<
       {
         count: number;
@@ -97,7 +123,7 @@ export class PredictedDataService {
              COUNT(DISTINCT t."entityId")::int AS entities,
              COUNT(DISTINCT t."parameterId")::int AS parameters
       FROM "PredictedData" t
-      WHERE t."buildingId" = ${buildingId}`;
+      WHERE t."buildingId" = ${buildingId} AND t."entityType"::text IN ('DEVICE', 'EQUIPMENT')`;
 
     const energy = await this.prisma.$queryRaw<
       {
@@ -134,7 +160,18 @@ export class PredictedDataService {
     });
 
     const categories = await this.prisma.$queryRaw<
-      { id: string; name: string; code: string; description: string | null; isBaseline: boolean; energyScenarioType: string; assetValues: number; energyValues: number; first: Date | null; last: Date | null }[]
+      {
+        id: string;
+        name: string;
+        code: string;
+        description: string | null;
+        isBaseline: boolean;
+        energyScenarioType: string;
+        assetValues: number;
+        energyValues: number;
+        first: Date | null;
+        last: Date | null;
+      }[]
     >`
       SELECT c."id", c."name", c."code", c."description", c."isBaseline", c."energyScenarioType",
              (CASE WHEN c."isBaseline" THEN (SELECT COUNT(*) FROM "PredictedData" d WHERE d."buildingId" = c."buildingId")
@@ -150,6 +187,8 @@ export class PredictedDataService {
     return {
       buildingId,
       assets,
+      sensors: sumOf(['SENSOR']),
+      lighting: sumOf(['LIGHTING']),
       energy: Object.fromEntries(energy.map((row) => [row.scenario, row])),
       weather,
       datasets,
@@ -236,7 +275,8 @@ export class PredictedDataService {
 
     // --- entities in this building (ASSET) ----------------------------
     const inBuilding = { room: { floor: { buildingId: dto.buildingId } } };
-    const [equipment, devices, rooms] =
+    const target = dto.kind === 'ASSET' ? (dto.target ?? 'ASSET') : null;
+    const [equipment, devices, rooms, sensors, lights] =
       dto.kind === 'ASSET'
         ? await Promise.all([
             db.equipment.findMany({
@@ -256,8 +296,30 @@ export class PredictedDataService {
               where: { floor: { buildingId: dto.buildingId } },
               select: { id: true, roomNumber: true, name: true },
             }),
+            db.sensor.findMany({
+              where: inBuilding,
+              select: { id: true, tag: true, name: true, type: true, roomId: true },
+            }),
+            // Lighting installations with their own tag (raw: column added in 20261228200000).
+            db.$queryRaw`
+              SELECT li."id", li."tag", l."tag" AS "lightingTag", r."roomNumber"
+              FROM "LightingInstallation" li
+              JOIN "Lighting" l ON l."id" = li."lightingId"
+              JOIN "Room" r ON r."id" = li."roomId" JOIN "Floor" f ON f."id" = r."floorId"
+              WHERE f."buildingId" = ${dto.buildingId}`,
           ])
-        : [[], [], []];
+        : [[], [], [], [], []];
+    const sensorByTag = new Map<string, any>(
+      sensors.map((x: any) => [squash(x.tag), x]),
+    );
+    // Lighting by its own tag, and by "<fitting tag>@<room>" (only when unique).
+    const lightByTag = new Map<string, any>();
+    const lightByPair = new Map<string, any[]>();
+    for (const l of lights as any[]) {
+      if (l.tag) lightByTag.set(squash(l.tag), l);
+      const pair = `${squash(l.lightingTag)}@${squash(l.roomNumber)}`;
+      lightByPair.set(pair, [...(lightByPair.get(pair) ?? []), l]);
+    }
     const equipmentByTag = new Map<string, any>(
       equipment.map((e: any) => [squash(e.tag), e]),
     );
@@ -292,10 +354,32 @@ export class PredictedDataService {
           );
         } else {
           const t = squash(token);
-          const eq = equipmentByTag.get(t);
-          const dev = deviceByTag.get(t);
-          const room = roomByNumber.get(t);
-          if (eq)
+          const sensor = target === 'SENSOR' ? sensorByTag.get(t) : null;
+          let light: any = null;
+          if (target === 'LIGHTING') {
+            light = lightByTag.get(t) ?? null;
+            if (!light && token.includes('@')) {
+              const [fit, roomNo] = token.split('@').map((x) => squash(x));
+              const list = lightByPair.get(`${fit}@${roomNo}`) ?? [];
+              if (list.length === 1) light = list[0];
+              else if (list.length > 1)
+                errors.push(
+                  `"${token}" matches ${list.length} lighting installations. Use their own tags (${list.map((l) => l.tag).join(', ')}).`,
+                );
+            }
+          }
+          const eq = target === 'ASSET' ? equipmentByTag.get(t) : null;
+          const dev = target === 'ASSET' ? deviceByTag.get(t) : null;
+          const room = target === 'ASSET' ? roomByNumber.get(t) : null;
+          if (target === 'SENSOR' && !sensor && (deviceByTag.has(t) || equipmentByTag.has(t)))
+            errors.push(
+              `"${token}" is a device / equipment, not a sensor. Upload it as "Equipment / device data".`,
+            );
+          if (sensor) {
+            entity = { type: 'SENSOR', id: sensor.id, tag: sensor.tag, via: 'sensor' };
+          } else if (light) {
+            entity = { type: 'LIGHTING', id: light.id, tag: light.tag ?? token, via: 'lighting' };
+          } else if (eq)
             entity = {
               type: 'EQUIPMENT',
               id: eq.id,
@@ -342,7 +426,11 @@ export class PredictedDataService {
               );
           } else {
             errors.push(
-              `"${token}" is not an equipment tag, device tag or room number in this building.`,
+              target === 'SENSOR'
+                ? `"${token}" is not a sensor tag in this building. Add the sensor first (Sensors page or Bulk Import → Sensors).`
+                : target === 'LIGHTING'
+                  ? `"${token}" is not a lighting tag (or "<fitting tag>@<room>") in this building.`
+                  : `"${token}" is not an equipment tag, device tag or room number in this building. Sensors and lighting have their own upload kinds.`,
             );
           }
         }
@@ -384,12 +472,22 @@ export class PredictedDataService {
   }
 
   /** Energy scenario holding a category's end-use results (older rows: matched by scenarioType). */
-  private async findScenario(db: Db, buildingId: string, category: CategoryRow) {
+  private async findScenario(
+    db: Db,
+    buildingId: string,
+    category: CategoryRow,
+  ) {
     return (
-      (await db.energyScenario.findFirst({ where: { buildingId, categoryId: category.id } })) ??
+      (await db.energyScenario.findFirst({
+        where: { buildingId, categoryId: category.id },
+      })) ??
       (category.energyScenarioType !== 'CATEGORY'
         ? await db.energyScenario.findFirst({
-            where: { buildingId, scenarioType: category.energyScenarioType, categoryId: null },
+            where: {
+              buildingId,
+              scenarioType: category.energyScenarioType,
+              categoryId: null,
+            },
           })
         : null)
     );
@@ -397,7 +495,9 @@ export class PredictedDataService {
 
   /** Prisma model that stores a category's device / equipment values. */
   private assetModel(category: CategoryRow | null) {
-    return !category || category.isBaseline ? 'predictedData' : 'predictedCategoryData';
+    return !category || category.isBaseline
+      ? 'predictedData'
+      : 'predictedCategoryData';
   }
 
   private async existingCount(
@@ -414,7 +514,9 @@ export class PredictedDataService {
       if (dto.kind === 'ASSET' && dto.categoryName && !category) return 0;
       return db[this.assetModel(category)].count({
         where: {
-          ...(category && !category.isBaseline ? { categoryId: category.id } : {}),
+          ...(category && !category.isBaseline
+            ? { categoryId: category.id }
+            : {}),
           recordedAt: { gte: from, lte: to },
           OR: pairs.map((c) => ({
             parameterId: c.parameter.id,
@@ -515,21 +617,27 @@ export class PredictedDataService {
   private async afterAssetDataChange(buildingId: string) {
     await this.latestValues.rebuild(buildingId, 'PREDICTED');
     await this.prisma.$executeRaw`
-      INSERT INTO "AssetParameter" ("id", "entityType", "deviceId", "equipmentId", "parameterId", "isEnergyMeter", "updatedAt")
-      SELECT 'ap_' || md5(COALESCE(tl."deviceId", '') || COALESCE(tl."equipmentId", '') || tl."parameterId"),
-             tl."entityType", tl."deviceId", tl."equipmentId", tl."parameterId",
-             (p."unit" ILIKE 'kw' AND p."name" ~* '(electric|power)'), NOW()
+      INSERT INTO "AssetParameter" ("id", "entityType", "deviceId", "equipmentId", "sensorId", "lightingInstallationId", "parameterId", "isEnergyMeter", "updatedAt")
+      SELECT 'ap_' || md5(tl."entityId" || tl."parameterId"),
+             tl."entityType", tl."deviceId", tl."equipmentId",
+             CASE WHEN tl."entityType"::text = 'SENSOR' THEN tl."entityId" END,
+             CASE WHEN tl."entityType"::text = 'LIGHTING' THEN tl."entityId" END,
+             tl."parameterId",
+             (tl."entityType"::text IN ('DEVICE', 'EQUIPMENT') AND p."unit" ILIKE 'kw' AND p."name" ~* '(electric|power)'), NOW()
       FROM "LatestValue" tl
       JOIN "Parameter" p ON p."id" = tl."parameterId"
       WHERE tl."buildingId" = ${buildingId}
       ON CONFLICT DO NOTHING`;
     // Items / parameters that so far only have ECM (non-Baseline) values.
     await this.prisma.$executeRaw`
-      INSERT INTO "AssetParameter" ("id", "entityType", "deviceId", "equipmentId", "parameterId", "isEnergyMeter", "updatedAt")
-      SELECT 'ap_' || md5(COALESCE(d."deviceId", '') || COALESCE(d."equipmentId", '') || d."parameterId"),
-             d."entityType", d."deviceId", d."equipmentId", d."parameterId",
-             (p."unit" ILIKE 'kw' AND p."name" ~* '(electric|power)'), NOW()
-      FROM (SELECT DISTINCT "entityType", "deviceId", "equipmentId", "parameterId"
+      INSERT INTO "AssetParameter" ("id", "entityType", "deviceId", "equipmentId", "sensorId", "lightingInstallationId", "parameterId", "isEnergyMeter", "updatedAt")
+      SELECT 'ap_' || md5(d."entityId" || d."parameterId"),
+             d."entityType", d."deviceId", d."equipmentId",
+             CASE WHEN d."entityType"::text = 'SENSOR' THEN d."entityId" END,
+             CASE WHEN d."entityType"::text = 'LIGHTING' THEN d."entityId" END,
+             d."parameterId",
+             (d."entityType"::text IN ('DEVICE', 'EQUIPMENT') AND p."unit" ILIKE 'kw' AND p."name" ~* '(electric|power)'), NOW()
+      FROM (SELECT DISTINCT "entityType", "entityId", "deviceId", "equipmentId", "parameterId"
             FROM "PredictedCategoryData" WHERE "buildingId" = ${buildingId}) d
       JOIN "Parameter" p ON p."id" = d."parameterId"
       ON CONFLICT DO NOTHING`;
@@ -569,8 +677,17 @@ export class PredictedDataService {
           });
 
         const category =
-          dto.kind === 'WEATHER' ? null : (await resolveCategory(db, dto.buildingId, dto, true)).category;
-        const existing = await this.existingCount(db, dto, resolved, from, to, category);
+          dto.kind === 'WEATHER'
+            ? null
+            : (await resolveCategory(db, dto.buildingId, dto, true)).category;
+        const existing = await this.existingCount(
+          db,
+          dto,
+          resolved,
+          from,
+          to,
+          category,
+        );
         if (dto.mode === 'NEW' && existing > 0) {
           throw new ConflictException(
             `${existing} predicted values already exist for these items in this period. Use "Update existing" or "Replace all".`,
@@ -664,9 +781,22 @@ export class PredictedDataService {
         // ---- delete according to mode ------------------------------------
         let deleted = 0;
         if (dto.mode === 'REPLACE')
-          deleted = await this.deleteAll(db, dto.buildingId, dto.kind, category);
+          deleted = await this.deleteAll(
+            db,
+            dto.buildingId,
+            dto.kind,
+            category,
+            dto.target,
+          );
         else if (dto.mode === 'UPDATE')
-          deleted = await this.deleteOverlap(db, dto, resolved, from, to, category);
+          deleted = await this.deleteOverlap(
+            db,
+            dto,
+            resolved,
+            from,
+            to,
+            category,
+          );
 
         // ---- insert -------------------------------------------------------
         let inserted = 0;
@@ -677,7 +807,10 @@ export class PredictedDataService {
           for (let i = 0; i < rows.length; i += BATCH) {
             const chunk = rows.slice(i, i + BATCH);
             // PredictedData numbers itself (BIGINT identity); other tables still use seqNo counters.
-            if (model !== 'predictedData' && model !== 'predictedCategoryData') {
+            if (
+              model !== 'predictedData' &&
+              model !== 'predictedCategoryData'
+            ) {
               const start = await next(model);
               seq.set(model, start - 1 + chunk.length);
               chunk.forEach((row, k) => (row.seqNo = start + k));
@@ -715,7 +848,9 @@ export class PredictedDataService {
                 recordedAt: dates[i],
                 value: Number(value),
                 source: PREDICTED_SOURCE,
-                ...(category && !category.isBaseline ? { categoryId: category.id } : {}),
+                ...(category && !category.isBaseline
+                  ? { categoryId: category.id }
+                  : {}),
               });
             });
             if (rows.length >= BATCH * 4)
@@ -727,7 +862,11 @@ export class PredictedDataService {
           let scenario = await this.findScenario(db, dto.buildingId, cat);
           if (!scenario) {
             let name = `${cat.name} model`;
-            if (await db.energyScenario.findFirst({ where: { buildingId: dto.buildingId, name } }))
+            if (
+              await db.energyScenario.findFirst({
+                where: { buildingId: dto.buildingId, name },
+              })
+            )
               name = `${cat.name} model (${cat.code})`;
             scenario = await db.energyScenario.create({
               data: {
@@ -826,7 +965,8 @@ export class PredictedDataService {
             organizationId: building.organizationId,
             buildingId: dto.buildingId,
             kind: dto.kind,
-            scenarioType: category?.energyScenarioType ?? dto.scenarioType ?? null,
+            scenarioType:
+              category?.energyScenarioType ?? dto.scenarioType ?? null,
             categoryId: category?.id ?? null,
             mode: dto.mode,
             fileName: dto.fileName ?? null,
@@ -854,7 +994,13 @@ export class PredictedDataService {
           inserted,
           deleted,
           created,
-          category: category ? { id: category.id, name: category.name, isBaseline: category.isBaseline } : null,
+          category: category
+            ? {
+                id: category.id,
+                name: category.name,
+                isBaseline: category.isBaseline,
+              }
+            : null,
         };
       },
       { timeout: 600_000, maxWait: 30_000 },
@@ -876,7 +1022,9 @@ export class PredictedDataService {
       for (const column of resolved) {
         const result = await db[this.assetModel(category)].deleteMany({
           where: {
-            ...(category && !category.isBaseline ? { categoryId: category.id } : {}),
+            ...(category && !category.isBaseline
+              ? { categoryId: category.id }
+              : {}),
             entityId: column.entity!.id,
             parameterId: column.parameter.id,
             recordedAt: { gte: from, lte: to },
@@ -919,12 +1067,24 @@ export class PredictedDataService {
     buildingId: string,
     kind: string,
     category: CategoryRow | null,
+    target: string = 'ASSET',
   ) {
     if (kind === 'ASSET') {
+      // Equipment / device data, sensor data and lighting data are replaced separately.
+      const entityType = {
+        in:
+          target === 'SENSOR'
+            ? ['SENSOR']
+            : target === 'LIGHTING'
+              ? ['LIGHTING']
+              : ['DEVICE', 'EQUIPMENT'],
+      };
       const result =
         !category || category.isBaseline
-          ? await db.predictedData.deleteMany({ where: { buildingId } })
-          : await db.predictedCategoryData.deleteMany({ where: { buildingId, categoryId: category.id } });
+          ? await db.predictedData.deleteMany({ where: { buildingId, entityType } })
+          : await db.predictedCategoryData.deleteMany({
+              where: { buildingId, categoryId: category.id, entityType },
+            });
       return result.count;
     }
     if (kind === 'ENERGY') {
@@ -961,17 +1121,36 @@ export class PredictedDataService {
           dto.kind === 'WEATHER'
             ? null
             : dto.categoryId
-              ? (await resolveCategory(tx, dto.buildingId, { categoryId: dto.categoryId }, false)).category
+              ? (
+                  await resolveCategory(
+                    tx,
+                    dto.buildingId,
+                    { categoryId: dto.categoryId },
+                    false,
+                  )
+                ).category
               : dto.scenarioType === 'BASELINE'
-                ? await (tx as Db).predictedCategory.findFirst({ where: { buildingId: dto.buildingId, energyScenarioType: 'BASELINE' } })
+                ? await (tx as Db).predictedCategory.findFirst({
+                    where: {
+                      buildingId: dto.buildingId,
+                      energyScenarioType: 'BASELINE',
+                    },
+                  })
                 : await ensureBaseline(tx, dto.buildingId);
-        const deleted = await this.deleteAll(tx, dto.buildingId, dto.kind, category);
+        const deleted = await this.deleteAll(
+          tx,
+          dto.buildingId,
+          dto.kind,
+          category,
+          dto.target,
+        );
         await (tx as Db).predictedDataset.create({
           data: {
             organizationId: building.organizationId,
             buildingId: dto.buildingId,
             kind: dto.kind,
-            scenarioType: category?.energyScenarioType ?? dto.scenarioType ?? null,
+            scenarioType:
+              category?.energyScenarioType ?? dto.scenarioType ?? null,
             categoryId: category?.id ?? null,
             mode: 'DELETE',
             deletedCount: deleted,

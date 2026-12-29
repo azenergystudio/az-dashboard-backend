@@ -10,14 +10,14 @@ git pull --ff-only
 npm ci
 npx prisma generate
 npx prisma migrate deploy
-npm run build
+NODE_OPTIONS=--max-old-space-size=3072 npm run build
 sudo systemctl restart azdash-backend
 
 echo "-- Frontend"
 cd "$APP/frontend"
 git pull --ff-only
 npm ci
-NODE_OPTIONS=--max-old-space-size=1536 npm run build
+NODE_OPTIONS=--max-old-space-size=3072 npm run build
 chmod -R o+rX "$APP/frontend/dist"
 
 sleep 3

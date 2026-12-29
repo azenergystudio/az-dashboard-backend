@@ -6,7 +6,9 @@ import { ReadingKind, isLiveSource, tableFor } from './reading-tables';
 
 export type LatestRow = {
   buildingId: string;
-  entityType: 'DEVICE' | 'EQUIPMENT';
+  entityType: 'DEVICE' | 'EQUIPMENT' | 'SENSOR' | 'LIGHTING';
+  /** Needed for sensors / lighting (they have no deviceId / equipmentId). */
+  entityId?: string | null;
   deviceId: string | null;
   equipmentId: string | null;
   parameterId: string;
@@ -31,7 +33,7 @@ export class LatestValuesService {
     const newest = new Map<string, LatestRow>();
     for (const row of rows) {
       const kind = isLiveSource(row.source) ? 'LIVE' : 'PREDICTED';
-      const key = `${row.deviceId ?? row.equipmentId}|${row.parameterId}|${kind}`;
+      const key = `${row.entityId ?? row.deviceId ?? row.equipmentId}|${row.parameterId}|${kind}`;
       const current = newest.get(key);
       if (!current || current.recordedAt < row.recordedAt) newest.set(key, row);
     }
@@ -39,7 +41,7 @@ export class LatestValuesService {
     for (let i = 0; i < list.length; i += 1000) {
       const chunk = list.slice(i, i + 1000);
       const values = chunk.map((row) => {
-        const entityId = row.deviceId ?? row.equipmentId!;
+        const entityId = row.entityId ?? row.deviceId ?? row.equipmentId!;
         const kind = isLiveSource(row.source) ? 'LIVE' : 'PREDICTED';
         return Prisma.sql`(${`lv_${entityId}_${row.parameterId}_${kind}`}, ${row.buildingId}, ${row.entityType}::"AssetKind", ${entityId}, ${row.deviceId}, ${row.equipmentId},
           ${row.parameterId}, ${kind}, ${row.value}, ${row.quality}, ${row.source}::"DataSource", ${row.recordedAt}, NOW())`;

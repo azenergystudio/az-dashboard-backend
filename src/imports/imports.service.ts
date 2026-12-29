@@ -1,3 +1,4 @@
+import { createDefaultSensors } from '../common/utils/asset-extras.util';
 import {
   BadRequestException,
   ForbiddenException,
@@ -179,10 +180,19 @@ export class ImportsService {
         }
 
         await this.write(tx, planned);
-        return { ...summary, committed: true };
+        return {
+          ...summary,
+          committed: true,
+          newBuildingIds: planned.buildings.map((b) => b.ref.id).filter(Boolean) as string[],
+        };
       },
       { timeout: 300_000, maxWait: 20_000 },
-    );
+    ).then(async (result: any) => {
+      // New buildings get their MISC room and default sensors (after the import's own seqNos).
+      for (const id of result?.newBuildingIds ?? []) await createDefaultSensors(this.prisma, id);
+      if (result) delete result.newBuildingIds;
+      return result;
+    });
   }
 
   // ===================================================================== plan

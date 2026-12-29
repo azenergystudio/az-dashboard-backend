@@ -135,6 +135,22 @@ export type LightingInstallation = Prisma.LightingInstallationModel
  */
 export type Sensor = Prisma.SensorModel
 /**
+ * Model SensorRoomMapping
+ * Other rooms a sensor serves / covers (its own room is not listed).
+ */
+export type SensorRoomMapping = Prisma.SensorRoomMappingModel
+/**
+ * Model LightingRoomMapping
+ * Other rooms a lighting installation serves.
+ */
+export type LightingRoomMapping = Prisma.LightingRoomMappingModel
+/**
+ * Model Schematic
+ * Schematic drawing of a floor: shapes linked to rooms, devices, equipment,
+ * sensors or lighting. `shapes` = [{id, kind, points, label, links:[{type,id}]}].
+ */
+export type Schematic = Prisma.SchematicModel
+/**
  * Model Parameter
  * 
  */
@@ -313,3 +329,11 @@ export type PredictedCategoryData = Prisma.PredictedCategoryDataModel
  * with theme = "custom:<id>". light / dark: { tokenName: "#rrggbb" }.
  */
 export type CustomTheme = Prisma.CustomThemeModel
+/**
+ * Model ResourceType
+ * A measured resource with its own dashboard card and page (Water, Waste, CO2 …).
+ * Parameters whose name contains `keyword` and whose unit is in `units` are added up
+ * (SUM) or averaged (AVG) for every building. Adding a type here adds the card and
+ * the page in the app; no code change is needed.
+ */
+export type ResourceType = Prisma.ResourceTypeModel

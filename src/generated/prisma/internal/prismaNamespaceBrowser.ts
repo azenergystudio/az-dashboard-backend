@@ -70,6 +70,9 @@ export const ModelName = {
   Lighting: 'Lighting',
   LightingInstallation: 'LightingInstallation',
   Sensor: 'Sensor',
+  SensorRoomMapping: 'SensorRoomMapping',
+  LightingRoomMapping: 'LightingRoomMapping',
+  Schematic: 'Schematic',
   Parameter: 'Parameter',
   ParameterTemplate: 'ParameterTemplate',
   ParameterTemplateItem: 'ParameterTemplateItem',
@@ -101,7 +104,8 @@ export const ModelName = {
   AlertEvent: 'AlertEvent',
   PredictedCategory: 'PredictedCategory',
   PredictedCategoryData: 'PredictedCategoryData',
-  CustomTheme: 'CustomTheme'
+  CustomTheme: 'CustomTheme',
+  ResourceType: 'ResourceType'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -402,6 +406,8 @@ export const LightingInstallationScalarFieldEnum = {
   seqNo: 'seqNo',
   lightingId: 'lightingId',
   roomId: 'roomId',
+  tag: 'tag',
+  name: 'name',
   quantity: 'quantity',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -423,6 +429,42 @@ export const SensorScalarFieldEnum = {
 } as const
 
 export type SensorScalarFieldEnum = (typeof SensorScalarFieldEnum)[keyof typeof SensorScalarFieldEnum]
+
+
+export const SensorRoomMappingScalarFieldEnum = {
+  id: 'id',
+  sensorId: 'sensorId',
+  roomId: 'roomId',
+  createdAt: 'createdAt'
+} as const
+
+export type SensorRoomMappingScalarFieldEnum = (typeof SensorRoomMappingScalarFieldEnum)[keyof typeof SensorRoomMappingScalarFieldEnum]
+
+
+export const LightingRoomMappingScalarFieldEnum = {
+  id: 'id',
+  lightingInstallationId: 'lightingInstallationId',
+  roomId: 'roomId',
+  createdAt: 'createdAt'
+} as const
+
+export type LightingRoomMappingScalarFieldEnum = (typeof LightingRoomMappingScalarFieldEnum)[keyof typeof LightingRoomMappingScalarFieldEnum]
+
+
+export const SchematicScalarFieldEnum = {
+  id: 'id',
+  buildingId: 'buildingId',
+  floorId: 'floorId',
+  name: 'name',
+  image: 'image',
+  width: 'width',
+  height: 'height',
+  shapes: 'shapes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SchematicScalarFieldEnum = (typeof SchematicScalarFieldEnum)[keyof typeof SchematicScalarFieldEnum]
 
 
 export const ParameterScalarFieldEnum = {
@@ -690,6 +732,8 @@ export const AssetParameterScalarFieldEnum = {
   entityType: 'entityType',
   deviceId: 'deviceId',
   equipmentId: 'equipmentId',
+  sensorId: 'sensorId',
+  lightingInstallationId: 'lightingInstallationId',
   parameterId: 'parameterId',
   endUseId: 'endUseId',
   isEnergyMeter: 'isEnergyMeter',
@@ -1031,6 +1075,26 @@ export const CustomThemeScalarFieldEnum = {
 } as const
 
 export type CustomThemeScalarFieldEnum = (typeof CustomThemeScalarFieldEnum)[keyof typeof CustomThemeScalarFieldEnum]
+
+
+export const ResourceTypeScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  name: 'name',
+  unit: 'unit',
+  keyword: 'keyword',
+  units: 'units',
+  aggregation: 'aggregation',
+  description: 'description',
+  icon: 'icon',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  isBuiltIn: 'isBuiltIn',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ResourceTypeScalarFieldEnum = (typeof ResourceTypeScalarFieldEnum)[keyof typeof ResourceTypeScalarFieldEnum]
 
 
 export const SortOrder = {

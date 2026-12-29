@@ -439,6 +439,28 @@ export class FloorsService {
     const flatten = <T extends { room: unknown }>(list: T[]) =>
       list.map((item) => item.room);
 
+    // Sensors / lighting: own tag, name and mapped rooms (raw: added in 20261228200000).
+    const sensorIds = rooms.flatMap((r) => r.sensors.map((x) => x.id));
+    const lightIds = rooms.flatMap((r) => r.lightingInstallations.map((x) => x.id));
+    const [lightTags, sensorMaps, lightMaps]: any[][] = await Promise.all([
+      lightIds.length
+        ? this.prisma.$queryRaw<any[]>`SELECT "id", "tag", "name" FROM "LightingInstallation" WHERE "id" IN (${Prisma.join(lightIds)})`
+        : Promise.resolve([] as any[]),
+      sensorIds.length
+        ? this.prisma.$queryRaw<any[]>`
+            SELECT m."sensorId" AS "itemId", r."id", r."name", r."roomNumber", r."floorId"
+            FROM "SensorRoomMapping" m JOIN "Room" r ON r."id" = m."roomId" WHERE m."sensorId" IN (${Prisma.join(sensorIds)})`
+        : Promise.resolve([] as any[]),
+      lightIds.length
+        ? this.prisma.$queryRaw<any[]>`
+            SELECT m."lightingInstallationId" AS "itemId", r."id", r."name", r."roomNumber", r."floorId"
+            FROM "LightingRoomMapping" m JOIN "Room" r ON r."id" = m."roomId" WHERE m."lightingInstallationId" IN (${Prisma.join(lightIds)})`
+        : Promise.resolve([] as any[]),
+    ]);
+    const tagOf = new Map(lightTags.map((t: any) => [t.id, t]));
+    const roomsOf = (maps: any[], id: string) =>
+      maps.filter((m) => m.itemId === id).map(({ itemId: _i, ...r }) => r);
+
     return {
       floor: this.present(floor),
       rooms: rooms.map((room) => ({
@@ -461,8 +483,16 @@ export class FloorsService {
             (r: any) => r.id !== room.id,
           ),
         })),
-        sensors: room.sensors,
-        lighting: room.lightingInstallations,
+        sensors: room.sensors.map((sensor) => ({
+          ...sensor,
+          connectedRooms: roomsOf(sensorMaps, sensor.id),
+        })),
+        lighting: room.lightingInstallations.map((li) => ({
+          ...li,
+          tag: (tagOf.get(li.id) as any)?.tag ?? `${li.lighting.tag}-${room.roomNumber}`,
+          name: (tagOf.get(li.id) as any)?.name ?? null,
+          connectedRooms: roomsOf(lightMaps, li.id),
+        })),
         servedByDevices: room.deviceRoomMappings
           .map((mapping) => mapping.device)
           .filter((device) => device.roomId !== room.id),

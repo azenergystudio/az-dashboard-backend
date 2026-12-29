@@ -328,7 +328,7 @@ export class AssetLinksService {
   async buildingParameters(user: AuthenticatedUser, buildingId: string) {
     await this.tenancy.assertBuilding(user, buildingId);
     const inBuilding = { room: { floor: { buildingId } } };
-    return this.prisma.assetParameter.findMany({
+    const rows: any[] = await this.prisma.assetParameter.findMany({
       where: { OR: [{ device: inBuilding }, { equipment: inBuilding }] },
       include: {
         ...parameterInclude,
@@ -338,6 +338,34 @@ export class AssetLinksService {
       orderBy: [{ entityType: 'asc' }, { createdAt: 'asc' }],
       take: 20000,
     });
+    // Sensors and lighting installations (raw: columns added in 20261228200000).
+    const extra = await this.prisma.$queryRaw<any[]>`
+      SELECT ap."id", ap."entityType"::text AS "entityType", ap."parameterId", ap."isEnergyMeter", ap."pointName",
+             ap."sensorId", ap."lightingInstallationId",
+             json_build_object('id', p."id", 'name', p."name", 'unit', p."unit", 'description', p."description") AS parameter,
+             CASE WHEN s."id" IS NOT NULL THEN json_build_object('id', s."id", 'tag', s."tag", 'name', s."name") END AS sensor,
+             CASE WHEN li."id" IS NOT NULL THEN json_build_object('id', li."id", 'tag', COALESCE(li."tag", l."tag"), 'name', COALESCE(li."name", l."name")) END AS lighting
+      FROM "AssetParameter" ap
+      JOIN "Parameter" p ON p."id" = ap."parameterId"
+      LEFT JOIN "Sensor" s ON s."id" = ap."sensorId"
+      LEFT JOIN "LightingInstallation" li ON li."id" = ap."lightingInstallationId"
+      LEFT JOIN "Lighting" l ON l."id" = li."lightingId"
+      JOIN "Room" r ON r."id" = COALESCE(s."roomId", li."roomId")
+      JOIN "Floor" f ON f."id" = r."floorId"
+      WHERE f."buildingId" = ${buildingId}
+      LIMIT 20000`;
+    return [
+      ...rows,
+      ...extra.map((x) => ({
+        ...x,
+        deviceId: null,
+        equipmentId: null,
+        device: null,
+        equipment: null,
+        endUse: null,
+        sourceDevice: null,
+      })),
+    ];
   }
 
   /** Replace the parameter set of a device / equipment. */

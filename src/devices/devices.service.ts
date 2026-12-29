@@ -23,8 +23,9 @@ export const roomLocationSelect = {
     select: {
       id: true,
       name: true,
+      floorNumber: true,
       buildingId: true,
-      building: { select: { id: true, name: true, organizationId: true } },
+      building: { select: { id: true, name: true, organizationId: true, timezone: true } },
     },
   },
 } as const;

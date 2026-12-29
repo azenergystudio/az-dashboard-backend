@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsArray, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class CreateSensorDto {
   @IsString()
@@ -13,11 +13,23 @@ export class CreateSensorDto {
   @IsNotEmpty()
   type!: string;
 
+  /** °C, %, ppm, lux, yes/no … */
   @IsString()
   @IsNotEmpty()
   unit!: string;
 
+  /** Room it is installed in. Leave out to use the building's MISC room (buildingId needed then). */
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  roomId!: string;
+  roomId?: string;
+
+  @IsOptional()
+  @IsString()
+  buildingId?: string;
+
+  /** Other rooms the sensor serves / covers. */
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  connectedRoomIds?: string[];
 }

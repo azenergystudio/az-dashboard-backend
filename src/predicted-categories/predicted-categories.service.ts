@@ -8,6 +8,7 @@ import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interfa
 import { PermissionsList as P } from '../auth/constants/permissions';
 import { ENERGY_PARAMETER_FILTER } from '../analytics/energy.service';
 import { categoryCode } from './category.util';
+import { ResourceDef, resourceFactor, resourceFilter } from '../resource-types/resource-type.util';
 
 const BUCKETS = ['hour', 'day', 'week', 'month', 'year'] as const;
 type Bucket = (typeof BUCKETS)[number];
@@ -170,9 +171,17 @@ export class PredictedCategoriesService {
       orderBy: [{ isBaseline: 'desc' }, { sortOrder: 'asc' }, { name: 'asc' }],
     });
     const energyFilter = Prisma.raw(ENERGY_PARAMETER_FILTER);
+    const resourceTypes = await this.prisma.$queryRaw<ResourceDef[]>`SELECT * FROM "ResourceType" WHERE "isActive" = true`.catch(() => [] as ResourceDef[]);
     const out: Record<string, unknown>[] = [];
     type Row = { t: Date; kwh: number; peak: number };
-    const raw: { c: (typeof cats)[number]; endUseSeries: Row[]; endUses: { name: string; kwh: number }[]; meterSeries: Row[]; waterSeries: { t: Date; m3: number }[] }[] = [];
+    const raw: {
+      c: (typeof cats)[number];
+      endUseSeries: Row[];
+      endUses: { name: string; kwh: number }[];
+      meterSeries: Row[];
+      waterSeries: { t: Date; m3: number }[];
+      resources: Record<string, { total: number | null; series: { t: string; v: number }[] }>;
+    }[] = [];
     for (const c of cats) {
       // End-use model (kW per hour = kWh).
       const endUseSeries = await this.prisma.$queryRaw<{ t: Date; kwh: number; peak: number }[]>`
@@ -231,13 +240,28 @@ export class PredictedCategoriesService {
           AND p."name" ~* 'water' AND (p."unit" ILIKE 'l' OR p."unit" ILIKE 'm3' OR p."unit" ILIKE 'm³')
           AND t."recordedAt" >= ${f} AND t."recordedAt" <= ${t}
         GROUP BY 1 ORDER BY 1`;
-      raw.push({ c, endUseSeries, endUses, meterSeries, waterSeries });
+      // Every resource type (Water, Waste, CO2 …): total and series per bucket.
+      const resources: Record<string, { total: number | null; series: { t: string; v: number }[] }> = {};
+      for (const rt of resourceTypes) {
+        const agg = rt.aggregation === 'AVG' ? Prisma.sql`AVG` : Prisma.sql`SUM`;
+        const rows = await this.prisma.$queryRaw<{ t: Date; v: number }[]>`
+          SELECT date_trunc(${bucket}::text, t."recordedAt") AS t, ${agg}(t."value" * ${resourceFactor(rt)})::float AS v
+          FROM ${table} t JOIN "Parameter" p ON p."id" = t."parameterId"
+          WHERE t."buildingId" = ${q.buildingId} AND ${resourceFilter(rt)}
+            AND t."recordedAt" >= ${f} AND t."recordedAt" <= ${t}
+          GROUP BY 1 ORDER BY 1`;
+        if (!rows.length) continue;
+        const total =
+          rt.aggregation === 'AVG' ? rows.reduce((a, r) => a + (r.v ?? 0), 0) / rows.length : rows.reduce((a, r) => a + (r.v ?? 0), 0);
+        resources[rt.key] = { total, series: rows.map((r) => ({ t: new Date(r.t).toISOString(), v: r.v })) };
+      }
+      raw.push({ c, endUseSeries, endUses, meterSeries, waterSeries, resources });
     }
     // One basis for every category so totals compare like with like: the end-use model when every
     // category with data has one, otherwise the meters (a category without meters keeps its model).
     const withData = raw.filter((r) => r.endUseSeries.length || r.meterSeries.length);
     const modelBasis = withData.length > 0 && withData.filter((r) => r.c.energyScenarioType !== 'BASELINE').every((r) => r.endUseSeries.length > 0);
-    for (const { c, endUseSeries, endUses, meterSeries, waterSeries } of raw) {
+    for (const { c, endUseSeries, endUses, meterSeries, waterSeries, resources } of raw) {
       const sum = (rows: { kwh: number }[]) => rows.reduce((s, r) => s + (r.kwh ?? 0), 0);
       const max = (rows: { peak: number }[]) => rows.reduce((m, r) => Math.max(m, r.peak ?? 0), 0);
       const useModel = endUseSeries.length > 0 && (modelBasis || meterSeries.length === 0);
@@ -257,6 +281,7 @@ export class PredictedCategoriesService {
         peakKw: base.length ? max(base) : null,
         waterM3: waterSeries.length ? waterM3 : null,
         endUses,
+        resources,
         series: [...new Set([...base.map((r) => +new Date(r.t)), ...waterSeries.map((r) => +new Date(r.t))])]
           .sort((a, b) => a - b)
           .map((ms) => ({

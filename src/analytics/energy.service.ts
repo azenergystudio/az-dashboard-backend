@@ -8,13 +8,21 @@ import { ReadingKind, tableFor } from '../readings/reading-tables';
 
 export const ENERGY_PERIODS = [
   'today',
+  '7days',
   'daily',
   'weekly',
   'monthly',
   'yearly',
   'cumulative',
+  'custom',
 ] as const;
 export type EnergyPeriod = (typeof ENERGY_PERIODS)[number];
+
+/** "YYYY-MM-DD" → that day at 00:00 UTC (dates in this service are UTC days). */
+const parseDay = (value?: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? '');
+  return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null;
+};
 
 // Live values are in the LiveData table, predicted values in PredictedData
 // (see readings/reading-tables.ts). Re-exported for older imports.
@@ -28,6 +36,13 @@ export {
 export const ENERGY_PARAMETER_FILTER = `p."unit" ILIKE 'kw' AND p."name" ~* '(electric|power)'`;
 
 type Bucket = 'hour' | 'day' | 'week' | 'month' | 'year';
+const BUCKETS: Bucket[] = ['hour', 'day', 'week', 'month', 'year'];
+const BUCKET_MS: Record<Bucket, number> = { hour: 3_600_000, day: 86_400_000, week: 7 * 86_400_000, month: 30 * 86_400_000, year: 365 * 86_400_000 };
+/**
+ * Resolution for a range: one day → hours; up to a month → days; up to a
+ * year → months; longer → years.
+ */
+const autoBucket = (days: number): Bucket => (days <= 1.01 ? 'hour' : days <= 31.5 ? 'day' : days <= 366.5 ? 'month' : 'year');
 
 const round = (value: number | null | undefined, digits = 2) =>
   value === null || value === undefined || !Number.isFinite(value)
@@ -82,7 +97,13 @@ export class EnergyService {
     period: EnergyPeriod,
     anchor: Date,
     first: Date,
+    custom?: { from: Date; to: Date } | null,
   ): { from: Date; to: Date; bucket: Bucket } {
+    if (period === 'custom' && custom) {
+      // Chosen dates: the bucket follows the length of the range.
+      const days = (custom.to.getTime() - custom.from.getTime()) / 86_400_000;
+      return { from: custom.from, to: custom.to, bucket: autoBucket(days) };
+    }
     const y = anchor.getUTCFullYear();
     const m = anchor.getUTCMonth();
     const d = anchor.getUTCDate();
@@ -93,6 +114,12 @@ export class EnergyService {
           from: new Date(Date.UTC(y, m, d)),
           to: new Date(Date.UTC(y, m, d + 1)),
           bucket: 'hour',
+        };
+      case '7days':
+        return {
+          from: new Date(Date.UTC(y, m, d - 6)),
+          to: new Date(Date.UTC(y, m, d + 1)),
+          bucket: 'day',
         };
       case 'daily':
         return {
@@ -118,13 +145,10 @@ export class EnergyService {
           to: new Date(Date.UTC(y + 1, 0, 1)),
           bucket: 'year',
         };
+      case 'custom':
       case 'cumulative': {
         const spanDays = (anchor.getTime() - first.getTime()) / 86_400_000;
-        return {
-          from: first,
-          to: end,
-          bucket: spanDays > 120 ? 'month' : spanDays > 14 ? 'week' : 'day',
-        };
+        return { from: first, to: end, bucket: autoBucket(spanDays) };
       }
     }
   }
@@ -148,9 +172,18 @@ export class EnergyService {
     user: AuthenticatedUser,
     buildingId: string,
     periodInput?: string,
+    fromInput?: string,
+    toInput?: string,
+    bucketInput?: string,
   ) {
+    const customFrom = parseDay(fromInput);
+    const customToDay = parseDay(toInput);
+    const custom =
+      periodInput === 'custom' && customFrom && customToDay && customToDay >= customFrom
+        ? { from: customFrom, to: new Date(customToDay.getTime() + 86_400_000) }
+        : null;
     const period = (
-      ENERGY_PERIODS.includes(periodInput as EnergyPeriod)
+      ENERGY_PERIODS.includes(periodInput as EnergyPeriod) && (periodInput !== 'custom' || custom)
         ? periodInput
         : 'monthly'
     ) as EnergyPeriod;
@@ -190,7 +223,35 @@ export class EnergyService {
       };
     }
 
-    const { from, to, bucket } = this.window(period, range.last, range.first);
+    // "Latest" means today in the building's time zone, not the last value
+    // stored (models often run to the end of the year). Without data today,
+    // the newest day before today is used and the reply says so.
+    const timeZone = building.timezone || 'Asia/Dubai';
+    let todayKey: string;
+    try {
+      todayKey = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    } catch {
+      todayKey = new Date().toISOString().slice(0, 10);
+    }
+    const todayEnd = new Date(parseDay(todayKey)!.getTime() + 86_400_000);
+    let anchor = range.last;
+    if (range.last >= todayEnd) {
+      const [before] = await this.prisma.$queryRaw<{ last: Date | null }[]>`
+        SELECT MAX(r."recordedAt") AS last
+        FROM "EnergyScenarioResult" r JOIN "EnergyScenario" s ON s."id" = r."scenarioId"
+        WHERE s."buildingId" = ${buildingId} AND s."isActive" = true AND r."periodType" = 'HOURLY'
+          AND r."recordedAt" < ${todayEnd}`;
+      anchor = before?.last ?? range.first;
+    }
+    const anchorKey = anchor.toISOString().slice(0, 10);
+    const latest = { today: todayKey, anchorDay: anchorKey, missingToday: anchorKey !== todayKey };
+
+    const chosen = this.window(period, anchor, range.first, custom);
+    const { from, to } = chosen;
+    // "View as" hourly / daily / weekly / monthly / yearly, when it gives at most 10,000 points.
+    const wanted = BUCKETS.includes(bucketInput as Bucket) ? (bucketInput as Bucket) : null;
+    const bucket: Bucket =
+      wanted && (to.getTime() - from.getTime()) / BUCKET_MS[wanted] <= 10_000 ? wanted : chosen.bucket;
 
     const grouped = await this.prisma.$queryRaw<
       { scenario: string; end_use: string; bucket: Date; kwh: number }[]
@@ -217,7 +278,8 @@ export class EnergyService {
         GROUP BY 1, 2
       ) hourly GROUP BY scenario`;
 
-    const anchorYear = range.last.getUTCFullYear();
+    // Annual figures follow the year of the chosen period.
+    const anchorYear = new Date(Math.max(from.getTime(), to.getTime() - 1)).getUTCFullYear();
     const annualRows = await this.prisma.$queryRaw<
       { scenario: string; kwh: number }[]
     >`
@@ -384,7 +446,8 @@ export class EnergyService {
     return {
       ...base,
       available: true,
-      window: { from, to, bucket, anchor: range.last },
+      window: { from, to, bucket, anchor },
+      latest,
       totals: {
         baselineKwh: round(totalBaseline),
         proposedKwh: round(totalProposed),
@@ -408,7 +471,7 @@ export class EnergyService {
           range.first.getUTCFullYear() === anchorYear
             ? range.first
             : new Date(Date.UTC(anchorYear, 0, 1)),
-        coveredTo: range.last,
+        coveredTo: anchor,
       },
       peakDemandKw: {
         baseline: round(peaks.find((p) => isBaseline(p.scenario))?.peak),
@@ -435,6 +498,38 @@ export class EnergyService {
   }
 
   /** Weather station readings for the building (or its organization) in the window. */
+  /**
+   * Weather readings per bucket (hour … year) for the Weather page:
+   * one series per parameter with the average, minimum and maximum.
+   */
+  async weatherSeries(user: AuthenticatedUser, buildingId: string, fromInput?: string, toInput?: string, bucketInput?: string) {
+    await this.building(user, buildingId);
+    const from = new Date(fromInput ?? '');
+    const to = new Date(toInput ?? '');
+    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || !(from < to))
+      throw new BadRequestException('from and to must be dates, from before to.');
+    const bucket: Bucket = BUCKETS.includes(bucketInput as Bucket) ? (bucketInput as Bucket) : autoBucket((to.getTime() - from.getTime()) / 86_400_000);
+    if ((to.getTime() - from.getTime()) / BUCKET_MS[bucket] > 10_000) throw new BadRequestException('Too many points: choose a coarser view.');
+    const building = await this.prisma.building.findUniqueOrThrow({ where: { id: buildingId }, select: { organizationId: true } });
+    const station =
+      (await this.prisma.weatherStation.findFirst({ where: { buildingId, isActive: true } })) ??
+      (await this.prisma.weatherStation.findFirst({ where: { organizationId: building.organizationId, buildingId: null, isActive: true } }));
+    if (!station) return { bucket, station: null, parameters: [] };
+    const rows = await this.prisma.$queryRaw<{ id: string; name: string; unit: string | null; t: Date; avg: number; min: number; max: number }[]>`
+      SELECT p."id", p."name", p."unit", date_trunc(${bucket}::text, w."recordedAt") AS t,
+             AVG(w."value")::float AS avg, MIN(w."value")::float AS min, MAX(w."value")::float AS max
+      FROM "WeatherReading" w JOIN "Parameter" p ON p."id" = w."parameterId"
+      WHERE w."weatherStationId" = ${station.id} AND w."recordedAt" >= ${from} AND w."recordedAt" < ${to}
+      GROUP BY 1, 2, 3, 4 ORDER BY 2, 4`;
+    const byParam = new Map<string, { id: string; name: string; unit: string | null; points: { t: string; avg: number | null; min: number | null; max: number | null }[] }>();
+    for (const r of rows) {
+      const entry = byParam.get(r.id) ?? { id: r.id, name: r.name, unit: r.unit, points: [] };
+      entry.points.push({ t: new Date(r.t).toISOString(), avg: round(r.avg), min: round(r.min), max: round(r.max) });
+      byParam.set(r.id, entry);
+    }
+    return { bucket, station: { id: station.id, name: station.name, sourceName: station.sourceName }, parameters: [...byParam.values()] };
+  }
+
   async weather(buildingId: string, from: Date | null, to: Date | null) {
     const building = await this.prisma.building.findUniqueOrThrow({
       where: { id: buildingId },
@@ -631,6 +726,7 @@ export class EnergyService {
       month?: string;
       years?: string;
       endUseId?: string;
+      bucket?: string;
     },
   ) {
     await this.building(user, buildingId);
@@ -700,10 +796,35 @@ export class EnergyService {
       const days = spanDays(refYear);
       if (days > 370)
         throw new BadRequestException('A range can cover at most one year.');
-      bucket = days <= 2 ? 'hour' : 'day';
+      // "View as": hour (≤ 31 days), day, or month; default by length.
+      const asked = input.bucket;
+      bucket =
+        asked === 'hour' && days <= 31
+          ? 'hour'
+          : asked === 'day'
+            ? 'day'
+            : asked === 'month'
+              ? 'month'
+              : days <= 1
+                ? 'hour'
+                : days <= 31
+                  ? 'day'
+                  : 'month';
       const ref = Date.UTC(refYear, a.month, a.day);
+      const refEnd = new Date(ref + (days - 1) * DAY);
       labels =
-        bucket === 'hour'
+        bucket === 'month'
+          ? Array.from(
+              {
+                length:
+                  (refEnd.getUTCFullYear() - new Date(ref).getUTCFullYear()) * 12 +
+                  refEnd.getUTCMonth() -
+                  new Date(ref).getUTCMonth() +
+                  1,
+              },
+              (_, i) => MONTHS[(new Date(ref).getUTCMonth() + i) % 12],
+            )
+          : bucket === 'hour'
           ? Array.from({ length: days * 24 }, (_, i) => {
               const t = new Date(ref + i * HOUR);
               return `${String(t.getUTCDate()).padStart(2, '0')} ${MONTHS[t.getUTCMonth()]} ${String(t.getUTCHours()).padStart(2, '0')}:00`;
