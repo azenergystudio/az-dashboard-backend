@@ -13,6 +13,10 @@ export type SchematicShape = {
   label?: string;
   color?: string;
   links: { type: 'ROOM' | 'DEVICE' | 'EQUIPMENT' | 'SENSOR' | 'LIGHTING'; id: string }[];
+  /** Connector only: the two shapes it joins (they then act as one group). */
+  connects?: [string, string];
+  /** What the drawing shows on the shape: its label, the linked tags, or nothing. */
+  labelMode?: 'label' | 'tag' | 'none';
 };
 
 export type SaveSchematicInput = {
@@ -54,6 +58,11 @@ export class SchematicsService {
         .filter((l: any) => LINK_TYPES.has(l?.type) && typeof l?.id === 'string')
         .slice(0, 50)
         .map((l: any) => ({ type: l.type, id: l.id })),
+      connects:
+        Array.isArray(raw?.connects) && raw.connects.length === 2 && raw.connects.every((x: unknown) => typeof x === 'string')
+          ? [raw.connects[0], raw.connects[1]]
+          : undefined,
+      labelMode: ['label', 'tag', 'none'].includes(raw?.labelMode) ? raw.labelMode : undefined,
     }));
   }
 
