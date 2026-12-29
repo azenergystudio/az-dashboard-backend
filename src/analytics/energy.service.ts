@@ -99,7 +99,7 @@ export class EnergyService {
     first: Date,
     custom?: { from: Date; to: Date } | null,
   ): { from: Date; to: Date; bucket: Bucket } {
-    if (period === 'custom' && custom) {
+    if (custom) {
       // Chosen dates: the bucket follows the length of the range.
       const days = (custom.to.getTime() - custom.from.getTime()) / 86_400_000;
       return { from: custom.from, to: custom.to, bucket: autoBucket(days) };
@@ -165,7 +165,8 @@ export class EnergyService {
               ? { month: 'short', year: '2-digit', timeZone: 'UTC' }
               : { year: 'numeric', timeZone: 'UTC' };
     const text = new Intl.DateTimeFormat('en-GB', options).format(date);
-    return bucket === 'week' ? `w/c ${text}` : text;
+    // Weeks are labelled with their first day (Monday), without a "w/c" prefix.
+    return text;
   }
 
   async summary(
@@ -178,8 +179,9 @@ export class EnergyService {
   ) {
     const customFrom = parseDay(fromInput);
     const customToDay = parseDay(toInput);
+    // Chosen dates; "cumulative" with dates = a running total over those dates.
     const custom =
-      periodInput === 'custom' && customFrom && customToDay && customToDay >= customFrom
+      (periodInput === 'custom' || periodInput === 'cumulative') && customFrom && customToDay && customToDay >= customFrom
         ? { from: customFrom, to: new Date(customToDay.getTime() + 86_400_000) }
         : null;
     const period = (

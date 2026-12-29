@@ -15,7 +15,8 @@ export class DashboardOverviewService {
     private readonly alerts: AlertsService,
   ) {}
 
-  async overview(user: AuthenticatedUser, buildingId: string) {
+  /** span: 'all' = everything up to now (default); 'year' = the last 12 months up to today. */
+  async overview(user: AuthenticatedUser, buildingId: string, span?: string) {
     if (!buildingId) throw new BadRequestException('buildingId is required.');
     await this.tenancy.assertBuilding(user, buildingId);
 
@@ -111,7 +112,9 @@ export class DashboardOverviewService {
     ]);
 
     const [energy, alerts] = await Promise.all([
-      this.energy.summary(user, buildingId, 'cumulative'),
+      span === 'year'
+        ? this.lastYear(buildingId).then(({ from, to }) => this.energy.summary(user, buildingId, 'cumulative', from, to))
+        : this.energy.summary(user, buildingId, 'cumulative'),
       this.alerts.list(user, buildingId, { limit: 5 }),
     ]);
 
@@ -161,9 +164,25 @@ export class DashboardOverviewService {
         peakDemandKw: energy.peakDemandKw,
         topEndUses: energy.endUses.slice(0, 5),
         series: energy.series,
+        window: energy.window,
+        latest: (energy as any).latest ?? null,
+        span: span === 'year' ? 'year' : 'all',
       },
       weather: energy.weather,
       alerts: { summary: alerts.summary, latest: alerts.items.slice(0, 5) },
     };
+  }
+
+  /** Today and the same date a year earlier ("YYYY-MM-DD", building time zone). */
+  private async lastYear(buildingId: string) {
+    const b = await this.prisma.building.findUnique({ where: { id: buildingId }, select: { timezone: true } });
+    let today: string;
+    try {
+      today = new Intl.DateTimeFormat('en-CA', { timeZone: b?.timezone || 'Asia/Dubai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    } catch {
+      today = new Date().toISOString().slice(0, 10);
+    }
+    const from = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
+    return { from: from.endsWith('02-29') ? `${from.slice(0, 8)}28` : from, to: today };
   }
 }
