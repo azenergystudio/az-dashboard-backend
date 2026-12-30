@@ -172,6 +172,11 @@ export const COLUMNS: Record<
     aliases: ['equipmentmanufacturer'],
   },
   equipment_model: { level: 'equipment', aliases: ['equipmentmodel'] },
+  /** HVAC (default) or Other — which equipment page the item is listed on. */
+  equipment_category: {
+    level: 'equipment',
+    aliases: ['equipmentcategory', 'equipmentgroup', 'equipmentkind'],
+  },
   equipment_serial_number: {
     level: 'equipment',
     aliases: ['equipmentserialnumber'],

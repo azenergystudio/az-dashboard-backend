@@ -39,7 +39,8 @@ export class DashboardController {
     @Query('buildingId') buildingId: string,
     @CurrentUser() user: AuthenticatedUser,
     @Query('span') span?: string,
+    @Query('year') year?: string,
   ) {
-    return this.overviewService.overview(user, buildingId, span);
+    return this.overviewService.overview(user, buildingId, span, year);
   }
 }

@@ -192,4 +192,26 @@ export class AssetLinksController {
   ) {
     return this.service.removeEquipmentRoom(user, id);
   }
+
+  // Attachments between any two assets (device, equipment, sensor, lighting).
+  @Get('asset-attachments')
+  @Permissions(PermissionsList.BUILDINGS_READ)
+  attachments(@Query('kind') kind: string, @Query('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.service.listAttachments(user, kind, id);
+  }
+
+  @Post('asset-attachments')
+  @Permissions(PermissionsList.EQUIPMENTS_UPDATE)
+  attach(
+    @Body() body: { aKind: string; aId: string; bKind: string; bId: string },
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.service.addAttachment(user, { kind: String(body?.aKind ?? ''), id: String(body?.aId ?? '') }, { kind: String(body?.bKind ?? ''), id: String(body?.bId ?? '') });
+  }
+
+  @Delete('asset-attachments/:id')
+  @Permissions(PermissionsList.EQUIPMENTS_UPDATE)
+  detach(@Param('id') id: string, @Query('via') via: string | undefined, @CurrentUser() user: AuthenticatedUser) {
+    return this.service.removeAttachment(user, id, via);
+  }
 }

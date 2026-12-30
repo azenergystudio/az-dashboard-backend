@@ -337,3 +337,9 @@ export type CustomTheme = Prisma.CustomThemeModel
  * the page in the app; no code change is needed.
  */
 export type ResourceType = Prisma.ResourceTypeModel
+/**
+ * Model AssetAttachment
+ * Two assets of a building attached to each other (both directions).
+ * Equipment ↔ device uses EquipmentDevice instead. Kinds: device, equipment, sensor, lighting.
+ */
+export type AssetAttachment = Prisma.AssetAttachmentModel

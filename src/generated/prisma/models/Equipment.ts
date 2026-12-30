@@ -43,6 +43,7 @@ export type EquipmentMinAggregateOutputType = {
   model: string | null
   serialNumber: string | null
   equipmentTypeId: string | null
+  category: string | null
   roomId: string | null
   isActive: boolean | null
   createdAt: Date | null
@@ -58,6 +59,7 @@ export type EquipmentMaxAggregateOutputType = {
   model: string | null
   serialNumber: string | null
   equipmentTypeId: string | null
+  category: string | null
   roomId: string | null
   isActive: boolean | null
   createdAt: Date | null
@@ -73,6 +75,7 @@ export type EquipmentCountAggregateOutputType = {
   model: number
   serialNumber: number
   equipmentTypeId: number
+  category: number
   roomId: number
   isActive: number
   createdAt: number
@@ -98,6 +101,7 @@ export type EquipmentMinAggregateInputType = {
   model?: true
   serialNumber?: true
   equipmentTypeId?: true
+  category?: true
   roomId?: true
   isActive?: true
   createdAt?: true
@@ -113,6 +117,7 @@ export type EquipmentMaxAggregateInputType = {
   model?: true
   serialNumber?: true
   equipmentTypeId?: true
+  category?: true
   roomId?: true
   isActive?: true
   createdAt?: true
@@ -128,6 +133,7 @@ export type EquipmentCountAggregateInputType = {
   model?: true
   serialNumber?: true
   equipmentTypeId?: true
+  category?: true
   roomId?: true
   isActive?: true
   createdAt?: true
@@ -230,6 +236,7 @@ export type EquipmentGroupByOutputType = {
   model: string | null
   serialNumber: string | null
   equipmentTypeId: string
+  category: string
   roomId: string
   isActive: boolean
   createdAt: Date
@@ -268,6 +275,7 @@ export type EquipmentWhereInput = {
   model?: Prisma.StringNullableFilter<"Equipment"> | string | null
   serialNumber?: Prisma.StringNullableFilter<"Equipment"> | string | null
   equipmentTypeId?: Prisma.StringFilter<"Equipment"> | string
+  category?: Prisma.StringFilter<"Equipment"> | string
   roomId?: Prisma.StringFilter<"Equipment"> | string
   isActive?: Prisma.BoolFilter<"Equipment"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Equipment"> | Date | string
@@ -292,6 +300,7 @@ export type EquipmentOrderByWithRelationInput = {
   model?: Prisma.SortOrderInput | Prisma.SortOrder
   serialNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   equipmentTypeId?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -319,6 +328,7 @@ export type EquipmentWhereUniqueInput = Prisma.AtLeast<{
   model?: Prisma.StringNullableFilter<"Equipment"> | string | null
   serialNumber?: Prisma.StringNullableFilter<"Equipment"> | string | null
   equipmentTypeId?: Prisma.StringFilter<"Equipment"> | string
+  category?: Prisma.StringFilter<"Equipment"> | string
   roomId?: Prisma.StringFilter<"Equipment"> | string
   isActive?: Prisma.BoolFilter<"Equipment"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Equipment"> | Date | string
@@ -343,6 +353,7 @@ export type EquipmentOrderByWithAggregationInput = {
   model?: Prisma.SortOrderInput | Prisma.SortOrder
   serialNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   equipmentTypeId?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -366,6 +377,7 @@ export type EquipmentScalarWhereWithAggregatesInput = {
   model?: Prisma.StringNullableWithAggregatesFilter<"Equipment"> | string | null
   serialNumber?: Prisma.StringNullableWithAggregatesFilter<"Equipment"> | string | null
   equipmentTypeId?: Prisma.StringWithAggregatesFilter<"Equipment"> | string
+  category?: Prisma.StringWithAggregatesFilter<"Equipment"> | string
   roomId?: Prisma.StringWithAggregatesFilter<"Equipment"> | string
   isActive?: Prisma.BoolWithAggregatesFilter<"Equipment"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Equipment"> | Date | string
@@ -380,6 +392,7 @@ export type EquipmentCreateInput = {
   manufacturer?: string | null
   model?: string | null
   serialNumber?: string | null
+  category?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -403,6 +416,7 @@ export type EquipmentUncheckedCreateInput = {
   model?: string | null
   serialNumber?: string | null
   equipmentTypeId: string
+  category?: string
   roomId: string
   isActive?: boolean
   createdAt?: Date | string
@@ -424,6 +438,7 @@ export type EquipmentUpdateInput = {
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -447,6 +462,7 @@ export type EquipmentUncheckedUpdateInput = {
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   equipmentTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -469,6 +485,7 @@ export type EquipmentCreateManyInput = {
   model?: string | null
   serialNumber?: string | null
   equipmentTypeId: string
+  category?: string
   roomId: string
   isActive?: boolean
   createdAt?: Date | string
@@ -483,6 +500,7 @@ export type EquipmentUpdateManyMutationInput = {
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -497,6 +515,7 @@ export type EquipmentUncheckedUpdateManyInput = {
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   equipmentTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -522,6 +541,7 @@ export type EquipmentCountOrderByAggregateInput = {
   model?: Prisma.SortOrder
   serialNumber?: Prisma.SortOrder
   equipmentTypeId?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -541,6 +561,7 @@ export type EquipmentMaxOrderByAggregateInput = {
   model?: Prisma.SortOrder
   serialNumber?: Prisma.SortOrder
   equipmentTypeId?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -556,6 +577,7 @@ export type EquipmentMinOrderByAggregateInput = {
   model?: Prisma.SortOrder
   serialNumber?: Prisma.SortOrder
   equipmentTypeId?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   roomId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -776,6 +798,7 @@ export type EquipmentCreateWithoutRoomInput = {
   manufacturer?: string | null
   model?: string | null
   serialNumber?: string | null
+  category?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -798,6 +821,7 @@ export type EquipmentUncheckedCreateWithoutRoomInput = {
   model?: string | null
   serialNumber?: string | null
   equipmentTypeId: string
+  category?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -848,6 +872,7 @@ export type EquipmentScalarWhereInput = {
   model?: Prisma.StringNullableFilter<"Equipment"> | string | null
   serialNumber?: Prisma.StringNullableFilter<"Equipment"> | string | null
   equipmentTypeId?: Prisma.StringFilter<"Equipment"> | string
+  category?: Prisma.StringFilter<"Equipment"> | string
   roomId?: Prisma.StringFilter<"Equipment"> | string
   isActive?: Prisma.BoolFilter<"Equipment"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Equipment"> | Date | string
@@ -862,6 +887,7 @@ export type EquipmentCreateWithoutEquipmentTypeInput = {
   manufacturer?: string | null
   model?: string | null
   serialNumber?: string | null
+  category?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -883,6 +909,7 @@ export type EquipmentUncheckedCreateWithoutEquipmentTypeInput = {
   manufacturer?: string | null
   model?: string | null
   serialNumber?: string | null
+  category?: string
   roomId: string
   isActive?: boolean
   createdAt?: Date | string
@@ -930,6 +957,7 @@ export type EquipmentCreateWithoutDevicesInput = {
   manufacturer?: string | null
   model?: string | null
   serialNumber?: string | null
+  category?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -952,6 +980,7 @@ export type EquipmentUncheckedCreateWithoutDevicesInput = {
   model?: string | null
   serialNumber?: string | null
   equipmentTypeId: string
+  category?: string
   roomId: string
   isActive?: boolean
   createdAt?: Date | string
@@ -988,6 +1017,7 @@ export type EquipmentUpdateWithoutDevicesInput = {
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1010,6 +1040,7 @@ export type EquipmentUncheckedUpdateWithoutDevicesInput = {
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   equipmentTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1030,6 +1061,7 @@ export type EquipmentCreateWithoutConnectedRoomsInput = {
   manufacturer?: string | null
   model?: string | null
   serialNumber?: string | null
+  category?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1052,6 +1084,7 @@ export type EquipmentUncheckedCreateWithoutConnectedRoomsInput = {
   model?: string | null
   serialNumber?: string | null
   equipmentTypeId: string
+  category?: string
   roomId: string
   isActive?: boolean
   createdAt?: Date | string
@@ -1088,6 +1121,7 @@ export type EquipmentUpdateWithoutConnectedRoomsInput = {
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1110,6 +1144,7 @@ export type EquipmentUncheckedUpdateWithoutConnectedRoomsInput = {
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   equipmentTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1130,6 +1165,7 @@ export type EquipmentCreateWithoutPredictedDataInput = {
   manufacturer?: string | null
   model?: string | null
   serialNumber?: string | null
+  category?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1152,6 +1188,7 @@ export type EquipmentUncheckedCreateWithoutPredictedDataInput = {
   model?: string | null
   serialNumber?: string | null
   equipmentTypeId: string
+  category?: string
   roomId: string
   isActive?: boolean
   createdAt?: Date | string
@@ -1188,6 +1225,7 @@ export type EquipmentUpdateWithoutPredictedDataInput = {
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1210,6 +1248,7 @@ export type EquipmentUncheckedUpdateWithoutPredictedDataInput = {
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   equipmentTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1230,6 +1269,7 @@ export type EquipmentCreateWithoutLiveDataInput = {
   manufacturer?: string | null
   model?: string | null
   serialNumber?: string | null
+  category?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1252,6 +1292,7 @@ export type EquipmentUncheckedCreateWithoutLiveDataInput = {
   model?: string | null
   serialNumber?: string | null
   equipmentTypeId: string
+  category?: string
   roomId: string
   isActive?: boolean
   createdAt?: Date | string
@@ -1288,6 +1329,7 @@ export type EquipmentUpdateWithoutLiveDataInput = {
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1310,6 +1352,7 @@ export type EquipmentUncheckedUpdateWithoutLiveDataInput = {
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   equipmentTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1330,6 +1373,7 @@ export type EquipmentCreateWithoutParametersInput = {
   manufacturer?: string | null
   model?: string | null
   serialNumber?: string | null
+  category?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1352,6 +1396,7 @@ export type EquipmentUncheckedCreateWithoutParametersInput = {
   model?: string | null
   serialNumber?: string | null
   equipmentTypeId: string
+  category?: string
   roomId: string
   isActive?: boolean
   createdAt?: Date | string
@@ -1388,6 +1433,7 @@ export type EquipmentUpdateWithoutParametersInput = {
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1410,6 +1456,7 @@ export type EquipmentUncheckedUpdateWithoutParametersInput = {
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   equipmentTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1430,6 +1477,7 @@ export type EquipmentCreateWithoutLatestValuesInput = {
   manufacturer?: string | null
   model?: string | null
   serialNumber?: string | null
+  category?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1452,6 +1500,7 @@ export type EquipmentUncheckedCreateWithoutLatestValuesInput = {
   model?: string | null
   serialNumber?: string | null
   equipmentTypeId: string
+  category?: string
   roomId: string
   isActive?: boolean
   createdAt?: Date | string
@@ -1488,6 +1537,7 @@ export type EquipmentUpdateWithoutLatestValuesInput = {
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1510,6 +1560,7 @@ export type EquipmentUncheckedUpdateWithoutLatestValuesInput = {
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   equipmentTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1530,6 +1581,7 @@ export type EquipmentCreateWithoutPredictedCategoryDataInput = {
   manufacturer?: string | null
   model?: string | null
   serialNumber?: string | null
+  category?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1552,6 +1604,7 @@ export type EquipmentUncheckedCreateWithoutPredictedCategoryDataInput = {
   model?: string | null
   serialNumber?: string | null
   equipmentTypeId: string
+  category?: string
   roomId: string
   isActive?: boolean
   createdAt?: Date | string
@@ -1588,6 +1641,7 @@ export type EquipmentUpdateWithoutPredictedCategoryDataInput = {
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1610,6 +1664,7 @@ export type EquipmentUncheckedUpdateWithoutPredictedCategoryDataInput = {
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   equipmentTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1631,6 +1686,7 @@ export type EquipmentCreateManyRoomInput = {
   model?: string | null
   serialNumber?: string | null
   equipmentTypeId: string
+  category?: string
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1644,6 +1700,7 @@ export type EquipmentUpdateWithoutRoomInput = {
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1666,6 +1723,7 @@ export type EquipmentUncheckedUpdateWithoutRoomInput = {
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   equipmentTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1687,6 +1745,7 @@ export type EquipmentUncheckedUpdateManyWithoutRoomInput = {
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   equipmentTypeId?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1700,6 +1759,7 @@ export type EquipmentCreateManyEquipmentTypeInput = {
   manufacturer?: string | null
   model?: string | null
   serialNumber?: string | null
+  category?: string
   roomId: string
   isActive?: boolean
   createdAt?: Date | string
@@ -1714,6 +1774,7 @@ export type EquipmentUpdateWithoutEquipmentTypeInput = {
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1735,6 +1796,7 @@ export type EquipmentUncheckedUpdateWithoutEquipmentTypeInput = {
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1756,6 +1818,7 @@ export type EquipmentUncheckedUpdateManyWithoutEquipmentTypeInput = {
   manufacturer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   serialNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   roomId?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1856,6 +1919,7 @@ export type EquipmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   model?: boolean
   serialNumber?: boolean
   equipmentTypeId?: boolean
+  category?: boolean
   roomId?: boolean
   isActive?: boolean
   createdAt?: boolean
@@ -1881,6 +1945,7 @@ export type EquipmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   model?: boolean
   serialNumber?: boolean
   equipmentTypeId?: boolean
+  category?: boolean
   roomId?: boolean
   isActive?: boolean
   createdAt?: boolean
@@ -1898,6 +1963,7 @@ export type EquipmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   model?: boolean
   serialNumber?: boolean
   equipmentTypeId?: boolean
+  category?: boolean
   roomId?: boolean
   isActive?: boolean
   createdAt?: boolean
@@ -1915,13 +1981,14 @@ export type EquipmentSelectScalar = {
   model?: boolean
   serialNumber?: boolean
   equipmentTypeId?: boolean
+  category?: boolean
   roomId?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EquipmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "tag" | "name" | "manufacturer" | "model" | "serialNumber" | "equipmentTypeId" | "roomId" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["equipment"]>
+export type EquipmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seqNo" | "tag" | "name" | "manufacturer" | "model" | "serialNumber" | "equipmentTypeId" | "category" | "roomId" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["equipment"]>
 export type EquipmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   equipmentType?: boolean | Prisma.EquipmentTypeDefaultArgs<ExtArgs>
   room?: boolean | Prisma.RoomDefaultArgs<ExtArgs>
@@ -1965,6 +2032,10 @@ export type $EquipmentPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     model: string | null
     serialNumber: string | null
     equipmentTypeId: string
+    /**
+     * HVAC (default) or OTHER (plug loads, appliances): shown on separate pages.
+     */
+    category: string
     roomId: string
     isActive: boolean
     createdAt: Date
@@ -2409,6 +2480,7 @@ export interface EquipmentFieldRefs {
   readonly model: Prisma.FieldRef<"Equipment", 'String'>
   readonly serialNumber: Prisma.FieldRef<"Equipment", 'String'>
   readonly equipmentTypeId: Prisma.FieldRef<"Equipment", 'String'>
+  readonly category: Prisma.FieldRef<"Equipment", 'String'>
   readonly roomId: Prisma.FieldRef<"Equipment", 'String'>
   readonly isActive: Prisma.FieldRef<"Equipment", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Equipment", 'DateTime'>

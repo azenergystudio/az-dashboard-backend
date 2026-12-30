@@ -105,7 +105,8 @@ export const ModelName = {
   PredictedCategory: 'PredictedCategory',
   PredictedCategoryData: 'PredictedCategoryData',
   CustomTheme: 'CustomTheme',
-  ResourceType: 'ResourceType'
+  ResourceType: 'ResourceType',
+  AssetAttachment: 'AssetAttachment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -353,6 +354,7 @@ export const EquipmentScalarFieldEnum = {
   model: 'model',
   serialNumber: 'serialNumber',
   equipmentTypeId: 'equipmentTypeId',
+  category: 'category',
   roomId: 'roomId',
   isActive: 'isActive',
   createdAt: 'createdAt',
@@ -1091,10 +1093,25 @@ export const ResourceTypeScalarFieldEnum = {
   isActive: 'isActive',
   isBuiltIn: 'isBuiltIn',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  placement: 'placement',
+  showOnDashboard: 'showOnDashboard'
 } as const
 
 export type ResourceTypeScalarFieldEnum = (typeof ResourceTypeScalarFieldEnum)[keyof typeof ResourceTypeScalarFieldEnum]
+
+
+export const AssetAttachmentScalarFieldEnum = {
+  id: 'id',
+  buildingId: 'buildingId',
+  aKind: 'aKind',
+  aId: 'aId',
+  bKind: 'bKind',
+  bId: 'bId',
+  createdAt: 'createdAt'
+} as const
+
+export type AssetAttachmentScalarFieldEnum = (typeof AssetAttachmentScalarFieldEnum)[keyof typeof AssetAttachmentScalarFieldEnum]
 
 
 export const SortOrder = {

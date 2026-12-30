@@ -5,6 +5,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+import { Prisma } from '../generated/prisma/client';
+import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { TenancyService } from '../tenancy/tenancy.service';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
@@ -504,5 +506,82 @@ export class AssetLinksService {
       select: { id: true, name: true, unit: true, description: true },
       orderBy: { name: 'asc' },
     });
+  }
+
+  // ------------------------------------------------------------ attachments
+
+  /** Building and label of any asset (raw: works for every kind). */
+  private async assetInfo(kind: string, id: string) {
+    const table = { device: 'Device', equipment: 'Equipment', sensor: 'Sensor', lighting: 'LightingInstallation' }[kind];
+    if (!table) throw new BadRequestException('Unknown asset kind.');
+    const rows = await this.prisma.$queryRaw<{ buildingId: string }[]>`
+      SELECT f."buildingId" FROM ${Prisma.raw(`"${table}"`)} x
+      JOIN "Room" r ON r."id" = x."roomId" JOIN "Floor" f ON f."id" = r."floorId"
+      WHERE x."id" = ${id}`;
+    if (!rows.length) throw new NotFoundException('Item not found.');
+    return rows[0];
+  }
+
+  /** Everything attached to an item: generic attachments plus equipment ↔ device. */
+  async listAttachments(user: AuthenticatedUser, kind: string, id: string) {
+    const { buildingId } = await this.assetInfo(kind, id);
+    await this.tenancy.assertBuilding(user, buildingId);
+    const links = await this.prisma.$queryRaw<{ id: string; kind: string; itemId: string }[]>`
+      SELECT "id", CASE WHEN "aKind" = ${kind} AND "aId" = ${id} THEN "bKind" ELSE "aKind" END AS "kind",
+             CASE WHEN "aKind" = ${kind} AND "aId" = ${id} THEN "bId" ELSE "aId" END AS "itemId"
+      FROM "AssetAttachment" WHERE ("aKind" = ${kind} AND "aId" = ${id}) OR ("bKind" = ${kind} AND "bId" = ${id})`;
+    const pairs: { id: string; kind: string; itemId: string; via: 'link' | 'equipment-device' }[] = links.map((l) => ({ ...l, via: 'link' as const }));
+    if (kind === 'device') {
+      const rows = await this.prisma.$queryRaw<{ id: string; itemId: string }[]>`SELECT "id", "equipmentId" AS "itemId" FROM "EquipmentDevice" WHERE "deviceId" = ${id}`;
+      pairs.push(...rows.map((r) => ({ ...r, kind: 'equipment', via: 'equipment-device' as const })));
+    }
+    if (kind === 'equipment') {
+      const rows = await this.prisma.$queryRaw<{ id: string; itemId: string }[]>`SELECT "id", "deviceId" AS "itemId" FROM "EquipmentDevice" WHERE "equipmentId" = ${id}`;
+      pairs.push(...rows.map((r) => ({ ...r, kind: 'device', via: 'equipment-device' as const })));
+    }
+    const ids = (k: string) => pairs.filter((p) => p.kind === k).map((p) => p.itemId);
+    const q = async (k: string, sql: (list: Prisma.Sql) => Prisma.Sql) => (ids(k).length ? this.prisma.$queryRaw<any[]>(sql(Prisma.join(ids(k)))) : []);
+    const found = [
+      ...(await q('device', (l) => Prisma.sql`SELECT d."id", d."tag", d."name", r."roomNumber", 'HVAC' AS "category" FROM "Device" d JOIN "Room" r ON r."id" = d."roomId" WHERE d."id" IN (${l})`)).map((x) => ({ ...x, kind: 'device' })),
+      ...(await q('equipment', (l) => Prisma.sql`SELECT e."id", e."tag", e."name", r."roomNumber", e."category" FROM "Equipment" e JOIN "Room" r ON r."id" = e."roomId" WHERE e."id" IN (${l})`)).map((x) => ({ ...x, kind: 'equipment' })),
+      ...(await q('sensor', (l) => Prisma.sql`SELECT s."id", s."tag", s."name", r."roomNumber", NULL AS "category" FROM "Sensor" s JOIN "Room" r ON r."id" = s."roomId" WHERE s."id" IN (${l})`)).map((x) => ({ ...x, kind: 'sensor' })),
+      ...(await q('lighting', (l) => Prisma.sql`SELECT li."id", COALESCE(li."tag", lt."tag" || '-' || r."roomNumber") AS "tag", COALESCE(li."name", lt."name") AS "name", r."roomNumber", NULL AS "category" FROM "LightingInstallation" li JOIN "Lighting" lt ON lt."id" = li."lightingId" JOIN "Room" r ON r."id" = li."roomId" WHERE li."id" IN (${l})`)).map((x) => ({ ...x, kind: 'lighting' })),
+    ];
+    return pairs
+      .map((p) => {
+        const item = found.find((f) => f.kind === p.kind && f.id === p.itemId);
+        return item ? { id: p.id, via: p.via, kind: p.kind, itemId: p.itemId, tag: item.tag, name: item.name, roomNumber: item.roomNumber, category: item.category } : null;
+      })
+      .filter(Boolean);
+  }
+
+  async addAttachment(user: AuthenticatedUser, a: { kind: string; id: string }, b: { kind: string; id: string }) {
+    if (a.kind === b.kind && a.id === b.id) throw new BadRequestException('An item cannot be attached to itself.');
+    const [ia, ib] = await Promise.all([this.assetInfo(a.kind, a.id), this.assetInfo(b.kind, b.id)]);
+    if (ia.buildingId !== ib.buildingId) throw new BadRequestException('Both items must be in the same building.');
+    await this.tenancy.assertBuilding(user, ia.buildingId);
+    // Equipment ↔ device: the existing table, so the equipment pages show it too.
+    if ((a.kind === 'equipment' && b.kind === 'device') || (a.kind === 'device' && b.kind === 'equipment')) {
+      const [equipmentId, deviceId] = a.kind === 'equipment' ? [a.id, b.id] : [b.id, a.id];
+      return this.addEquipmentDevice(user, equipmentId, deviceId);
+    }
+    // Stored once, in a fixed order, so A↔B and B↔A are the same link.
+    const [x, y] = `${a.kind}:${a.id}` < `${b.kind}:${b.id}` ? [a, b] : [b, a];
+    const exists = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "AssetAttachment" WHERE "aKind" = ${x.kind} AND "aId" = ${x.id} AND "bKind" = ${y.kind} AND "bId" = ${y.id}`;
+    if (exists.length) throw new ConflictException('These items are already attached.');
+    const id = randomUUID();
+    await this.prisma.$executeRaw`
+      INSERT INTO "AssetAttachment" ("id", "buildingId", "aKind", "aId", "bKind", "bId") VALUES (${id}, ${ia.buildingId}, ${x.kind}, ${x.id}, ${y.kind}, ${y.id})`;
+    return { id };
+  }
+
+  async removeAttachment(user: AuthenticatedUser, id: string, via?: string) {
+    if (via === 'equipment-device') return this.removeEquipmentDevice(user, id);
+    const rows = await this.prisma.$queryRaw<{ buildingId: string }[]>`SELECT "buildingId" FROM "AssetAttachment" WHERE "id" = ${id}`;
+    if (!rows.length) throw new NotFoundException('Attachment not found.');
+    await this.tenancy.assertBuilding(user, rows[0].buildingId);
+    await this.prisma.$executeRaw`DELETE FROM "AssetAttachment" WHERE "id" = ${id}`;
+    return { deleted: true };
   }
 }

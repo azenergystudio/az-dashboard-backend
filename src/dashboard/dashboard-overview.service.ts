@@ -15,8 +15,12 @@ export class DashboardOverviewService {
     private readonly alerts: AlertsService,
   ) {}
 
-  /** span: 'all' = everything up to now (default); 'year' = the last 12 months up to today. */
-  async overview(user: AuthenticatedUser, buildingId: string, span?: string) {
+  /**
+   * span: 'all' = everything up to now (default); 'year' = one calendar year
+   * (1 Jan – 31 Dec, building time zone), the current year unless `year` is given.
+   * The energy series is monthly in both cases.
+   */
+  async overview(user: AuthenticatedUser, buildingId: string, span?: string, yearInput?: string) {
     if (!buildingId) throw new BadRequestException('buildingId is required.');
     await this.tenancy.assertBuilding(user, buildingId);
 
@@ -113,8 +117,8 @@ export class DashboardOverviewService {
 
     const [energy, alerts] = await Promise.all([
       span === 'year'
-        ? this.lastYear(buildingId).then(({ from, to }) => this.energy.summary(user, buildingId, 'cumulative', from, to))
-        : this.energy.summary(user, buildingId, 'cumulative'),
+        ? this.calendarYear(buildingId, yearInput).then(({ from, to }) => this.energy.summary(user, buildingId, 'cumulative', from, to, 'month'))
+        : this.energy.summary(user, buildingId, 'cumulative', undefined, undefined, 'month'),
       this.alerts.list(user, buildingId, { limit: 5 }),
     ]);
 
@@ -167,22 +171,25 @@ export class DashboardOverviewService {
         window: energy.window,
         latest: (energy as any).latest ?? null,
         span: span === 'year' ? 'year' : 'all',
+        year: span === 'year' ? (await this.calendarYear(buildingId, yearInput)).year : null,
       },
       weather: energy.weather,
       alerts: { summary: alerts.summary, latest: alerts.items.slice(0, 5) },
     };
   }
 
-  /** Today and the same date a year earlier ("YYYY-MM-DD", building time zone). */
-  private async lastYear(buildingId: string) {
+  /** 1 Jan – 31 Dec of a calendar year ("YYYY-MM-DD"); the building's current year by default. */
+  private async calendarYear(buildingId: string, yearInput?: string) {
     const b = await this.prisma.building.findUnique({ where: { id: buildingId }, select: { timezone: true } });
-    let today: string;
+    let current: number;
     try {
-      today = new Intl.DateTimeFormat('en-CA', { timeZone: b?.timezone || 'Asia/Dubai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      current = Number(new Intl.DateTimeFormat('en-CA', { timeZone: b?.timezone || 'Asia/Dubai', year: 'numeric' }).format(new Date()));
     } catch {
-      today = new Date().toISOString().slice(0, 10);
+      current = new Date().getUTCFullYear();
     }
-    const from = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
-    return { from: from.endsWith('02-29') ? `${from.slice(0, 8)}28` : from, to: today };
+    const asked = Number(yearInput);
+    const year = Number.isInteger(asked) && asked >= 1990 && asked <= 2100 ? asked : current;
+    return { year, from: `${year}-01-01`, to: `${year}-12-31` };
   }
+
 }

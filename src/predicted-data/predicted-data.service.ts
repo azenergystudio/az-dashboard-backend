@@ -275,7 +275,8 @@ export class PredictedDataService {
 
     // --- entities in this building (ASSET) ----------------------------
     const inBuilding = { room: { floor: { buildingId: dto.buildingId } } };
-    const target = dto.kind === 'ASSET' ? (dto.target ?? 'ASSET') : null;
+    const rawTarget = dto.kind === 'ASSET' ? (dto.target ?? 'ASSET') : null;
+    const target = rawTarget === 'OTHER_EQUIPMENT' ? 'ASSET' : rawTarget;
     const [equipment, devices, rooms, sensors, lights] =
       dto.kind === 'ASSET'
         ? await Promise.all([
@@ -316,13 +317,20 @@ export class PredictedDataService {
     const lightByTag = new Map<string, any>();
     const lightByPair = new Map<string, any[]>();
     for (const l of lights as any[]) {
-      if (l.tag) lightByTag.set(squash(l.tag), l);
+      // Installations without their own tag answer to "<type tag>-<room number>".
+      if (!l.tag) l.tag = `${l.lightingTag}-${l.roomNumber}`;
+      lightByTag.set(squash(l.tag), l);
       const pair = `${squash(l.lightingTag)}@${squash(l.roomNumber)}`;
       lightByPair.set(pair, [...(lightByPair.get(pair) ?? []), l]);
     }
+    // Other equipment (category OTHER) is uploaded on its own: OTHER_EQUIPMENT
+    // takes only those tags, ASSET takes everything else.
+    const otherIds = dto.kind === 'ASSET' ? await this.otherEquipmentIds(db, dto.buildingId) : new Set<string>();
+    const otherOnly = rawTarget === 'OTHER_EQUIPMENT';
     const equipmentByTag = new Map<string, any>(
-      equipment.map((e: any) => [squash(e.tag), e]),
+      equipment.filter((e: any) => (otherOnly ? otherIds.has(e.id) : true)).map((e: any) => [squash(e.tag), e]),
     );
+    const hvacTags = new Set<string>(equipment.filter((e: any) => !otherIds.has(e.id)).map((e: any) => squash(e.tag)));
     const deviceByTag = new Map<string, any>(
       devices.map((d: any) => [squash(d.tag), d]),
     );
@@ -369,8 +377,10 @@ export class PredictedDataService {
             }
           }
           const eq = target === 'ASSET' ? equipmentByTag.get(t) : null;
-          const dev = target === 'ASSET' ? deviceByTag.get(t) : null;
-          const room = target === 'ASSET' ? roomByNumber.get(t) : null;
+          const dev = target === 'ASSET' && !otherOnly ? deviceByTag.get(t) : null;
+          const room = target === 'ASSET' && !otherOnly ? roomByNumber.get(t) : null;
+          if (otherOnly && !eq && (hvacTags.has(t) || deviceByTag.has(t)))
+            errors.push(`"${token}" is HVAC equipment or a device, not Other equipment. Upload it as "HVAC equipment / device data".`);
           if (target === 'SENSOR' && !sensor && (deviceByTag.has(t) || equipmentByTag.has(t)))
             errors.push(
               `"${token}" is a device / equipment, not a sensor. Upload it as "Equipment / device data".`,
@@ -1061,6 +1071,15 @@ export class PredictedDataService {
     return result.count;
   }
 
+  /** Ids of the building's Other equipment (category OTHER). */
+  private async otherEquipmentIds(db: Db, buildingId: string) {
+    const rows = await (db as any).$queryRaw`
+      SELECT e."id" FROM "Equipment" e
+      JOIN "Room" r ON r."id" = e."roomId" JOIN "Floor" f ON f."id" = r."floorId"
+      WHERE f."buildingId" = ${buildingId} AND e."category" = 'OTHER'` as { id: string }[];
+    return new Set(rows.map((r) => r.id));
+  }
+
   /** Removes every predicted value of a kind (and category) for the building. */
   private async deleteAll(
     db: Db,
@@ -1077,13 +1096,23 @@ export class PredictedDataService {
             ? ['SENSOR']
             : target === 'LIGHTING'
               ? ['LIGHTING']
-              : ['DEVICE', 'EQUIPMENT'],
+              : target === 'OTHER_EQUIPMENT'
+                ? ['EQUIPMENT']
+                : ['DEVICE', 'EQUIPMENT'],
       };
+      // HVAC and Other equipment are replaced separately.
+      const other = target === 'ASSET' || target === 'OTHER_EQUIPMENT' ? [...(await this.otherEquipmentIds(db, buildingId))] : [];
+      const scope: any =
+        target === 'OTHER_EQUIPMENT'
+          ? { equipmentId: { in: other } }
+          : target === 'ASSET' && other.length
+            ? { OR: [{ equipmentId: null }, { equipmentId: { notIn: other } }] }
+            : {};
       const result =
         !category || category.isBaseline
-          ? await db.predictedData.deleteMany({ where: { buildingId, entityType } })
+          ? await db.predictedData.deleteMany({ where: { buildingId, entityType, ...scope } as any })
           : await db.predictedCategoryData.deleteMany({
-              where: { buildingId, categoryId: category.id, entityType },
+              where: { buildingId, categoryId: category.id, entityType, ...scope } as any,
             });
       return result.count;
     }

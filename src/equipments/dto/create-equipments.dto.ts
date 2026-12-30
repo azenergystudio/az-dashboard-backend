@@ -1,4 +1,4 @@
-import { IsIP, IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsIn, IsIP, IsOptional, IsString, IsUUID } from 'class-validator';
 
 export class CreateEquipmentDto {
   @IsString()
@@ -25,4 +25,9 @@ export class CreateEquipmentDto {
 
   @IsString()
   roomId!: string;
+
+  /** HVAC (default) or OTHER (Other equipment page). */
+  @IsOptional()
+  @IsIn(['HVAC', 'OTHER'])
+  category?: 'HVAC' | 'OTHER';
 }

@@ -451,7 +451,8 @@ export const ModelName = {
   PredictedCategory: 'PredictedCategory',
   PredictedCategoryData: 'PredictedCategoryData',
   CustomTheme: 'CustomTheme',
-  ResourceType: 'ResourceType'
+  ResourceType: 'ResourceType',
+  AssetAttachment: 'AssetAttachment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -467,7 +468,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "role" | "permission" | "rolePermission" | "user" | "userPermission" | "building" | "floor" | "room" | "deviceType" | "device" | "deviceRoomMapping" | "equipmentType" | "equipment" | "equipmentDevice" | "equipmentRoomMapping" | "lighting" | "lightingInstallation" | "sensor" | "sensorRoomMapping" | "lightingRoomMapping" | "schematic" | "parameter" | "parameterTemplate" | "parameterTemplateItem" | "auditLog" | "userSession" | "deployment" | "platformConfiguration" | "predictedData" | "liveData" | "weatherStation" | "weatherReading" | "energyEndUse" | "energyScenario" | "energyScenarioResult" | "predictedDataset" | "assetParameter" | "latestValue" | "ingestionKey" | "emissionFactor" | "utilityTariff" | "utilityBill" | "calibrationResult" | "benchmark" | "liveImportBatch" | "liveImportConflict" | "privacyRequest" | "userBuilding" | "alertRule" | "alertEvent" | "predictedCategory" | "predictedCategoryData" | "customTheme" | "resourceType"
+    modelProps: "organization" | "role" | "permission" | "rolePermission" | "user" | "userPermission" | "building" | "floor" | "room" | "deviceType" | "device" | "deviceRoomMapping" | "equipmentType" | "equipment" | "equipmentDevice" | "equipmentRoomMapping" | "lighting" | "lightingInstallation" | "sensor" | "sensorRoomMapping" | "lightingRoomMapping" | "schematic" | "parameter" | "parameterTemplate" | "parameterTemplateItem" | "auditLog" | "userSession" | "deployment" | "platformConfiguration" | "predictedData" | "liveData" | "weatherStation" | "weatherReading" | "energyEndUse" | "energyScenario" | "energyScenarioResult" | "predictedDataset" | "assetParameter" | "latestValue" | "ingestionKey" | "emissionFactor" | "utilityTariff" | "utilityBill" | "calibrationResult" | "benchmark" | "liveImportBatch" | "liveImportConflict" | "privacyRequest" | "userBuilding" | "alertRule" | "alertEvent" | "predictedCategory" | "predictedCategoryData" | "customTheme" | "resourceType" | "assetAttachment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4541,6 +4542,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AssetAttachment: {
+      payload: Prisma.$AssetAttachmentPayload<ExtArgs>
+      fields: Prisma.AssetAttachmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AssetAttachmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAttachmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AssetAttachmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAttachmentPayload>
+        }
+        findFirst: {
+          args: Prisma.AssetAttachmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAttachmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AssetAttachmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAttachmentPayload>
+        }
+        findMany: {
+          args: Prisma.AssetAttachmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAttachmentPayload>[]
+        }
+        create: {
+          args: Prisma.AssetAttachmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAttachmentPayload>
+        }
+        createMany: {
+          args: Prisma.AssetAttachmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AssetAttachmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAttachmentPayload>[]
+        }
+        delete: {
+          args: Prisma.AssetAttachmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAttachmentPayload>
+        }
+        update: {
+          args: Prisma.AssetAttachmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAttachmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.AssetAttachmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AssetAttachmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AssetAttachmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAttachmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.AssetAttachmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AssetAttachmentPayload>
+        }
+        aggregate: {
+          args: Prisma.AssetAttachmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAssetAttachment>
+        }
+        groupBy: {
+          args: Prisma.AssetAttachmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AssetAttachmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AssetAttachmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AssetAttachmentCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4809,6 +4884,7 @@ export const EquipmentScalarFieldEnum = {
   model: 'model',
   serialNumber: 'serialNumber',
   equipmentTypeId: 'equipmentTypeId',
+  category: 'category',
   roomId: 'roomId',
   isActive: 'isActive',
   createdAt: 'createdAt',
@@ -5547,10 +5623,25 @@ export const ResourceTypeScalarFieldEnum = {
   isActive: 'isActive',
   isBuiltIn: 'isBuiltIn',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  placement: 'placement',
+  showOnDashboard: 'showOnDashboard'
 } as const
 
 export type ResourceTypeScalarFieldEnum = (typeof ResourceTypeScalarFieldEnum)[keyof typeof ResourceTypeScalarFieldEnum]
+
+
+export const AssetAttachmentScalarFieldEnum = {
+  id: 'id',
+  buildingId: 'buildingId',
+  aKind: 'aKind',
+  aId: 'aId',
+  bKind: 'bKind',
+  bId: 'bId',
+  createdAt: 'createdAt'
+} as const
+
+export type AssetAttachmentScalarFieldEnum = (typeof AssetAttachmentScalarFieldEnum)[keyof typeof AssetAttachmentScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -5987,6 +6078,7 @@ export type GlobalOmitConfig = {
   predictedCategoryData?: Prisma.PredictedCategoryDataOmit
   customTheme?: Prisma.CustomThemeOmit
   resourceType?: Prisma.ResourceTypeOmit
+  assetAttachment?: Prisma.AssetAttachmentOmit
 }
 
 /* Types for Logging */

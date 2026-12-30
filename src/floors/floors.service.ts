@@ -458,6 +458,12 @@ export class FloorsService {
         : Promise.resolve([] as any[]),
     ]);
     const tagOf = new Map(lightTags.map((t: any) => [t.id, t]));
+    // HVAC / Other equipment (raw: column added in 20261230100000).
+    const equipmentIds = rooms.flatMap((r) => r.equipment.map((e) => e.id));
+    const categories = equipmentIds.length
+      ? await this.prisma.$queryRaw<{ id: string; category: string }[]>`SELECT "id", "category" FROM "Equipment" WHERE "id" IN (${Prisma.join(equipmentIds)})`
+      : [];
+    const categoryOf = new Map(categories.map((c) => [c.id, c.category]));
     const roomsOf = (maps: any[], id: string) =>
       maps.filter((m) => m.itemId === id).map(({ itemId: _i, ...r }) => r);
 
@@ -478,6 +484,7 @@ export class FloorsService {
         })),
         equipment: room.equipment.map((equipment) => ({
           ...equipment,
+          category: categoryOf.get(equipment.id) ?? 'HVAC',
           devices: equipment.devices.map((item) => item.device),
           connectedRooms: flatten(equipment.connectedRooms).filter(
             (r: any) => r.id !== room.id,

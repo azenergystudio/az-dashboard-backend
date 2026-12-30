@@ -51,6 +51,8 @@ export type ResourceTypeMinAggregateOutputType = {
   isBuiltIn: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
+  placement: string | null
+  showOnDashboard: boolean | null
 }
 
 export type ResourceTypeMaxAggregateOutputType = {
@@ -67,6 +69,8 @@ export type ResourceTypeMaxAggregateOutputType = {
   isBuiltIn: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
+  placement: string | null
+  showOnDashboard: boolean | null
 }
 
 export type ResourceTypeCountAggregateOutputType = {
@@ -84,6 +88,8 @@ export type ResourceTypeCountAggregateOutputType = {
   isBuiltIn: number
   createdAt: number
   updatedAt: number
+  placement: number
+  showOnDashboard: number
   _all: number
 }
 
@@ -110,6 +116,8 @@ export type ResourceTypeMinAggregateInputType = {
   isBuiltIn?: true
   createdAt?: true
   updatedAt?: true
+  placement?: true
+  showOnDashboard?: true
 }
 
 export type ResourceTypeMaxAggregateInputType = {
@@ -126,6 +134,8 @@ export type ResourceTypeMaxAggregateInputType = {
   isBuiltIn?: true
   createdAt?: true
   updatedAt?: true
+  placement?: true
+  showOnDashboard?: true
 }
 
 export type ResourceTypeCountAggregateInputType = {
@@ -143,6 +153,8 @@ export type ResourceTypeCountAggregateInputType = {
   isBuiltIn?: true
   createdAt?: true
   updatedAt?: true
+  placement?: true
+  showOnDashboard?: true
   _all?: true
 }
 
@@ -247,6 +259,8 @@ export type ResourceTypeGroupByOutputType = {
   isBuiltIn: boolean
   createdAt: Date
   updatedAt: Date
+  placement: string
+  showOnDashboard: boolean
   _count: ResourceTypeCountAggregateOutputType | null
   _avg: ResourceTypeAvgAggregateOutputType | null
   _sum: ResourceTypeSumAggregateOutputType | null
@@ -287,6 +301,8 @@ export type ResourceTypeWhereInput = {
   isBuiltIn?: Prisma.BoolFilter<"ResourceType"> | boolean
   createdAt?: Prisma.DateTimeFilter<"ResourceType"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ResourceType"> | Date | string
+  placement?: Prisma.StringFilter<"ResourceType"> | string
+  showOnDashboard?: Prisma.BoolFilter<"ResourceType"> | boolean
 }
 
 export type ResourceTypeOrderByWithRelationInput = {
@@ -304,6 +320,8 @@ export type ResourceTypeOrderByWithRelationInput = {
   isBuiltIn?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  placement?: Prisma.SortOrder
+  showOnDashboard?: Prisma.SortOrder
 }
 
 export type ResourceTypeWhereUniqueInput = Prisma.AtLeast<{
@@ -324,6 +342,8 @@ export type ResourceTypeWhereUniqueInput = Prisma.AtLeast<{
   isBuiltIn?: Prisma.BoolFilter<"ResourceType"> | boolean
   createdAt?: Prisma.DateTimeFilter<"ResourceType"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ResourceType"> | Date | string
+  placement?: Prisma.StringFilter<"ResourceType"> | string
+  showOnDashboard?: Prisma.BoolFilter<"ResourceType"> | boolean
 }, "id" | "key">
 
 export type ResourceTypeOrderByWithAggregationInput = {
@@ -341,6 +361,8 @@ export type ResourceTypeOrderByWithAggregationInput = {
   isBuiltIn?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  placement?: Prisma.SortOrder
+  showOnDashboard?: Prisma.SortOrder
   _count?: Prisma.ResourceTypeCountOrderByAggregateInput
   _avg?: Prisma.ResourceTypeAvgOrderByAggregateInput
   _max?: Prisma.ResourceTypeMaxOrderByAggregateInput
@@ -366,6 +388,8 @@ export type ResourceTypeScalarWhereWithAggregatesInput = {
   isBuiltIn?: Prisma.BoolWithAggregatesFilter<"ResourceType"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ResourceType"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ResourceType"> | Date | string
+  placement?: Prisma.StringWithAggregatesFilter<"ResourceType"> | string
+  showOnDashboard?: Prisma.BoolWithAggregatesFilter<"ResourceType"> | boolean
 }
 
 export type ResourceTypeCreateInput = {
@@ -383,6 +407,8 @@ export type ResourceTypeCreateInput = {
   isBuiltIn?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  placement?: string
+  showOnDashboard?: boolean
 }
 
 export type ResourceTypeUncheckedCreateInput = {
@@ -400,6 +426,8 @@ export type ResourceTypeUncheckedCreateInput = {
   isBuiltIn?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  placement?: string
+  showOnDashboard?: boolean
 }
 
 export type ResourceTypeUpdateInput = {
@@ -417,6 +445,8 @@ export type ResourceTypeUpdateInput = {
   isBuiltIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  showOnDashboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ResourceTypeUncheckedUpdateInput = {
@@ -434,6 +464,8 @@ export type ResourceTypeUncheckedUpdateInput = {
   isBuiltIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  showOnDashboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ResourceTypeCreateManyInput = {
@@ -451,6 +483,8 @@ export type ResourceTypeCreateManyInput = {
   isBuiltIn?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  placement?: string
+  showOnDashboard?: boolean
 }
 
 export type ResourceTypeUpdateManyMutationInput = {
@@ -468,6 +502,8 @@ export type ResourceTypeUpdateManyMutationInput = {
   isBuiltIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  showOnDashboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ResourceTypeUncheckedUpdateManyInput = {
@@ -485,6 +521,8 @@ export type ResourceTypeUncheckedUpdateManyInput = {
   isBuiltIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  placement?: Prisma.StringFieldUpdateOperationsInput | string
+  showOnDashboard?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ResourceTypeCountOrderByAggregateInput = {
@@ -502,6 +540,8 @@ export type ResourceTypeCountOrderByAggregateInput = {
   isBuiltIn?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  placement?: Prisma.SortOrder
+  showOnDashboard?: Prisma.SortOrder
 }
 
 export type ResourceTypeAvgOrderByAggregateInput = {
@@ -522,6 +562,8 @@ export type ResourceTypeMaxOrderByAggregateInput = {
   isBuiltIn?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  placement?: Prisma.SortOrder
+  showOnDashboard?: Prisma.SortOrder
 }
 
 export type ResourceTypeMinOrderByAggregateInput = {
@@ -538,6 +580,8 @@ export type ResourceTypeMinOrderByAggregateInput = {
   isBuiltIn?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  placement?: Prisma.SortOrder
+  showOnDashboard?: Prisma.SortOrder
 }
 
 export type ResourceTypeSumOrderByAggregateInput = {
@@ -561,6 +605,8 @@ export type ResourceTypeSelect<ExtArgs extends runtime.Types.Extensions.Internal
   isBuiltIn?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  placement?: boolean
+  showOnDashboard?: boolean
 }, ExtArgs["result"]["resourceType"]>
 
 export type ResourceTypeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -578,6 +624,8 @@ export type ResourceTypeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   isBuiltIn?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  placement?: boolean
+  showOnDashboard?: boolean
 }, ExtArgs["result"]["resourceType"]>
 
 export type ResourceTypeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -595,6 +643,8 @@ export type ResourceTypeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   isBuiltIn?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  placement?: boolean
+  showOnDashboard?: boolean
 }, ExtArgs["result"]["resourceType"]>
 
 export type ResourceTypeSelectScalar = {
@@ -612,9 +662,11 @@ export type ResourceTypeSelectScalar = {
   isBuiltIn?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  placement?: boolean
+  showOnDashboard?: boolean
 }
 
-export type ResourceTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "key" | "name" | "unit" | "keyword" | "units" | "aggregation" | "description" | "icon" | "sortOrder" | "isActive" | "isBuiltIn" | "createdAt" | "updatedAt", ExtArgs["result"]["resourceType"]>
+export type ResourceTypeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "key" | "name" | "unit" | "keyword" | "units" | "aggregation" | "description" | "icon" | "sortOrder" | "isActive" | "isBuiltIn" | "createdAt" | "updatedAt" | "placement" | "showOnDashboard", ExtArgs["result"]["resourceType"]>
 
 export type $ResourceTypePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ResourceType"
@@ -649,6 +701,11 @@ export type $ResourceTypePayload<ExtArgs extends runtime.Types.Extensions.Intern
     isBuiltIn: boolean
     createdAt: Date
     updatedAt: Date
+    /**
+     * 'main' = own page in the sidebar; 'energy' = sub page under Energy.
+     */
+    placement: string
+    showOnDashboard: boolean
   }, ExtArgs["result"]["resourceType"]>
   composites: {}
 }
@@ -1086,6 +1143,8 @@ export interface ResourceTypeFieldRefs {
   readonly isBuiltIn: Prisma.FieldRef<"ResourceType", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"ResourceType", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ResourceType", 'DateTime'>
+  readonly placement: Prisma.FieldRef<"ResourceType", 'String'>
+  readonly showOnDashboard: Prisma.FieldRef<"ResourceType", 'Boolean'>
 }
     
 

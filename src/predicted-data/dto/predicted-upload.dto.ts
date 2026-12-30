@@ -19,7 +19,8 @@ export const PREDICTED_MODES = ['NEW', 'UPDATE', 'REPLACE'] as const;
  * numbers. SENSOR: sensor tags (a device with the same tag is used or made).
  * LIGHTING: room numbers or "<lighting tag>@<room>" (an "LT-…" device is used or made).
  */
-export const PREDICTED_TARGETS = ['ASSET', 'SENSOR', 'LIGHTING'] as const;
+/** ASSET = HVAC equipment / devices / rooms; OTHER_EQUIPMENT = only Other equipment. */
+export const PREDICTED_TARGETS = ['ASSET', 'OTHER_EQUIPMENT', 'SENSOR', 'LIGHTING'] as const;
 
 export class PredictedColumnDto {
   /**

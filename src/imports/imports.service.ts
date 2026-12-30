@@ -79,6 +79,8 @@ type Planned = {
   }[];
   /** Existing items found in another room of the building: move them. */
   moves: { kind: 'device' | 'equipment'; id: string; room: Ref }[];
+  /** equipment_category per equipment (HVAC / OTHER), new and existing. */
+  categories?: { ref: Ref; category: 'HVAC' | 'OTHER' }[];
   /** Fill empty area fields of existing buildings / rooms. */
   fills: {
     model: 'building' | 'room';
@@ -725,6 +727,12 @@ export class ImportsService {
 
         if (!item) continue;
         plan.levels[level] = { action: item.action, label: item.label };
+        if (level === 'equipment' && row.equipment_category) {
+          const c = lower(row.equipment_category).replace(/[^a-z]/g, '');
+          const category = c.startsWith('other') || c === 'plug' || c === 'plugload' || c === 'plugloads' ? 'OTHER' : c.startsWith('hvac') || c === '' ? 'HVAC' : null;
+          if (!category) err('equipment_category', 'Use "HVAC" or "Other".');
+          else (planned.categories ??= []).push({ ref: item as Ref, category });
+        }
         if (level === 'device') {
           const set =
             deviceTagsByBuilding.get(building!.key) ?? new Set<string>();
@@ -1360,6 +1368,11 @@ export class ImportsService {
           select: { id: true },
         })
       ).id;
+      // Own tag "<type tag>-<room number>" (used by data uploads and schematics).
+      await tx.$executeRaw`
+        UPDATE "LightingInstallation" li SET "tag" = l."tag" || '-' || r."roomNumber"
+        FROM "Lighting" l, "Room" r
+        WHERE li."id" = ${ref.id} AND l."id" = li."lightingId" AND r."id" = li."roomId" AND li."tag" IS NULL`;
     }
 
     // Existing items moved to the room given in the file.
@@ -1380,6 +1393,11 @@ export class ImportsService {
           data: { [field]: value },
         });
       }
+    }
+
+    // HVAC / Other equipment (raw: column added in 20261230100000).
+    for (const { ref, category } of planned.categories ?? []) {
+      if (ref.id) await tx.$executeRaw`UPDATE "Equipment" SET "category" = ${category} WHERE "id" = ${ref.id}`;
     }
 
     // Parent meters and meters attached to equipment (by tag, same building).
