@@ -369,6 +369,27 @@ export class ReadingsService {
    * parameter, separately for live and predicted readings. Pages use it to list
    * the parameters an item really has and to open on a window that has data.
    */
+  /**
+   * Every parameter connected to an item, with where it comes from: Live data,
+   * Baseline data, ECM / category data, or only mapped to the item (no data yet).
+   */
+  async variables(query: DataRangeQueryDto, user: JwtPayload) {
+    await this.assertBuildingAccess(query.buildingId, user);
+    await this.assertEntityInBuilding(query.entityType, query.entityId, query.buildingId);
+    const id = query.entityId;
+    const rows = await this.prisma.$queryRaw<{ id: string; name: string; unit: string | null; sources: string[] }[]>`
+      SELECT p."id", p."name", p."unit", array_agg(DISTINCT x.src) AS sources
+      FROM (
+        SELECT DISTINCT "parameterId", 'LIVE' AS src FROM "LiveData" WHERE "entityId" = ${id}
+        UNION SELECT DISTINCT "parameterId", 'BASELINE' FROM "PredictedData" WHERE "entityId" = ${id}
+        UNION SELECT DISTINCT "parameterId", 'ECM' FROM "PredictedCategoryData" WHERE "entityId" = ${id}
+        UNION SELECT DISTINCT "parameterId", 'MAPPED' FROM "AssetParameter"
+          WHERE "deviceId" = ${id} OR "equipmentId" = ${id} OR "sensorId" = ${id} OR "lightingInstallationId" = ${id}
+      ) x JOIN "Parameter" p ON p."id" = x."parameterId"
+      GROUP BY 1, 2, 3 ORDER BY 2`;
+    return rows.map((r) => ({ ...r, sources: [...(r.sources ?? [])] }));
+  }
+
   async range(query: DataRangeQueryDto, user: JwtPayload) {
     await this.assertBuildingAccess(query.buildingId, user);
     await this.assertEntityInBuilding(

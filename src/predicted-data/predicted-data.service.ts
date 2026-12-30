@@ -282,13 +282,14 @@ export class PredictedDataService {
         ? await Promise.all([
             db.equipment.findMany({
               where: inBuilding,
-              select: { id: true, tag: true, roomId: true },
+              select: { id: true, tag: true, name: true, roomId: true },
             }),
             db.device.findMany({
               where: inBuilding,
               select: {
                 id: true,
                 tag: true,
+                name: true,
                 roomId: true,
                 deviceType: { select: { name: true } },
               },
@@ -303,7 +304,7 @@ export class PredictedDataService {
             }),
             // Lighting installations with their own tag (raw: column added in 20261228200000).
             db.$queryRaw`
-              SELECT li."id", li."tag", l."tag" AS "lightingTag", r."roomNumber"
+              SELECT li."id", li."tag", li."name", l."tag" AS "lightingTag", r."roomNumber"
               FROM "LightingInstallation" li
               JOIN "Lighting" l ON l."id" = li."lightingId"
               JOIN "Room" r ON r."id" = li."roomId" JOIN "Floor" f ON f."id" = r."floorId"
@@ -338,6 +339,25 @@ export class PredictedDataService {
       rooms.map((r: any) => [squash(r.roomNumber), r]),
     );
 
+    // Row 1 may hold names instead of tags: the item's name finds it too (when unique).
+    const byNameOnce = (list: any[]) => {
+      const m = new Map<string, any>();
+      const dup = new Set<string>();
+      for (const x of list) {
+        const k = x.name ? squash(x.name) : '';
+        if (!k) continue;
+        if (m.has(k)) dup.add(k);
+        m.set(k, x);
+      }
+      dup.forEach((k) => m.delete(k));
+      return m;
+    };
+    const equipmentByName = byNameOnce(equipment.filter((e: any) => equipmentByTag.has(squash(e.tag))));
+    const deviceByName = byNameOnce(devices);
+    const sensorByName = byNameOnce(sensors);
+    const lightByName = byNameOnce(lights as any[]);
+    const roomByName = byNameOnce(rooms);
+
     const resolved: Resolved[] = dto.columns.map((column, index) => {
       const errors: string[] = [];
       const { name, unit } = splitNameAndUnit(column.parameter, column.unit);
@@ -362,10 +382,10 @@ export class PredictedDataService {
           );
         } else {
           const t = squash(token);
-          const sensor = target === 'SENSOR' ? sensorByTag.get(t) : null;
+          const sensor = target === 'SENSOR' ? sensorByTag.get(t) ?? sensorByName.get(t) ?? null : null;
           let light: any = null;
           if (target === 'LIGHTING') {
-            light = lightByTag.get(t) ?? null;
+            light = lightByTag.get(t) ?? lightByName.get(t) ?? null;
             if (!light && token.includes('@')) {
               const [fit, roomNo] = token.split('@').map((x) => squash(x));
               const list = lightByPair.get(`${fit}@${roomNo}`) ?? [];
@@ -376,9 +396,9 @@ export class PredictedDataService {
                 );
             }
           }
-          const eq = target === 'ASSET' ? equipmentByTag.get(t) : null;
-          const dev = target === 'ASSET' && !otherOnly ? deviceByTag.get(t) : null;
-          const room = target === 'ASSET' && !otherOnly ? roomByNumber.get(t) : null;
+          const eq = target === 'ASSET' ? equipmentByTag.get(t) ?? (deviceByTag.has(t) ? null : equipmentByName.get(t)) ?? null : null;
+          const dev = target === 'ASSET' && !otherOnly ? deviceByTag.get(t) ?? (eq ? null : deviceByName.get(t)) ?? null : null;
+          const room = target === 'ASSET' && !otherOnly ? roomByNumber.get(t) ?? roomByName.get(t) ?? null : null;
           if (otherOnly && !eq && (hvacTags.has(t) || deviceByTag.has(t)))
             errors.push(`"${token}" is HVAC equipment or a device, not Other equipment. Upload it as "HVAC equipment / device data".`);
           if (target === 'SENSOR' && !sensor && (deviceByTag.has(t) || equipmentByTag.has(t)))

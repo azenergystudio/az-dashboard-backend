@@ -206,6 +206,18 @@ export const COLUMNS: Record<
     level: 'lighting',
     aliases: ['lightingtag', 'fitting', 'fittingtag', 'luminaire', 'lighttag'],
   },
+  /** Name of a fitting in the Lighting catalog (instead of its tag). */
+  lighting_name: { level: 'lighting', aliases: ['lightingname', 'fittingname', 'lightingtypename'] },
+  /** Own tag of the installation (data files use it); default "<type tag>-<room number>". */
+  lighting_install_tag: {
+    level: 'lighting',
+    aliases: ['lightinginstalltag', 'lightinginstallationtag', 'installationtag', 'fixturetag'],
+  },
+  /** Name of the installation (optional). */
+  lighting_install_name: {
+    level: 'lighting',
+    aliases: ['lightinginstallname', 'lightinginstallationname', 'fixturename'],
+  },
   lighting_quantity: {
     level: 'lighting',
     aliases: ['lightingquantity', 'quantity', 'qty', 'fittings'],

@@ -66,7 +66,7 @@ type Planned = {
     data: Record<string, any>;
   }[];
   sensors: { ref: Ref; parent: Ref; data: Record<string, any> }[];
-  lighting: { ref: Ref; parent: Ref; lightingId: string; quantity: number }[];
+  lighting: { ref: Ref; parent: Ref; lightingId: string; quantity: number; tag?: string; name?: string }[];
   deviceTypes: Ref[];
   equipmentTypes: Ref[];
   /** Parent meter / attached meters by tag, for new and existing items. */
@@ -199,6 +199,80 @@ export class ImportsService {
 
   // ===================================================================== plan
 
+  /**
+   * Fills what a row leaves out from what already exists in the building, so a
+   * file needs only one identifier per thing:
+   *   floor   name ↔ number
+   *   room    name → number (and its floor)
+   *   device / equipment / sensor   name → tag; tag or name → its room and floor
+   *   lighting  catalog type by name; an installation by its own tag → its room
+   */
+  private async fillFromExisting(db: Db, row: Record<string, string>, contextBuildingId: string | null, orgId: string | null, notes: string[]) {
+    const ci = (v: string) => ({ equals: v.trim(), mode: 'insensitive' as const });
+    let buildingId = contextBuildingId;
+    if (row.building_name) {
+      const b = await db.building.findFirst({ where: { name: ci(row.building_name), ...(orgId ? { organizationId: orgId } : {}) }, select: { id: true } });
+      buildingId = b?.id ?? null;
+    }
+    if (!buildingId) return;
+    const setLoc = (room: { roomNumber: string; name: string; floor: { floorNumber: number; name: string } }) => {
+      if (!row.room_number) row.room_number = room.roomNumber;
+      if (!row.room_name) row.room_name = room.name;
+      if (!row.floor_number) row.floor_number = String(room.floor.floorNumber);
+      if (!row.floor_name) row.floor_name = room.floor.name;
+    };
+    const roomSelect = { roomNumber: true, name: true, floor: { select: { floorNumber: true, name: true } } } as const;
+
+    if (!row.floor_number && row.floor_name) {
+      const f = await db.floor.findFirst({ where: { buildingId, name: ci(row.floor_name) }, select: { floorNumber: true } });
+      if (f) row.floor_number = String(f.floorNumber);
+    } else if (row.floor_number && !row.floor_name && Number.isInteger(Number(row.floor_number))) {
+      const f = await db.floor.findFirst({ where: { buildingId, floorNumber: Number(row.floor_number) }, select: { name: true } });
+      if (f) row.floor_name = f.name;
+    }
+    if (!row.room_number && row.room_name) {
+      const floorFilter = row.floor_number && Number.isInteger(Number(row.floor_number)) ? { floorNumber: Number(row.floor_number) } : {};
+      const r = await db.room.findFirst({ where: { name: ci(row.room_name), floor: { buildingId, ...floorFilter } }, select: roomSelect });
+      if (r) setLoc(r);
+    } else if (row.room_number && !row.floor_number && !row.floor_name) {
+      const r = await db.room.findFirst({ where: { roomNumber: ci(row.room_number), floor: { buildingId } }, select: roomSelect });
+      if (r) setLoc(r);
+    }
+
+    for (const prefix of ['device', 'equipment', 'sensor'] as const) {
+      const tag = row[`${prefix}_tag`];
+      const name = row[`${prefix}_name`];
+      if (!tag && !name) continue;
+      const model: any = prefix === 'device' ? db.device : prefix === 'equipment' ? db.equipment : db.sensor;
+      const found = await model.findFirst({
+        where: { ...(tag ? { tag: ci(tag) } : { name: ci(name) }), room: { floor: { buildingId } } },
+        select: { tag: true, name: true, room: { select: roomSelect } },
+      });
+      if (!found) continue;
+      if (!tag) {
+        row[`${prefix}_tag`] = found.tag;
+        notes.push(`${prefix[0].toUpperCase()}${prefix.slice(1)} "${name}" found by name (tag ${found.tag}).`);
+      }
+      if (!row.room_number) setLoc(found.room);
+    }
+
+    // Lighting: catalog type by its name; an existing installation by its own tag.
+    if (!row.lighting_tag && row.lighting_name) {
+      const l = await db.lighting.findFirst({ where: { name: ci(row.lighting_name) }, select: { tag: true } });
+      if (l) row.lighting_tag = l.tag;
+    }
+    if (row.lighting_install_tag && (!row.lighting_tag || !row.room_number)) {
+      const rows = await (db as any).$queryRaw`
+        SELECT l."tag" AS "type", r."roomNumber", r."name" AS "roomName", f."floorNumber", f."name" AS "floorName"
+        FROM "LightingInstallation" li JOIN "Lighting" l ON l."id" = li."lightingId" JOIN "Room" r ON r."id" = li."roomId" JOIN "Floor" f ON f."id" = r."floorId"
+        WHERE f."buildingId" = ${buildingId} AND lower(li."tag") = lower(${row.lighting_install_tag}) LIMIT 1` as any[];
+      if (rows[0]) {
+        if (!row.lighting_tag) row.lighting_tag = rows[0].type;
+        setLoc({ roomNumber: rows[0].roomNumber, name: rows[0].roomName, floor: { floorNumber: rows[0].floorNumber, name: rows[0].floorName } });
+      }
+    }
+  }
+
   private async plan(db: Db, dto: ImportRequestDto, user: AuthenticatedUser) {
     if (!dto.rows?.length)
       throw new BadRequestException('The file has no data rows.');
@@ -285,6 +359,8 @@ export class ImportsService {
     for (let index = 0; index < dto.rows.length; index++) {
       const row = normalizeRow(dto.rows[index]);
       const plan: RowPlan = { index, levels: {}, errors: [], warnings: [] };
+      // Only one identifier is needed for what already exists (tag or name, number or name).
+      await this.fillFromExisting(db, row, contextBuilding?.id ?? null, contextOrgId ?? null, plan.warnings);
       rows.push(plan);
       const err = (field: string, message: string) =>
         plan.errors.push({ field, message });
@@ -949,6 +1025,8 @@ export class ImportsService {
                 parent: room!,
                 lightingId: fitting.id,
                 quantity,
+                tag: row.lighting_install_tag || undefined,
+                name: row.lighting_install_name || undefined,
               }),
           );
           if (item)
@@ -1356,7 +1434,7 @@ export class ImportsService {
         })
       ).id;
     }
-    for (const { ref, parent, lightingId, quantity } of planned.lighting) {
+    for (const { ref, parent, lightingId, quantity, tag, name } of planned.lighting) {
       ref.id = (
         await tx.lightingInstallation.create({
           data: {
@@ -1368,7 +1446,8 @@ export class ImportsService {
           select: { id: true },
         })
       ).id;
-      // Own tag "<type tag>-<room number>" (used by data uploads and schematics).
+      // Own tag: the file's, else "<type tag>-<room number>" (used by data uploads and schematics).
+      if (tag || name) await tx.$executeRaw`UPDATE "LightingInstallation" SET "tag" = COALESCE(${tag ?? null}, "tag"), "name" = COALESCE(${name ?? null}, "name") WHERE "id" = ${ref.id}`;
       await tx.$executeRaw`
         UPDATE "LightingInstallation" li SET "tag" = l."tag" || '-' || r."roomNumber"
         FROM "Lighting" l, "Room" r

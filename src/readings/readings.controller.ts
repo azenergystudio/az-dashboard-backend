@@ -75,6 +75,16 @@ export class ReadingsController {
     return this.readings.range(query, user as any);
   }
 
+  /** Every variable connected to one item: Live, Baseline, ECM data and mapped parameters. */
+  @Get('variables')
+  @Permissions(PermissionsList.DATA_READ)
+  variables(
+    @Query() query: DataRangeQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.readings.variables(query, user as any);
+  }
+
   /** First / last date and years with data for a whole building. */
   @Get('availability')
   @Permissions(PermissionsList.DATA_READ)
