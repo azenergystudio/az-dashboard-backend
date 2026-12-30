@@ -75,7 +75,7 @@ export function parseRuleRow(row: Record<string, unknown>): { rule?: RuleInput; 
   const building = pick(row, 'building');
   const place = pick(row, 'floorroom', 'floor', 'location');
   const roomOnly = pick(row, 'room');
-  const target = pick(row, 'deviceorequipment', 'device', 'equipment', 'target', 'asset');
+  const target = pick(row, 'deviceequipmentsensororlighting', 'item', 'deviceorequipment', 'device', 'equipment', 'sensor', 'lighting', 'target', 'asset');
   const parameter = pick(row, 'parameter', 'point');
   const conditionText = pick(row, 'condition');
   const thresholdText = pick(row, 'threshold', 'limit');
@@ -86,7 +86,7 @@ export function parseRuleRow(row: Record<string, unknown>): { rule?: RuleInput; 
   const notify = pick(row, 'notify', 'recipients', 'email');
 
   if (!name) errors.push('Alert name is missing.');
-  if (!target) errors.push('Device or equipment is missing.');
+  if (!target) errors.push('Item (device, equipment, sensor or lighting) is missing.');
   if (!parameter) errors.push('Parameter is missing.');
   const condition = parseCondition(conditionText);
   if (!condition) errors.push(`Condition "${conditionText}" is not one of Above, Below, Outside range, Sudden change, No data, Differs from predicted.`);

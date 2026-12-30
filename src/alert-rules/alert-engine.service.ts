@@ -20,7 +20,7 @@ import { isActiveNow } from './alert-schedule';
  */
 
 type Rule = Prisma.AlertRuleGetPayload<object>;
-type Entity = { id: string; kind: 'DEVICE' | 'EQUIPMENT'; tag: string; name: string | null; type: string; floor: string; floorNo: number; room: string; roomName: string };
+type Entity = { id: string; kind: 'DEVICE' | 'EQUIPMENT' | 'SENSOR' | 'LIGHTING'; tag: string; name: string | null; type: string; floor: string; floorNo: number; room: string; roomName: string };
 type Param = { id: string; name: string; unit: string | null };
 type Check = { entity: Entity | null; param: Param | null; fired: boolean; value: number | null; known: boolean };
 
@@ -108,6 +108,12 @@ export class AlertEngineService implements OnModuleInit, OnModuleDestroy {
         SELECT d."id", 'DEVICE' AS kind, d."tag", d."name", t."name" AS type, d."roomId" FROM "Device" d JOIN "DeviceType" t ON t."id" = d."deviceTypeId" WHERE d."isActive" = true
         UNION ALL
         SELECT e."id", 'EQUIPMENT', e."tag", e."name", t."name", e."roomId" FROM "Equipment" e JOIN "EquipmentType" t ON t."id" = e."equipmentTypeId" WHERE e."isActive" = true
+        UNION ALL
+        -- Sensors and lighting can have alert rules too ("All Room Temperature", "RT-01", "L1-C.0.01").
+        SELECT s."id", 'SENSOR', s."tag", s."name", s."type", s."roomId" FROM "Sensor" s
+        UNION ALL
+        SELECT li."id", 'LIGHTING', COALESCE(li."tag", l."tag" || '-' || rr."roomNumber"), COALESCE(li."name", l."name"), 'Lighting ' || l."name", li."roomId"
+        FROM "LightingInstallation" li JOIN "Lighting" l ON l."id" = li."lightingId" JOIN "Room" rr ON rr."id" = li."roomId"
       ) x
       JOIN "Room" r ON r."id" = x."roomId" JOIN "Floor" f ON f."id" = r."floorId"
       WHERE f."buildingId" = ${buildingId}`;
