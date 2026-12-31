@@ -40,7 +40,8 @@ export class DashboardController {
     @CurrentUser() user: AuthenticatedUser,
     @Query('span') span?: string,
     @Query('year') year?: string,
+    @Query('month') month?: string,
   ) {
-    return this.overviewService.overview(user, buildingId, span, year);
+    return this.overviewService.overview(user, buildingId, span, year, month);
   }
 }

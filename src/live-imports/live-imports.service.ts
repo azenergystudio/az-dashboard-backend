@@ -10,9 +10,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import { TenancyService, isSuperAdmin } from '../tenancy/tenancy.service';
 import { AuthorizationService } from '../authorization/authorization.service';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
-import { PermissionsList as P } from '../auth/constants/permissions';
 import { LatestValuesService } from '../readings/latest-values.service';
 import { LiveImportDto, LiveResolveDto } from './dto/live-import.dto';
+import { canonicalParameterName } from '../common/utils/parameter-name.util';
+import { canImport, PermissionsList as PL } from '../auth/constants/permissions';
 
 type Kind = 'DEVICE' | 'EQUIPMENT';
 type Target = {
@@ -88,7 +89,7 @@ export class LiveImportsService {
       user.id,
       user.roleId,
     );
-    if (!permissions.has(P.IMPORTS_EXECUTE))
+    if (!canImport(permissions, PL.LIVE_DATA_CREATE, PL.SMART_IMPORT_EXECUTE))
       throw new ForbiddenException(
         'You do not have permission to import data.',
       );
@@ -181,7 +182,7 @@ export class LiveImportsService {
         return null;
       }
       const { name } = splitNameAndUnit(column.parameter);
-      const parameter = parameterByName.get(squash(name));
+      const parameter = parameterByName.get(squash(name)) ?? parameterByName.get(squash(canonicalParameterName(name)));
       if (!parameter) {
         rejected.push({
           column: label,

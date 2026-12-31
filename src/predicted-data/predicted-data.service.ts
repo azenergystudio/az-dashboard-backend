@@ -21,6 +21,8 @@ import {
   PredictedDeleteDto,
   PredictedUploadDto,
 } from './dto/predicted-upload.dto';
+import { canonicalParameterName } from '../common/utils/parameter-name.util';
+import { canImport, PermissionsList as PL } from '../auth/constants/permissions';
 
 /** Source written for uploaded predicted values (stored in the PredictedData table). */
 const PREDICTED_SOURCE = 'DIGITAL_DELIVERY';
@@ -204,7 +206,7 @@ export class PredictedDataService {
       user.id,
       user.roleId,
     );
-    if (!permissions.has(P.IMPORTS_EXECUTE))
+    if (!canImport(permissions, PL.CALIBRATED_DATA_CREATE, PL.CALIBRATED_DATA_UPDATE, PL.SMART_IMPORT_EXECUTE))
       throw new BadRequestException(
         'You do not have permission to import data.',
       );
@@ -360,7 +362,9 @@ export class PredictedDataService {
 
     const resolved: Resolved[] = dto.columns.map((column, index) => {
       const errors: string[] = [];
-      const { name, unit } = splitNameAndUnit(column.parameter, column.unit);
+      const split = splitNameAndUnit(column.parameter, column.unit);
+      const name = dto.kind === 'ENERGY' ? split.name : canonicalParameterName(split.name);
+      const unit = split.unit;
       if (!name) errors.push('Parameter name is empty.');
       const key = squash(name);
       const found = byName.get(key) ?? byName.get(PARAMETER_ALIASES[key] ?? '');

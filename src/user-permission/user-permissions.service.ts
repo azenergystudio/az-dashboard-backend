@@ -63,7 +63,21 @@ export class UserPermissionsService {
       );
   }
 
+  /**
+   * Platform-level permissions are never given to an organization admin: they could
+   * create organizations or hand out permissions (custom themes and data pages are
+   * super-admin-only endpoints, not permissions).
+   */
+  private async assertNotPlatform(permissionIds: string[]) {
+    if (!permissionIds.length) return;
+    const perms = await this.prisma.permission.findMany({ where: { id: { in: permissionIds } }, select: { name: true } });
+    const banned = perms.filter((p) => /^(organizations|user-permissions|role-permissions|permissions|auth)\./.test(p.name));
+    if (banned.length)
+      throw new BadRequestException(`These can only be held by super admins: ${banned.map((p) => p.name).join(', ')}.`);
+  }
+
   private async validatePermissions(permissionIds: string[]) {
+    await this.assertNotPlatform(permissionIds);
     const uniqueIds = new Set(permissionIds);
 
     if (uniqueIds.size !== permissionIds.length) {

@@ -35,6 +35,36 @@ export {
 /** Electricity / power parameters (kW) summed to estimate metered energy. */
 export const ENERGY_PARAMETER_FILTER = `p."unit" ILIKE 'kw' AND p."name" ~* '(electric|power)'`;
 
+/*
+ * Times: readings are stored as real instants (UTC). Files are read in the
+ * building's own time, so the energy pages work in that time too: windows are
+ * building-local days, buckets are cut and labelled in local time. A local
+ * ("wall") time is carried as a Date whose UTC fields are the local fields.
+ */
+export const validZone = (tz?: string | null) => {
+  try {
+    if (tz) new Intl.DateTimeFormat('en-US', { timeZone: tz });
+    return tz || 'UTC';
+  } catch {
+    return 'UTC';
+  }
+};
+/** Offset of `tz` from UTC at instant `at`, in ms (Dubai: +4 h). */
+export const zoneOffset = (tz: string, at: Date) => {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(at);
+  const n = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  return Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute'), n('second')) - Math.floor(at.getTime() / 1000) * 1000;
+};
+/** Real instant → local wall time. */
+export const toWall = (utc: Date, tz: string) => new Date(utc.getTime() + zoneOffset(tz, utc));
+/** Local wall time → real instant. */
+export const toUtc = (wall: Date, tz: string) => {
+  const guess = new Date(wall.getTime() - zoneOffset(tz, wall));
+  return new Date(wall.getTime() - zoneOffset(tz, guess));
+};
+/** SQL: a stored instant column as local wall time. */
+export const localOf = (column: Prisma.Sql, tz: string) => Prisma.sql`(${column} AT TIME ZONE 'UTC' AT TIME ZONE ${tz})`;
+
 type Bucket = 'hour' | 'day' | 'week' | 'month' | 'year';
 const BUCKETS: Bucket[] = ['hour', 'day', 'week', 'month', 'year'];
 const BUCKET_MS: Record<Bucket, number> = { hour: 3_600_000, day: 86_400_000, week: 7 * 86_400_000, month: 30 * 86_400_000, year: 365 * 86_400_000 };
@@ -82,7 +112,7 @@ export class EnergyService {
     });
   }
 
-  private async dataRange(buildingId: string) {
+  private async dataRange(buildingId: string, tz = 'UTC') {
     const [row] = await this.prisma.$queryRaw<
       { first: Date | null; last: Date | null }[]
     >`
@@ -90,7 +120,10 @@ export class EnergyService {
       FROM "EnergyScenarioResult" r
       JOIN "EnergyScenario" s ON s."id" = r."scenarioId"
       WHERE s."buildingId" = ${buildingId} AND s."isActive" = true AND r."periodType" = 'HOURLY'`;
-    return { first: row?.first ?? null, last: row?.last ?? null };
+    return {
+      first: row?.first ? toWall(new Date(row.first), tz) : null,
+      last: row?.last ? toWall(new Date(row.last), tz) : null,
+    };
   }
 
   private window(
@@ -153,10 +186,13 @@ export class EnergyService {
     }
   }
 
-  private label(date: Date, bucket: Bucket) {
+  private label(date: Date, bucket: Bucket, manyDays = false) {
     const options: Intl.DateTimeFormatOptions =
       bucket === 'hour'
-        ? { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' }
+        ? // Hours over several days carry their day, so each day's 24 hours stay apart.
+          manyDays
+          ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' }
+          : { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'UTC' }
         : bucket === 'day'
           ? { day: 'numeric', month: 'short', timeZone: 'UTC' }
           : bucket === 'week'
@@ -191,7 +227,10 @@ export class EnergyService {
     ) as EnergyPeriod;
     const building = await this.building(user, buildingId);
     const area = building.grossFloorArea ?? building.netFloorArea ?? null;
-    const range = await this.dataRange(buildingId);
+    const tz = validZone(building.timezone || 'Asia/Dubai');
+    const range = await this.dataRange(buildingId, tz);
+    const U = (wall: Date) => toUtc(wall, tz);
+    const L = localOf(Prisma.sql`r."recordedAt"`, tz);
     const live = await this.liveStatus(buildingId);
 
     const base = {
@@ -242,8 +281,8 @@ export class EnergyService {
         SELECT MAX(r."recordedAt") AS last
         FROM "EnergyScenarioResult" r JOIN "EnergyScenario" s ON s."id" = r."scenarioId"
         WHERE s."buildingId" = ${buildingId} AND s."isActive" = true AND r."periodType" = 'HOURLY'
-          AND r."recordedAt" < ${todayEnd}`;
-      anchor = before?.last ?? range.first;
+          AND r."recordedAt" < ${U(todayEnd)}`;
+      anchor = before?.last ? toWall(new Date(before.last), tz) : range.first;
     }
     const anchorKey = anchor.toISOString().slice(0, 10);
     const latest = { today: todayKey, anchorDay: anchorKey, missingToday: anchorKey !== todayKey };
@@ -259,12 +298,12 @@ export class EnergyService {
       { scenario: string; end_use: string; bucket: Date; kwh: number }[]
     >`
       SELECT s."scenarioType" AS scenario, u."name" AS end_use,
-             date_trunc(${bucket}::text, r."recordedAt") AS bucket, SUM(r."value")::float AS kwh
+             date_trunc(${bucket}::text, ${L}) AS bucket, SUM(r."value")::float AS kwh
       FROM "EnergyScenarioResult" r
       JOIN "EnergyScenario" s ON s."id" = r."scenarioId"
       JOIN "EnergyEndUse" u ON u."id" = r."endUseId"
       WHERE s."buildingId" = ${buildingId} AND s."isActive" = true AND r."periodType" = 'HOURLY'
-        AND r."recordedAt" >= ${from} AND r."recordedAt" < ${to}
+        AND r."recordedAt" >= ${U(from)} AND r."recordedAt" < ${U(to)}
       GROUP BY 1, 2, 3
       ORDER BY 3`;
 
@@ -276,9 +315,22 @@ export class EnergyService {
         FROM "EnergyScenarioResult" r
         JOIN "EnergyScenario" s ON s."id" = r."scenarioId"
         WHERE s."buildingId" = ${buildingId} AND s."isActive" = true AND r."periodType" = 'HOURLY'
-          AND r."recordedAt" >= ${from} AND r."recordedAt" < ${to}
+          AND r."recordedAt" >= ${U(from)} AND r."recordedAt" < ${U(to)}
         GROUP BY 1, 2
       ) hourly GROUP BY scenario`;
+
+    // The days with the highest hourly demand (Baseline model): each day's highest hour, in local time.
+    const peakDays = await this.prisma.$queryRaw<{ day: Date; at: Date; peak: number }[]>`
+      SELECT date_trunc('day', x.h) AS day, (ARRAY_AGG(x.h ORDER BY x.total DESC))[1] AS at, MAX(x.total)::float AS peak
+      FROM (
+        SELECT ${L} AS h, SUM(r."value") AS total
+        FROM "EnergyScenarioResult" r
+        JOIN "EnergyScenario" s ON s."id" = r."scenarioId"
+        WHERE s."buildingId" = ${buildingId} AND s."isActive" = true AND r."periodType" = 'HOURLY' AND s."scenarioType" <> 'BASELINE'
+          AND r."recordedAt" >= ${U(from)} AND r."recordedAt" < ${U(to)}
+        GROUP BY 1
+      ) x
+      GROUP BY 1 ORDER BY 3 DESC LIMIT 10`;
 
     // Annual figures follow the year of the chosen period.
     const anchorYear = new Date(Math.max(from.getTime(), to.getTime() - 1)).getUTCFullYear();
@@ -289,13 +341,13 @@ export class EnergyService {
       FROM "EnergyScenarioResult" r
       JOIN "EnergyScenario" s ON s."id" = r."scenarioId"
       WHERE s."buildingId" = ${buildingId} AND s."isActive" = true AND r."periodType" = 'HOURLY'
-        AND r."recordedAt" >= ${new Date(Date.UTC(anchorYear, 0, 1))} AND r."recordedAt" < ${new Date(Date.UTC(anchorYear + 1, 0, 1))}
+        AND r."recordedAt" >= ${U(new Date(Date.UTC(anchorYear, 0, 1)))} AND r."recordedAt" < ${U(new Date(Date.UTC(anchorYear + 1, 0, 1)))}
       GROUP BY 1`;
 
     const yearRows = await this.prisma.$queryRaw<
       { year: number; scenario: string; kwh: number }[]
     >`
-      SELECT EXTRACT(YEAR FROM r."recordedAt")::int AS year, s."scenarioType" AS scenario, SUM(r."value")::float AS kwh
+      SELECT EXTRACT(YEAR FROM ${L})::int AS year, s."scenarioType" AS scenario, SUM(r."value")::float AS kwh
       FROM "EnergyScenarioResult" r
       JOIN "EnergyScenario" s ON s."id" = r."scenarioId"
       WHERE s."buildingId" = ${buildingId} AND s."isActive" = true AND r."periodType" = 'HOURLY'
@@ -347,7 +399,7 @@ export class EnergyService {
 
     // Live (Digital Twin) metered energy for the same window and buckets.
     const liveMap = live.available
-      ? await this.meteredEnergy(buildingId, from, to, bucket, 'LIVE')
+      ? await this.meteredEnergy(buildingId, from, to, bucket, 'LIVE', null, tz)
       : new Map<string, number>();
     for (const key of liveMap.keys()) {
       if (!bucketMap.has(key))
@@ -367,6 +419,8 @@ export class EnergyService {
         new Date(Date.UTC(anchorYear + 1, 0, 1)),
         'year',
         'LIVE',
+        null,
+        tz,
       );
       liveAnnual = yearMap.size
         ? round([...yearMap.values()].reduce((sum, value) => sum + value, 0))
@@ -377,6 +431,8 @@ export class EnergyService {
         to,
         'hour',
         'LIVE',
+        null,
+        tz,
       );
       livePeak = hourly.size ? round(Math.max(...hourly.values())) : null;
     }
@@ -384,6 +440,58 @@ export class EnergyService {
     const points = [...bucketMap.values()].sort(
       (a, b) => a.bucket.getTime() - b.bucket.getTime(),
     );
+    // Finer points for the charts (days in a monthly view, hours in a daily view), so a
+    // line shows everything between two month / day ticks instead of one value per tick.
+    const fine: Bucket | null = bucket === 'month' || bucket === 'week' ? 'day' : bucket === 'day' ? 'hour' : null;
+    let detail: {
+      bucket: Bucket;
+      points: { bucket: string; label: string; baselineKwh: number | null; proposedKwh: number | null; currentKwh: number | null }[];
+      endUses: { name: string; proposedKwh: (number | null)[]; baselineKwh: (number | null)[] }[];
+    } | null = null;
+    if (fine && (to.getTime() - from.getTime()) / BUCKET_MS[fine] <= 4000) {
+      const rows = await this.prisma.$queryRaw<{ scenario: string; end_use: string; bucket: Date; kwh: number }[]>`
+        SELECT s."scenarioType" AS scenario, u."name" AS end_use, date_trunc(${fine}::text, ${L}) AS bucket, SUM(r."value")::float AS kwh
+        FROM "EnergyScenarioResult" r
+        JOIN "EnergyScenario" s ON s."id" = r."scenarioId"
+        JOIN "EnergyEndUse" u ON u."id" = r."endUseId"
+        WHERE s."buildingId" = ${buildingId} AND s."isActive" = true AND r."periodType" = 'HOURLY'
+          AND r."recordedAt" >= ${U(from)} AND r."recordedAt" < ${U(to)}
+        GROUP BY 1, 2, 3 ORDER BY 3`;
+      const liveFine = live.available ? await this.meteredEnergy(buildingId, from, to, fine, 'LIVE', null, tz) : new Map<string, number>();
+      const keys = [...new Set([...rows.map((r) => new Date(r.bucket).toISOString()), ...liveFine.keys()])].sort();
+      const index = new Map(keys.map((k, i) => [k, i]));
+      const base = keys.map(() => 0);
+      const prop = keys.map(() => 0);
+      const uses = new Map<string, { p: number[]; b: number[] }>();
+      for (const r of rows) {
+        const i = index.get(new Date(r.bucket).toISOString())!;
+        const u = uses.get(r.end_use) ?? { p: keys.map(() => 0), b: keys.map(() => 0) };
+        if (isBaseline(r.scenario)) {
+          base[i] += r.kwh;
+          u.b[i] += r.kwh;
+        } else {
+          prop[i] += r.kwh;
+          u.p[i] += r.kwh;
+        }
+        uses.set(r.end_use, u);
+      }
+      const cumulative = period === 'cumulative';
+      const run = (vals: number[]) => {
+        let t = 0;
+        return vals.map((v) => (cumulative ? (t += v) : v));
+      };
+      const liveVals = keys.map((k) => liveFine.get(k));
+      let lt = 0;
+      const liveOut = liveVals.map((v) => (v === undefined ? null : round(cumulative ? (lt += v) : v)));
+      const rb = run(base);
+      const rp = run(prop);
+      detail = {
+        bucket: fine,
+        points: keys.map((k, i) => ({ bucket: k, label: this.label(new Date(k), fine, fine === 'hour'), baselineKwh: round(rb[i]), proposedKwh: round(rp[i]), currentKwh: liveOut[i] })),
+        endUses: [...uses].map(([name, u]) => ({ name, proposedKwh: u.p.map((v) => round(v)), baselineKwh: u.b.map((v) => round(v)) })),
+      };
+    }
+
     let runningBaseline = 0;
     let runningProposed = 0;
     let runningLive = 0;
@@ -395,7 +503,7 @@ export class EnergyService {
       const cumulative = period === 'cumulative';
       return {
         bucket: point.bucket.toISOString(),
-        label: this.label(point.bucket, bucket),
+        label: this.label(point.bucket, bucket, to.getTime() - from.getTime() > 86_400_000 + 1000),
         baselineKwh: round(cumulative ? runningBaseline : point.baselineKwh),
         proposedKwh: round(cumulative ? runningProposed : point.proposedKwh),
         // Live = metered (Digital Twin). null where no live reading exists.
@@ -479,6 +587,9 @@ export class EnergyService {
         baseline: round(peaks.find((p) => isBaseline(p.scenario))?.peak),
         proposed: round(peaks.find((p) => !isBaseline(p.scenario))?.peak),
         live: livePeak,
+        // When the Baseline peak happened (local time) and the other days that came close.
+        proposedAt: peakDays[0]?.at ?? null,
+        days: peakDays.map((d) => ({ day: new Date(d.day).toISOString().slice(0, 10), at: d.at, kw: round(d.peak) })),
       },
       endUses,
       series,
@@ -495,7 +606,8 @@ export class EnergyService {
         }),
       })),
       years,
-      weather: await this.weather(buildingId, from, to),
+      detail,
+      weather: await this.weather(buildingId, U(from), U(to)),
     };
   }
 
@@ -618,7 +730,13 @@ export class EnergyService {
     bucket: string,
     kind: ReadingKind = 'LIVE',
     endUseId?: string | null,
+    /** Building time zone: from/to are local wall times and buckets are cut in local time. */
+    timeZone?: string,
   ) {
+    const tz = timeZone ? validZone(timeZone) : null;
+    const f = tz ? toUtc(from, tz) : from;
+    const t2 = tz ? toUtc(to, tz) : to;
+    const hourOf = tz ? Prisma.sql`date_trunc('hour', ${localOf(Prisma.sql`t."recordedAt"`, tz)})` : Prisma.sql`date_trunc('hour', t."recordedAt")`;
     // A reading counts as energy when its item/parameter mapping is flagged as an
     // energy meter, or (for unmapped data) when it is an electric power value in kW.
     const endUseFilter = endUseId
@@ -627,7 +745,7 @@ export class EnergyService {
     const rows = await this.prisma.$queryRaw<{ bucket: Date; kwh: number }[]>`
       SELECT date_trunc(${bucket}::text, hourly.h) AS bucket, SUM(hourly.v)::float AS kwh
       FROM (
-        SELECT date_trunc('hour', t."recordedAt") AS h, t."entityId" AS e,
+        SELECT ${hourOf} AS h, t."entityId" AS e,
                t."parameterId", AVG(t."value") AS v
         FROM ${tableFor(kind)} t
         JOIN "Parameter" p ON p."id" = t."parameterId"
@@ -636,7 +754,7 @@ export class EnergyService {
         WHERE t."buildingId" = ${buildingId}
           AND (ap."isEnergyMeter" = true OR (${Prisma.raw(ENERGY_PARAMETER_FILTER)}))
           ${endUseFilter}
-          AND t."recordedAt" >= ${from} AND t."recordedAt" < ${to}
+          AND t."recordedAt" >= ${f} AND t."recordedAt" < ${t2}
         GROUP BY 1, 2, 3
       ) hourly
       GROUP BY 1

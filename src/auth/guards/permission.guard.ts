@@ -7,6 +7,7 @@ import {
 import { Reflector } from '@nestjs/core';
 
 import {
+  ANY_PERMISSIONS_KEY,
   PERMISSIONS_KEY,
   SUPER_ADMIN_ONLY_KEY,
 } from '../decorators/permissions.decorator';
@@ -33,7 +34,12 @@ export class PermissionGuard implements CanActivate {
       targets,
     );
 
-    if (!superAdminOnly && !requiredPermissions?.length) {
+    const anyPermissions = this.reflector.getAllAndOverride<string[]>(
+      ANY_PERMISSIONS_KEY,
+      targets,
+    );
+
+    if (!superAdminOnly && !requiredPermissions?.length && !anyPermissions?.length) {
       return true;
     }
 
@@ -63,9 +69,9 @@ export class PermissionGuard implements CanActivate {
       user.roleId,
     );
 
-    const hasPermission = requiredPermissions.every((permission) =>
-      permissionSet.has(permission),
-    );
+    const hasPermission =
+      (requiredPermissions ?? []).every((permission) => permissionSet.has(permission)) &&
+      (!anyPermissions?.length || anyPermissions.some((permission) => permissionSet.has(permission)));
 
     if (!hasPermission) {
       throw new ForbiddenException('Insufficient permissions.');

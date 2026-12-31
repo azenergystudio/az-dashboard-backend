@@ -9,7 +9,7 @@ import {
   Query,
 } from '@nestjs/common';
 
-import { Permissions } from '../auth/decorators/permissions.decorator';
+import { Permissions, AnyPermission } from '../auth/decorators/permissions.decorator';
 import { PermissionsList } from '../auth/constants/permissions';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
@@ -41,7 +41,7 @@ export class UtilityDataController {
   }
 
   @Patch('areas/:buildingId')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.UTILITY_DATA_CREATE, PermissionsList.SMART_IMPORT_EXECUTE)
   areas(
     @Param('buildingId') buildingId: string,
     @Body() body: { tenantArea?: unknown; landlordArea?: unknown },
@@ -61,7 +61,7 @@ export class UtilityDataController {
   }
 
   @Post(':type/import')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.UTILITY_DATA_CREATE, PermissionsList.SMART_IMPORT_EXECUTE)
   import(
     @Param('type') type: string,
     @Body()
@@ -77,7 +77,7 @@ export class UtilityDataController {
   }
 
   @Post(':type')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.UTILITY_DATA_CREATE, PermissionsList.SMART_IMPORT_EXECUTE)
   create(
     @Param('type') type: string,
     @Body() body: Record<string, unknown>,
@@ -87,7 +87,7 @@ export class UtilityDataController {
   }
 
   @Patch(':type/:id')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.UTILITY_DATA_CREATE, PermissionsList.SMART_IMPORT_EXECUTE)
   update(
     @Param('type') type: string,
     @Param('id') id: string,
@@ -98,7 +98,7 @@ export class UtilityDataController {
   }
 
   @Delete(':type/:id')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.UTILITY_DATA_CREATE, PermissionsList.SMART_IMPORT_EXECUTE)
   remove(
     @Param('type') type: string,
     @Param('id') id: string,

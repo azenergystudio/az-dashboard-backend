@@ -112,6 +112,7 @@ export class OrganizationsService {
       },
       include: organizationInclude,
     });
+    await this.saveWebBranding(organization.id, dto);
 
     // Create the dedicated database right away. A failure is recorded on the
     // organization (databaseStatus=FAILED) and can be retried from the UI.
@@ -218,7 +219,7 @@ export class OrganizationsService {
           this.defaultDatabaseName(current.slug))
         : null;
 
-    return this.prisma.organization.update({
+    const updated = await this.prisma.organization.update({
       where: { id },
       data: {
         ...(name ? { name, slug: await this.uniqueSlug(name, id) } : {}),
@@ -250,6 +251,18 @@ export class OrganizationsService {
       },
       include: organizationInclude,
     });
+    return { ...updated, ...(await this.saveWebBranding(id, dto)) };
+  }
+
+  /**
+   * Browser-tab icon and title (raw SQL, so it works before the Prisma client is
+   * regenerated). Returns the stored values.
+   */
+  private async saveWebBranding(id: string, dto: { webIcon?: string | null; webTitle?: string | null }) {
+    if (dto.webIcon !== undefined) await this.prisma.$executeRaw`UPDATE "Organization" SET "webIcon" = ${dto.webIcon ?? null} WHERE "id" = ${id}`;
+    if (dto.webTitle !== undefined) await this.prisma.$executeRaw`UPDATE "Organization" SET "webTitle" = ${dto.webTitle?.trim() || null} WHERE "id" = ${id}`;
+    const [row] = await this.prisma.$queryRaw<{ webIcon: string | null; webTitle: string | null }[]>`SELECT "webIcon", "webTitle" FROM "Organization" WHERE "id" = ${id}`;
+    return row ?? { webIcon: null, webTitle: null };
   }
 
   /**

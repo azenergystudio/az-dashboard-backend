@@ -271,6 +271,13 @@ export class DatabaseProvisioningService {
       { table: 'ParameterTemplateItem' },
       { table: 'Lighting' },
       { table: 'EnergyEndUse' },
+      // Data pages (Water, Waste, CO2 …) and the organization's custom theme.
+      { table: 'ResourceType' },
+      {
+        table: 'CustomTheme',
+        where: `"id" = (SELECT split_part(split_part(COALESCE("theme", ''), ';', 1), 'custom:', 2) FROM "Organization" WHERE "id" = $1)`,
+        nullify: ['createdById'],
+      },
     ];
   }
 
@@ -296,6 +303,10 @@ export class DatabaseProvisioningService {
     const equipment = `SELECT "id" FROM "Equipment" WHERE "roomId" IN (${rooms})`;
     const stations = `SELECT "id" FROM "WeatherStation" WHERE "organizationId" = $1`;
     const scenarios = `SELECT "id" FROM "EnergyScenario" WHERE "organizationId" = $1`;
+    const sensors = `SELECT "id" FROM "Sensor" WHERE "roomId" IN (${rooms})`;
+    const lights = `SELECT "id" FROM "LightingInstallation" WHERE "roomId" IN (${rooms})`;
+    const users = `SELECT "id" FROM "User" WHERE "organizationId" = $1`;
+    const batches = `SELECT "id" FROM "LiveImportBatch" WHERE "organizationId" = $1`;
 
     return [
       { table: 'Organization', where: `"id" = $1` },
@@ -318,16 +329,29 @@ export class DatabaseProvisioningService {
       },
       { table: 'LightingInstallation', where: `"roomId" IN (${rooms})` },
       { table: 'Sensor', where: `"roomId" IN (${rooms})` },
-      {
-        table: 'PredictedData',
-        where: `("deviceId" IN (${devices}) OR "equipmentId" IN (${equipment}))`,
-        orderBy: '"id"',
-      },
-      {
-        table: 'LiveData',
-        where: `("deviceId" IN (${devices}) OR "equipmentId" IN (${equipment}))`,
-        orderBy: '"id"',
-      },
+      { table: 'SensorRoomMapping', where: `"sensorId" IN (${sensors})` },
+      { table: 'LightingRoomMapping', where: `"lightingInstallationId" IN (${lights})` },
+      { table: 'UserBuilding', where: `"userId" IN (${users})`, key: ['userId', 'buildingId'], orderBy: '"userId", "buildingId"' },
+      // Values of every item (devices, equipment, sensors, lighting) of the organization's buildings.
+      { table: 'PredictedData', where: `"buildingId" IN (${buildings})`, orderBy: '"id"' },
+      { table: 'LiveData', where: `"buildingId" IN (${buildings})`, orderBy: '"id"' },
+      // Baseline / ECM categories and their values, schematics, alerts, attachments.
+      { table: 'PredictedCategory', where: `"buildingId" IN (${buildings})` },
+      { table: 'PredictedCategoryData', where: `"buildingId" IN (${buildings})`, orderBy: '"id"' },
+      { table: 'PredictedDataset', where: `"organizationId" = $1`, nullify: ['createdById'] },
+      { table: 'Schematic', where: `"buildingId" IN (${buildings})` },
+      { table: 'AlertRule', where: `"buildingId" IN (${buildings})` },
+      { table: 'AlertEvent', where: `"buildingId" IN (${buildings})` },
+      { table: 'AssetAttachment', where: `"buildingId" IN (${buildings})` },
+      // Bills, tariffs, emission factors, calibration and benchmarks.
+      { table: 'EmissionFactor', where: `"organizationId" = $1` },
+      { table: 'UtilityTariff', where: `"organizationId" = $1` },
+      { table: 'UtilityBill', where: `"organizationId" = $1` },
+      { table: 'CalibrationResult', where: `"organizationId" = $1` },
+      { table: 'Benchmark', where: `"organizationId" = $1` },
+      { table: 'IngestionKey', where: `"organizationId" = $1`, nullify: ['createdById'] },
+      { table: 'LiveImportBatch', where: `"organizationId" = $1`, nullify: ['createdById', 'reviewedById'] },
+      { table: 'LiveImportConflict', where: `"batchId" IN (${batches})` },
       { table: 'WeatherStation', where: `"organizationId" = $1` },
       {
         table: 'WeatherReading',
@@ -372,6 +396,7 @@ export class DatabaseProvisioningService {
       ['PredictedData', 'id'],
       ['LiveData', 'id'],
       ['AssetParameter', 'seqNo'],
+      ['PredictedCategoryData', 'id'],
     ]) {
       if (!specs.some((spec) => spec.table === table)) continue;
       await target.query(
@@ -404,10 +429,13 @@ export class DatabaseProvisioningService {
       );
       if (!rows.length) break;
 
+      // Links to platform-only rows (e.g. the super admin who created a theme) are left empty.
+      for (const row of rows as Record<string, unknown>[]) for (const column of spec.nullify ?? []) if (column in row) row[column] = null;
       const columns = Object.keys(rows[0]);
+      const key = spec.key ?? ['id'];
       const quoted = columns.map((column) => `"${column}"`).join(', ');
       const updates = columns
-        .filter((column) => column !== 'id')
+        .filter((column) => !key.includes(column))
         .map((column) => `"${column}" = EXCLUDED."${column}"`)
         .join(', ');
 
@@ -431,7 +459,7 @@ export class DatabaseProvisioningService {
 
       await target.query(
         `INSERT INTO "${spec.table}" (${quoted}) VALUES ${tuples.join(', ')}
-         ON CONFLICT ("id") DO ${updates ? `UPDATE SET ${updates}` : 'NOTHING'}`,
+         ON CONFLICT (${key.map((k) => `"${k}"`).join(', ')}) DO ${updates ? `UPDATE SET ${updates}` : 'NOTHING'}`,
         values,
       );
 
@@ -443,4 +471,12 @@ export class DatabaseProvisioningService {
   }
 }
 
-type CopySpec = { table: string; where?: string; orderBy?: string };
+type CopySpec = {
+  table: string;
+  where?: string;
+  orderBy?: string;
+  /** Primary key columns (default "id"). */
+  key?: string[];
+  /** Columns set to null in the copy (links to rows that stay on the platform). */
+  nullify?: string[];
+};

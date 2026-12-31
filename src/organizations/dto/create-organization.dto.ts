@@ -58,14 +58,30 @@ export class CreateOrganizationDto {
   @MaxLength(80)
   brandName?: string | null;
 
+  /** Browser-tab icon (favicon) as a data URL: PNG, SVG or ICO, at most ~400 kB. Send null to remove. */
+  @IsOptional()
+  @IsString()
+  @Matches(/^data:image\/(png|svg\+xml|x-icon|vnd\.microsoft\.icon|webp|jpeg);base64,[A-Za-z0-9+/=]+$/, {
+    message: 'The web icon must be a PNG, SVG, ICO, WebP or JPEG image.',
+  })
+  @MaxLength(560_000, { message: 'The web icon is too large (max about 400 kB).' })
+  webIcon?: string | null;
+
+  /** Browser-tab title. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  webTitle?: string | null;
+
   /**
    * Colour theme: "#primary,#accent" (two hex colours, optionally ",dark" for a dark sidebar),
    * or "custom:<id>" for a theme made on the Custom theme page. Send null for the AZ Energy theme.
    */
   @IsOptional()
   @IsString()
-  @Matches(/^(#[0-9a-fA-F]{6},#[0-9a-fA-F]{6}(,dark)?|custom:[a-z0-9]{8,40})$/, {
-    message: 'theme must be two colours like "#123d32,#20bfa7" (optionally followed by ",dark"), or a saved custom theme.',
+  // Optionally followed by a chart palette that recolours only the charts: ";charts=trivandi".
+  @Matches(/^((#[0-9a-fA-F]{6},#[0-9a-fA-F]{6}(,dark)?|custom:[a-z0-9]{8,40})(;charts=[a-z0-9-]{2,30})?|charts=[a-z0-9-]{2,30})$/, {
+    message: 'theme must be two colours like "#123d32,#20bfa7" (optionally followed by ",dark"), or a saved custom theme, optionally followed by ";charts=<palette>".',
   })
   theme?: string | null;
 

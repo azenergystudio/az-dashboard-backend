@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Post, Query } from '@nestjs/common';
 
-import { Permissions } from '../auth/decorators/permissions.decorator';
+import { Permissions, AnyPermission } from '../auth/decorators/permissions.decorator';
 import { PermissionsList } from '../auth/constants/permissions';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
@@ -28,7 +28,7 @@ export class PredictedDataController {
   }
 
   @Post('preview')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.CALIBRATED_DATA_CREATE, PermissionsList.SMART_IMPORT_EXECUTE)
   preview(
     @Body() dto: PredictedUploadDto,
     @CurrentUser() user: AuthenticatedUser,
@@ -37,7 +37,7 @@ export class PredictedDataController {
   }
 
   @Post('upload')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.CALIBRATED_DATA_CREATE, PermissionsList.SMART_IMPORT_EXECUTE)
   upload(
     @Body() dto: PredictedUploadDto,
     @CurrentUser() user: AuthenticatedUser,
@@ -47,7 +47,7 @@ export class PredictedDataController {
 
   /** DELETE /predicted-data?buildingId=…&kind=ASSET|ENERGY|WEATHER[&scenarioType=BASELINE|PROPOSED] */
   @Delete()
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.CALIBRATED_DATA_CREATE, PermissionsList.SMART_IMPORT_EXECUTE)
   remove(
     @Query() dto: PredictedDeleteDto,
     @CurrentUser() user: AuthenticatedUser,

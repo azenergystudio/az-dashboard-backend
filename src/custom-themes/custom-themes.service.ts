@@ -69,7 +69,13 @@ export class CustomThemesService {
   async remove(id: string) {
     await this.get(id);
     const value = `custom:${id}`;
-    const orgs = await this.prisma.organization.updateMany({ where: { theme: value }, data: { theme: null } });
+    // Organizations on this theme go back to AZ Energy colours (a chart palette they chose is kept).
+    const users = await this.prisma.organization.findMany({ where: { OR: [{ theme: value }, { theme: { startsWith: `${value};` } }] }, select: { id: true, theme: true } });
+    for (const o of users) {
+      const charts = (o.theme ?? '').split(';').find((p) => p.startsWith('charts='));
+      await this.prisma.organization.update({ where: { id: o.id }, data: { theme: charts ?? null } });
+    }
+    const orgs = { count: users.length };
     await this.prisma.customTheme.delete({ where: { id } });
     return { deleted: true, organizationsReset: orgs.count };
   }
@@ -81,7 +87,7 @@ export class CustomThemesService {
       select: { name: true, theme: true },
     });
     const map: Record<string, string[]> = {};
-    for (const row of rows) (map[row.theme!.slice(7)] ??= []).push(row.name);
+    for (const row of rows) (map[row.theme!.split(';')[0].slice(7)] ??= []).push(row.name);
     return map;
   }
 }

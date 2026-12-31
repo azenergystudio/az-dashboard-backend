@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 
-import { Permissions } from '../auth/decorators/permissions.decorator';
+import { AnyPermission } from '../auth/decorators/permissions.decorator';
 import { PermissionsList } from '../auth/constants/permissions';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
@@ -11,37 +11,37 @@ export class SchematicsController {
   constructor(private readonly service: SchematicsService) {}
 
   @Get()
-  @Permissions(PermissionsList.FLOORS_READ)
+  @AnyPermission(PermissionsList.FLOORS_READ, PermissionsList.SCHEMATICS_READ)
   list(@Query('buildingId') buildingId: string, @CurrentUser() user: AuthenticatedUser) {
     return this.service.list(user, buildingId);
   }
 
   @Get('targets')
-  @Permissions(PermissionsList.FLOORS_READ)
+  @AnyPermission(PermissionsList.FLOORS_READ, PermissionsList.SCHEMATICS_READ)
   targets(@Query('buildingId') buildingId: string, @CurrentUser() user: AuthenticatedUser) {
     return this.service.targets(user, buildingId);
   }
 
   @Get(':id')
-  @Permissions(PermissionsList.FLOORS_READ)
+  @AnyPermission(PermissionsList.FLOORS_READ, PermissionsList.SCHEMATICS_READ)
   get(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
     return this.service.get(user, id);
   }
 
   @Post()
-  @Permissions(PermissionsList.FLOORS_UPDATE)
+  @AnyPermission(PermissionsList.FLOORS_UPDATE, PermissionsList.SCHEMATICS_CREATE)
   create(@Body() body: SaveSchematicInput, @CurrentUser() user: AuthenticatedUser) {
     return this.service.create(user, body ?? {});
   }
 
   @Patch(':id')
-  @Permissions(PermissionsList.FLOORS_UPDATE)
+  @AnyPermission(PermissionsList.FLOORS_UPDATE, PermissionsList.SCHEMATICS_UPDATE)
   update(@Param('id') id: string, @Body() body: SaveSchematicInput, @CurrentUser() user: AuthenticatedUser) {
     return this.service.update(user, id, body ?? {});
   }
 
   @Delete(':id')
-  @Permissions(PermissionsList.FLOORS_UPDATE)
+  @AnyPermission(PermissionsList.FLOORS_UPDATE, PermissionsList.SCHEMATICS_DELETE)
   remove(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
     return this.service.remove(user, id);
   }

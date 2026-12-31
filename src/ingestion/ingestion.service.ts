@@ -13,6 +13,7 @@ import { LatestValuesService } from '../readings/latest-values.service';
 import { getNextSeqNo } from '../common/utils/sequence.util';
 import { CreateIngestionKeyDto, LiveIngestDto } from './dto/ingestion.dto';
 import { hashKey } from './ingest-key.guard';
+import { canonicalParameterName } from '../common/utils/parameter-name.util';
 
 type Item = {
   kind: 'DEVICE' | 'EQUIPMENT';
@@ -262,9 +263,9 @@ export class IngestionService {
             ? reading.parameterId
             : undefined;
         else if (reading.parameter)
-          parameterId = scope.parameters.get(
-            reading.parameter.trim().toLowerCase(),
-          );
+          parameterId =
+            scope.parameters.get(reading.parameter.trim().toLowerCase()) ??
+            scope.parameters.get(canonicalParameterName(reading.parameter.trim()).toLowerCase());
         if (!parameterId)
           return reject(
             index,

@@ -12,12 +12,14 @@ import { CreateParameterDto } from './dto/create-parameter.dto';
 import { UpdateParameterDto } from './dto/update-parameter.dto';
 import { ParameterQueryDto } from './dto/parameter-query';
 import { prismaPaginate } from 'src/common/utils/prisma-pagination';
+import { canonicalParameterName } from '../common/utils/parameter-name.util';
 
 @Injectable()
 export class ParametersService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(dto: CreateParameterDto) {
+    dto = { ...dto, name: canonicalParameterName(dto.name) };
     const existing = await this.prisma.parameter.findUnique({
       where: { name: dto.name },
     });
@@ -69,6 +71,7 @@ export class ParametersService {
   }
 
   async update(id: string, dto: UpdateParameterDto) {
+    if (dto.name) dto = { ...dto, name: canonicalParameterName(dto.name) };
     await this.findOne(id);
 
     if (dto.name) {

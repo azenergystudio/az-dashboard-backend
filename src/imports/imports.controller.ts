@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 
 import { ImportsService } from './imports.service';
 import { ImportRequestDto } from './dto/import-request.dto';
-import { Permissions } from '../auth/decorators/permissions.decorator';
+import { AnyPermission, SuperAdminOnly } from '../auth/decorators/permissions.decorator';
+import { StructureExportService } from './structure-export.service';
 import { PermissionsList } from '../auth/constants/permissions';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
@@ -14,16 +15,26 @@ import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interfa
  */
 @Controller('imports')
 export class ImportsController {
-  constructor(private readonly importsService: ImportsService) {}
+  constructor(
+    private readonly importsService: ImportsService,
+    private readonly structureExport: StructureExportService,
+  ) {}
+
+  /** Super admin: an organization or one building as a Bulk Import (hierarchy) file. */
+  @Get('export')
+  @SuperAdminOnly()
+  export(@Query('organizationId') organizationId?: string, @Query('buildingId') buildingId?: string) {
+    return this.structureExport.export(organizationId || undefined, buildingId || undefined);
+  }
 
   @Get('columns')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.BULK_IMPORT_EXECUTE, PermissionsList.SMART_IMPORT_EXECUTE)
   columns() {
     return this.importsService.columns();
   }
 
   @Post('preview')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.BULK_IMPORT_EXECUTE, PermissionsList.SMART_IMPORT_EXECUTE)
   preview(
     @Body() dto: ImportRequestDto,
     @CurrentUser() user: AuthenticatedUser,
@@ -32,7 +43,7 @@ export class ImportsController {
   }
 
   @Post('commit')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.BULK_IMPORT_EXECUTE, PermissionsList.SMART_IMPORT_EXECUTE)
   commit(
     @Body() dto: ImportRequestDto,
     @CurrentUser() user: AuthenticatedUser,

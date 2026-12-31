@@ -8,7 +8,7 @@ import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interfa
 /** One drawn shape; `links` = what it stands for (rooms, devices, equipment, sensors, lighting). */
 export type SchematicShape = {
   id: string;
-  kind: 'polygon' | 'rect' | 'marker' | 'line';
+  kind: 'polygon' | 'rect' | 'marker' | 'line' | 'text';
   points: { x: number; y: number }[];
   label?: string;
   color?: string;
@@ -17,6 +17,13 @@ export type SchematicShape = {
   connects?: [string, string];
   /** What the drawing shows on the shape: its label, the linked tags, or nothing. */
   labelMode?: 'label' | 'tag' | 'none';
+  decor?: boolean;
+  style?: 'cover' | 'erase';
+  fill?: string;
+  size?: number;
+  fontSize?: number;
+  textColor?: string;
+  labelAt?: { x: number; y: number };
 };
 
 export type SaveSchematicInput = {
@@ -48,11 +55,12 @@ export class SchematicsService {
     if (shapes.length > 5000) throw new BadRequestException('At most 5,000 shapes.');
     return shapes.map((raw: any) => ({
       id: String(raw?.id || randomUUID()),
-      kind: ['polygon', 'rect', 'marker', 'line'].includes(raw?.kind) ? raw.kind : 'polygon',
+      kind: ['polygon', 'rect', 'marker', 'line', 'text'].includes(raw?.kind) ? raw.kind : 'polygon',
       points: (Array.isArray(raw?.points) ? raw.points : [])
         .slice(0, 500)
         .map((p: any) => ({ x: Number(p?.x) || 0, y: Number(p?.y) || 0 })),
-      label: raw?.label ? String(raw.label).slice(0, 120) : undefined,
+      // Labels and text may span lines (Enter).
+      label: raw?.label ? String(raw.label).slice(0, 600) : undefined,
       color: raw?.color && /^#[0-9a-f]{3,8}$/i.test(raw.color) ? raw.color : undefined,
       links: (Array.isArray(raw?.links) ? raw.links : [])
         .filter((l: any) => LINK_TYPES.has(l?.type) && typeof l?.id === 'string')
@@ -63,6 +71,20 @@ export class SchematicsService {
           ? [raw.connects[0], raw.connects[1]]
           : undefined,
       labelMode: ['label', 'tag', 'none'].includes(raw?.labelMode) ? raw.labelMode : undefined,
+      // Part of the drawing only (not a link): plain shapes, lines, text, covers.
+      decor: raw?.decor === true ? true : undefined,
+      /** 'cover': an opaque box that hides text already printed on the image. */
+      style: raw?.style === 'cover' || raw?.style === 'erase' ? raw.style : undefined,
+      /** Eraser width in image pixels. */
+      size: Number.isFinite(Number(raw?.size)) && Number(raw.size) > 0 ? Math.min(1000, Number(raw.size)) : undefined,
+      fill: raw?.fill && /^#[0-9a-f]{3,8}$/i.test(raw.fill) ? raw.fill : undefined,
+      fontSize: Number.isFinite(Number(raw?.fontSize)) && Number(raw.fontSize) > 0 ? Math.min(400, Number(raw.fontSize)) : undefined,
+      textColor: raw?.textColor && /^#[0-9a-f]{3,8}$/i.test(raw.textColor) ? raw.textColor : undefined,
+      // A label moved away from its shape (image pixels, absolute position).
+      labelAt:
+        raw?.labelAt && Number.isFinite(Number(raw.labelAt.x)) && Number.isFinite(Number(raw.labelAt.y))
+          ? { x: Number(raw.labelAt.x), y: Number(raw.labelAt.y) }
+          : undefined,
     }));
   }
 

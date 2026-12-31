@@ -244,16 +244,82 @@ export class AlertRulesService {
 
   // ------------------------------------------------------------------ events
 
-  async events(user: AuthenticatedUser, buildingId: string, status: string, limit: number) {
+  /**
+   * status: open | closed | history (closed, or back to normal) | all.
+   * from / to (ISO): alerts that were going on at any time in that period.
+   */
+  async events(user: AuthenticatedUser, buildingId: string, status: string, limit: number, fromInput?: string, toInput?: string) {
     await this.tenancy.assertBuilding(user, buildingId);
-    const where =
-      status === 'open' ? { buildingId, status: { in: OPEN } } : status === 'closed' ? { buildingId, status: 'CLOSED' } : { buildingId };
+    const from = fromInput ? new Date(fromInput) : null;
+    const to = toInput ? new Date(toInput) : null;
+    const period =
+      from && to && !Number.isNaN(from.getTime()) && !Number.isNaN(to.getTime())
+        ? { startedAt: { lt: to }, OR: [{ closedAt: null, clearedAt: null }, { closedAt: { gte: from } }, { clearedAt: { gte: from } }] }
+        : {};
+    const byStatus =
+      status === 'open'
+        ? { status: { in: OPEN } }
+        : status === 'closed'
+          ? { status: 'CLOSED' }
+          : status === 'history'
+            ? { status: { in: ['CLOSED', 'CLEARED'] } }
+            : {};
     return this.prisma.alertEvent.findMany({
-      where,
+      where: { buildingId, ...byStatus, ...period },
       orderBy: [{ startedAt: 'desc' }],
       take: Math.min(Math.max(limit || 200, 1), 1000),
-      include: { rule: { select: { name: true, condition: true, durationMin: true } } },
+      include: { rule: { select: { name: true, condition: true, durationMin: true, threshold: true, thresholdHigh: true } } },
     });
+  }
+
+  /**
+   * The chart of one alert: the item's readings of that parameter from a while before it
+   * started to a while after it ended (or now), live and Baseline model, per 15 minutes
+   * for short alerts and per hour for long ones, plus the rule's limit(s).
+   */
+  async eventSeries(user: AuthenticatedUser, id: string) {
+    const event = await this.ownEvent(user, id);
+    const rule = await this.prisma.alertRule.findUnique({ where: { id: event.ruleId }, select: { name: true, condition: true, threshold: true, thresholdHigh: true } });
+    const end = event.closedAt ?? event.clearedAt ?? new Date();
+    const length = Math.max(end.getTime() - event.startedAt.getTime(), 3_600_000);
+    const pad = Math.min(Math.max(length, 6 * 3_600_000), 3 * 86_400_000);
+    const from = new Date(event.startedAt.getTime() - pad);
+    const to = new Date(Math.min(end.getTime() + pad, Date.now()));
+    const step = to.getTime() - from.getTime() > 3 * 86_400_000 ? 3600 : 900;
+    const parameter = event.parameterName
+      ? await this.prisma.parameter.findFirst({ where: { name: { equals: event.parameterName, mode: 'insensitive' } }, select: { id: true, name: true, unit: true } })
+      : null;
+    let points: { t: Date; live: number | null; model: number | null }[] = [];
+    if (event.entityId && parameter) {
+      const rows = await this.prisma.$queryRaw<{ t: Date; kind: string; v: number }[]>`
+        SELECT to_timestamp(floor(extract(epoch FROM x."recordedAt") / ${step}) * ${step}) AT TIME ZONE 'UTC' AS t, x.kind, AVG(x."value")::float AS v
+        FROM (
+          SELECT l."recordedAt", l."value", 'LIVE'::text AS kind FROM "LiveData" l
+          WHERE l."entityId" = ${event.entityId} AND l."parameterId" = ${parameter.id} AND l."recordedAt" >= ${from} AND l."recordedAt" < ${to}
+          UNION ALL
+          SELECT p."recordedAt", p."value", 'MODEL'::text FROM "PredictedData" p
+          WHERE p."entityId" = ${event.entityId} AND p."parameterId" = ${parameter.id} AND p."recordedAt" >= ${from} AND p."recordedAt" < ${to}
+        ) x
+        GROUP BY 1, 2 ORDER BY 1`;
+      const map = new Map<number, { t: Date; live: number | null; model: number | null }>();
+      for (const r of rows) {
+        const t = new Date(r.t);
+        const e = map.get(t.getTime()) ?? { t, live: null, model: null };
+        if (r.kind === 'LIVE') e.live = r.v;
+        else e.model = r.v;
+        map.set(t.getTime(), e);
+      }
+      points = [...map.values()].sort((a, b) => a.t.getTime() - b.t.getTime());
+    }
+    return {
+      event: { id: event.id, startedAt: event.startedAt, endedAt: event.closedAt ?? event.clearedAt, status: event.status },
+      parameter: parameter ?? (event.parameterName ? { id: null, name: event.parameterName, unit: event.unit } : null),
+      rule,
+      stepSeconds: step,
+      from,
+      to,
+      points,
+    };
   }
 
   async counts(user: AuthenticatedUser, buildingId: string) {

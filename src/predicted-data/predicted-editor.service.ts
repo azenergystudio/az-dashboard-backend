@@ -19,6 +19,7 @@ import {
   SeriesValuesQueryDto,
   UpdateValuesDto,
 } from './dto/predicted-editor.dto';
+import { canonicalParameterName } from '../common/utils/parameter-name.util';
 
 type Kind = 'DEVICE' | 'EQUIPMENT' | 'SENSOR' | 'LIGHTING';
 
@@ -244,7 +245,7 @@ export class PredictedEditorService {
 
     let targetParameterId = dto.targetParameterId ?? dto.parameterId;
     if (dto.targetParameterName?.trim()) {
-      const name = dto.targetParameterName.trim();
+      const name = canonicalParameterName(dto.targetParameterName.trim());
       const existing = await this.prisma.parameter.findFirst({
         where: { name: { equals: name, mode: 'insensitive' } },
         select: { id: true },

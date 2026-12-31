@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Post, Put, Query } from '@nestjs/common';
 
-import { Permissions } from '../auth/decorators/permissions.decorator';
+import { AnyPermission } from '../auth/decorators/permissions.decorator';
 import { PermissionsList } from '../auth/constants/permissions';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
@@ -20,7 +20,7 @@ export class PredictedEditorController {
   constructor(private readonly service: PredictedEditorService) {}
 
   @Get('series')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.CALIBRATED_DATA_UPDATE)
   series(
     @Query('buildingId') buildingId: string,
     @CurrentUser() user: AuthenticatedUser,
@@ -29,7 +29,7 @@ export class PredictedEditorController {
   }
 
   @Get('values')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.CALIBRATED_DATA_UPDATE)
   values(
     @Query() query: SeriesValuesQueryDto,
     @CurrentUser() user: AuthenticatedUser,
@@ -38,7 +38,7 @@ export class PredictedEditorController {
   }
 
   @Put('values')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.CALIBRATED_DATA_UPDATE)
   updateValues(
     @Body() dto: UpdateValuesDto,
     @CurrentUser() user: AuthenticatedUser,
@@ -47,19 +47,19 @@ export class PredictedEditorController {
   }
 
   @Post('series/move')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.CALIBRATED_DATA_UPDATE)
   move(@Body() dto: MoveSeriesDto, @CurrentUser() user: AuthenticatedUser) {
     return this.service.move(user, dto);
   }
 
   @Post('series/adjust')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.CALIBRATED_DATA_UPDATE)
   adjust(@Body() dto: AdjustSeriesDto, @CurrentUser() user: AuthenticatedUser) {
     return this.service.adjust(user, dto);
   }
 
   @Post('series/delete')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.CALIBRATED_DATA_UPDATE)
   deleteSeries(
     @Body() dto: DeleteSeriesDto,
     @CurrentUser() user: AuthenticatedUser,
@@ -68,7 +68,7 @@ export class PredictedEditorController {
   }
 
   @Post('end-uses/rename')
-  @Permissions(PermissionsList.IMPORTS_EXECUTE)
+  @AnyPermission(PermissionsList.IMPORTS_EXECUTE, PermissionsList.CALIBRATED_DATA_UPDATE)
   renameEndUse(
     @Body() dto: RenameEndUseDto,
     @CurrentUser() user: AuthenticatedUser,

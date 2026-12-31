@@ -25,6 +25,8 @@ import {
 } from './import-columns';
 import { ImportRequestDto } from './dto/import-request.dto';
 import { LINK_SOURCE_METERS_SQL } from '../readings/reading-tables';
+import { canonicalParameterName } from '../common/utils/parameter-name.util';
+import { canImport, PermissionsList as PL } from '../auth/constants/permissions';
 
 type Db = any; // PrismaService or an interactive-transaction client
 type Action = 'create' | 'existing';
@@ -35,6 +37,8 @@ type Ref = { key: string; id?: string; action: Action; label: string };
 type RowPlan = {
   index: number;
   levels: Partial<Record<ImportLevel, { action: Action; label: string }>>;
+  /** Existing floor / room this row goes into (for clash choices). */
+  existing?: { floor?: { id: string; label: string; building: string }; room?: { id: string; label: string; floor: string } };
   errors: FieldError[];
   warnings: string[];
 };
@@ -172,6 +176,28 @@ export class ImportsService {
           return this.catalog(tx, dto, user, true);
         }
 
+        // Clash choices (floors / rooms that already exist): leave out the file's rows
+        // for those kept as they are, delete those to be replaced, then plan again.
+        const choices = Object.entries(dto.conflicts ?? {}).filter(([, v]) => v === 'keep' || v === 'replace');
+        if (choices.length && dto.scope === 'hierarchy') {
+          const first = await this.plan(tx, dto, user);
+          const keep = new Set(choices.filter(([, v]) => v === 'keep').map(([k]) => k));
+          const replace = choices.filter(([, v]) => v === 'replace').map(([k]) => k);
+          const drop = new Set(
+            first.rows
+              .filter((r) => (r.existing?.floor && keep.has(`floor:${r.existing.floor.id}`)) || (r.existing?.room && keep.has(`room:${r.existing.room.id}`)))
+              .map((r) => r.index),
+          );
+          // A room inside a floor that is replaced goes with it.
+          const replacedFloors = new Set(replace.filter((k) => k.startsWith('floor:')).map((k) => k.slice(6)));
+          for (const key of replace) {
+            const [level, id] = key.split(':') as ['floor' | 'room', string];
+            if (level === 'room' && first.rows.some((r) => r.existing?.room?.id === id && r.existing.floor && replacedFloors.has(r.existing.floor.id))) continue;
+            await this.purge(tx, level, id);
+          }
+          dto = { ...dto, rows: dto.rows.filter((_, i) => !drop.has(i)) };
+        }
+
         const { rows, planned } = await this.plan(tx, dto, user);
         const summary = this.summarize(rows, planned);
         if (!summary.valid) {
@@ -286,7 +312,7 @@ export class ImportsService {
       ? null
       : await this.authorization.getPermissions(user.id, user.roleId);
 
-    if (!superAdmin && !permissions!.has(P.IMPORTS_EXECUTE)) {
+    if (!superAdmin && !canImport(permissions!, PL.BULK_IMPORT_EXECUTE, PL.SMART_IMPORT_EXECUTE)) {
       throw new ForbiddenException(
         'You do not have permission to import data.',
       );
@@ -628,6 +654,7 @@ export class ImportsService {
       }
       if (floor)
         plan.levels.floor = { action: floor.action, label: floor.label };
+        if (floor && floor.action === 'existing' && floor.id) plan.existing = { ...plan.existing, floor: { id: floor.id, label: floor.label, building: plan.levels.building?.label ?? '' } };
 
       // --------------------------------------------------------------- room
       let room: Ref | null = null;
@@ -706,6 +733,7 @@ export class ImportsService {
       }
       if (room) {
         plan.levels.room = { action: room.action, label: room.label };
+        if (room.action === 'existing' && room.id) plan.existing = { ...plan.existing, room: { id: room.id, label: room.label, floor: plan.levels.floor?.label ?? '' } };
         if (row.room_area) {
           const area: Record<string, any> = {};
           this.number(row, 'room_area', area, 'area', err);
@@ -1153,7 +1181,68 @@ export class ImportsService {
         errors: row.errors,
         warnings: row.warnings,
       })),
+      clashes: this.clashes(rows),
     };
+  }
+
+  /**
+   * Floors and rooms in the file that already exist. For each one the person picks:
+   *   merge   – keep what exists and add what is new in the file (default)
+   *   keep    – keep what exists; the file's rows for it are left out
+   *   replace – delete what exists (with everything in it) and import the file's rows
+   */
+  private clashes(rows: RowPlan[]) {
+    const out = new Map<string, { key: string; level: 'floor' | 'room'; id: string; label: string; parent: string; rows: number }>();
+    for (const row of rows) {
+      const f = row.existing?.floor;
+      const r = row.existing?.room;
+      if (f) {
+        const key = `floor:${f.id}`;
+        const e = out.get(key) ?? { key, level: 'floor' as const, id: f.id, label: f.label, parent: f.building, rows: 0 };
+        e.rows++;
+        out.set(key, e);
+      }
+      if (r) {
+        const key = `room:${r.id}`;
+        const e = out.get(key) ?? { key, level: 'room' as const, id: r.id, label: r.label, parent: r.floor, rows: 0 };
+        e.rows++;
+        out.set(key, e);
+      }
+    }
+    return [...out.values()];
+  }
+
+  /** Deletes an existing floor or room and everything in it (items, their values, mappings). */
+  private async purge(tx: Db, level: 'floor' | 'room', id: string) {
+    const roomIds: string[] =
+      level === 'room' ? [id] : (await tx.$queryRaw`SELECT "id" FROM "Room" WHERE "floorId" = ${id}`).map((r: { id: string }) => r.id);
+    if (roomIds.length) {
+      const ids = async (table: string) =>
+        (await tx.$queryRawUnsafe(`SELECT "id" FROM "${table}" WHERE "roomId" = ANY($1::text[])`, roomIds)).map((r: { id: string }) => r.id) as string[];
+      const devices = await ids('Device');
+      const equipment = await ids('Equipment');
+      const sensors = await ids('Sensor');
+      const lights = await ids('LightingInstallation');
+      const items = [...devices, ...equipment, ...sensors, ...lights];
+      if (items.length) {
+        // Values without a foreign key (sensors, lighting) and links between items.
+        await tx.$executeRaw`DELETE FROM "PredictedData" WHERE "entityId" = ANY(${items}::text[])`;
+        await tx.$executeRaw`DELETE FROM "LiveData" WHERE "entityId" = ANY(${items}::text[])`;
+        await tx.$executeRaw`DELETE FROM "PredictedCategoryData" WHERE "entityId" = ANY(${items}::text[])`;
+        await tx.$executeRaw`DELETE FROM "AssetAttachment" WHERE "aId" = ANY(${items}::text[]) OR "bId" = ANY(${items}::text[])`.catch(() => 0);
+      }
+      if (devices.length) await tx.$executeRaw`UPDATE "Device" SET "parentDeviceId" = NULL WHERE "parentDeviceId" = ANY(${devices}::text[])`;
+      if (sensors.length) await tx.$executeRaw`DELETE FROM "SensorRoomMapping" WHERE "sensorId" = ANY(${sensors}::text[])`.catch(() => 0);
+      if (lights.length) await tx.$executeRaw`DELETE FROM "LightingRoomMapping" WHERE "lightingInstallationId" = ANY(${lights}::text[])`.catch(() => 0);
+      if (devices.length) await tx.$executeRaw`DELETE FROM "Device" WHERE "id" = ANY(${devices}::text[])`;
+      if (equipment.length) await tx.$executeRaw`DELETE FROM "Equipment" WHERE "id" = ANY(${equipment}::text[])`;
+      if (sensors.length) await tx.$executeRaw`DELETE FROM "Sensor" WHERE "id" = ANY(${sensors}::text[])`;
+      if (lights.length) await tx.$executeRaw`DELETE FROM "LightingInstallation" WHERE "id" = ANY(${lights}::text[])`;
+      await tx.$executeRaw`DELETE FROM "SensorRoomMapping" WHERE "roomId" = ANY(${roomIds}::text[])`.catch(() => 0);
+      await tx.$executeRaw`DELETE FROM "LightingRoomMapping" WHERE "roomId" = ANY(${roomIds}::text[])`.catch(() => 0);
+      await tx.$executeRaw`DELETE FROM "Room" WHERE "id" = ANY(${roomIds}::text[])`;
+    }
+    if (level === 'floor') await tx.$executeRaw`DELETE FROM "Floor" WHERE "id" = ${id}`;
   }
 
   // ================================================================= catalogs
@@ -1174,7 +1263,7 @@ export class ImportsService {
         user.roleId,
       );
       if (
-        !permissions.has(P.IMPORTS_EXECUTE) ||
+        !canImport(permissions, PL.BULK_IMPORT_EXECUTE, PL.SMART_IMPORT_EXECUTE) ||
         !permissions.has(CATALOG_PERMISSION[scope])
       ) {
         throw new ForbiddenException(
@@ -1200,6 +1289,7 @@ export class ImportsService {
 
     const rows = dto.rows.map((raw, index) => {
       const row = normalizeCatalogRow(scope, raw);
+      if (scope === 'parameters' && row.name) row.name = canonicalParameterName(row.name);
       const errors: FieldError[] = [];
       for (const column of CATALOG_COLUMNS[scope]) {
         if (column.required && !row[column.key])

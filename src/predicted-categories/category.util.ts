@@ -109,6 +109,10 @@ export async function resolveCategory(
   const code = categoryCode(name);
   if (!code) throw new BadRequestException('The category name needs at least one letter or digit.');
   if (code === 'BASELINE') return { category: await ensureBaseline(db, buildingId), isNew: false, name: 'Baseline' };
+  // Categories are model runs (Baseline, ECM1, ECM2 …), not kinds of items: data for HVAC or
+  // Other equipment, lighting, sensors or devices goes into Baseline (or an ECM) under its item.
+  if (/^(OTHER_?EQUIPMENTS?|HVAC_?EQUIPMENTS?|EQUIPMENTS?|LIGHTINGS?|SENSORS?|DEVICES?|METERS?)$/.test(code))
+    throw new BadRequestException(`"${name}" is a kind of item, not a model run. Upload it into Baseline (or an ECM) as ${name} data instead.`);
   const existing = await db.predictedCategory.findUnique({ where: { buildingId_code: { buildingId, code } } });
   if (existing) {
     if (create && input.categoryDescription !== undefined && input.categoryDescription.trim() !== (existing.description ?? '')) {

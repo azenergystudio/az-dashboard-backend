@@ -16,7 +16,7 @@ import { UpdateFloorDto } from './dto/update-floor.dto';
 import { FloorQueryDto } from './dto/floor-query.dto';
 import { UploadFloorPlanDto } from './dto/upload-floor-plan.dto';
 import { SaveRoomLayoutDto } from './dto/save-room-layout.dto';
-import { Permissions } from '../auth/decorators/permissions.decorator';
+import { Permissions, AnyPermission } from '../auth/decorators/permissions.decorator';
 import { PermissionsList } from 'src/auth/constants/permissions';
 import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
 import { AuthenticatedUser } from 'src/auth/interfaces/authenticated-user.interface';
@@ -69,7 +69,7 @@ export class FloorsController {
   }
 
   @Post(':id/plan')
-  @Permissions(PermissionsList.FLOORS_UPDATE)
+  @AnyPermission(PermissionsList.FLOORS_UPDATE, PermissionsList.FLOOR_PLANS_UPDATE)
   uploadPlan(
     @Param('id') id: string,
     @Body() dto: UploadFloorPlanDto,
@@ -83,7 +83,7 @@ export class FloorsController {
    * updates existing rooms and creates new ones on this floor.
    */
   @Post(':id/rooms/layout')
-  @Permissions(PermissionsList.ROOMS_UPDATE)
+  @AnyPermission(PermissionsList.ROOMS_UPDATE, PermissionsList.FLOOR_PLANS_UPDATE)
   saveLayout(
     @Param('id') id: string,
     @Body() dto: SaveRoomLayoutDto,
@@ -93,7 +93,7 @@ export class FloorsController {
   }
 
   @Delete(':id/plan')
-  @Permissions(PermissionsList.FLOORS_UPDATE)
+  @AnyPermission(PermissionsList.FLOORS_UPDATE, PermissionsList.FLOOR_PLANS_UPDATE)
   removePlan(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
     return this.floorsService.removePlan(id, user);
   }

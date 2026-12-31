@@ -120,4 +120,34 @@ export const PermissionsList = {
   // Settings
   SETTINGS_READ: 'settings.read',
   SETTINGS_UPDATE: 'settings.update',
+
+  // Management pages an organization admin can be given one by one
+  ALERT_RULES_READ: 'alert-rules.read',
+  ALERT_RULES_CREATE: 'alert-rules.create',
+  ALERT_RULES_UPDATE: 'alert-rules.update',
+  ALERT_RULES_DELETE: 'alert-rules.delete',
+  SCHEMATICS_READ: 'schematics.read',
+  SCHEMATICS_CREATE: 'schematics.create',
+  SCHEMATICS_UPDATE: 'schematics.update',
+  SCHEMATICS_DELETE: 'schematics.delete',
+  FLOOR_PLANS_UPDATE: 'floor-plans.update',
+  CALIBRATED_DATA_CREATE: 'calibrated-data.create',
+  CALIBRATED_DATA_UPDATE: 'calibrated-data.update',
+  LIVE_DATA_CREATE: 'live-data.create',
+  UTILITY_DATA_CREATE: 'utility-data.create',
+  SMART_IMPORT_EXECUTE: 'smart-import.execute',
+  BULK_IMPORT_EXECUTE: 'bulk-import.execute',
 } as const;
+
+/** Any of these lets a person upload data (each page also has its own permission). */
+export const IMPORT_PERMISSIONS: string[] = [
+  PermissionsList.IMPORTS_EXECUTE,
+  PermissionsList.CALIBRATED_DATA_CREATE,
+  PermissionsList.CALIBRATED_DATA_UPDATE,
+  PermissionsList.LIVE_DATA_CREATE,
+  PermissionsList.UTILITY_DATA_CREATE,
+  PermissionsList.SMART_IMPORT_EXECUTE,
+  PermissionsList.BULK_IMPORT_EXECUTE,
+];
+export const canImport = (permissions: Set<string>, ...which: string[]) =>
+  [PermissionsList.IMPORTS_EXECUTE, ...(which.length ? which : IMPORT_PERMISSIONS)].some((p) => permissions.has(p));

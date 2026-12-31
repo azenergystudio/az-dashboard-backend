@@ -34,6 +34,14 @@ export class ImportRequestDto {
   @IsString()
   floorId?: string;
 
+  /**
+   * Hierarchy: what to do with floors / rooms that already exist, by clash key
+   * ("floor:<id>" / "room:<id>" from the preview): merge (default), keep or replace.
+   */
+  @IsOptional()
+  @IsObject()
+  conflicts?: Record<string, 'merge' | 'keep' | 'replace'>;
+
   /** Parsed CSV rows: header → cell text. */
   @IsArray()
   @ArrayMaxSize(20000)

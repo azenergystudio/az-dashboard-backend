@@ -5,10 +5,11 @@ import { PrismaService } from '../prisma/prisma.service';
 import { TenancyService, isSuperAdmin } from '../tenancy/tenancy.service';
 import { AuthorizationService } from '../authorization/authorization.service';
 import { AuthenticatedUser } from '../auth/interfaces/authenticated-user.interface';
-import { PermissionsList as P } from '../auth/constants/permissions';
 import { ENERGY_PARAMETER_FILTER } from '../analytics/energy.service';
 import { categoryCode } from './category.util';
 import { ResourceDef, resourceFactor, resourceFilter } from '../resource-types/resource-type.util';
+import { localOf, toUtc, validZone } from '../analytics/energy.service';
+import { canImport, PermissionsList as PL } from '../auth/constants/permissions';
 
 const BUCKETS = ['hour', 'day', 'week', 'month', 'year'] as const;
 type Bucket = (typeof BUCKETS)[number];
@@ -30,7 +31,7 @@ export class PredictedCategoriesService {
   private async assertCanEdit(user: AuthenticatedUser) {
     if (isSuperAdmin(user)) return;
     const permissions = await this.authorization.getPermissions(user.id, user.roleId);
-    if (!permissions.has(P.IMPORTS_EXECUTE)) throw new BadRequestException('You do not have permission to change predicted data.');
+    if (!canImport(permissions, PL.CALIBRATED_DATA_CREATE, PL.CALIBRATED_DATA_UPDATE, PL.SMART_IMPORT_EXECUTE)) throw new BadRequestException('You do not have permission to change predicted data.');
   }
 
   /** Categories of a building with what each one holds. */
@@ -166,6 +167,10 @@ export class PredictedCategoriesService {
     await this.tenancy.assertBuilding(user, q.buildingId);
     const { f, t } = this.window(q.from, q.to);
     const bucket = this.bucket(q.bucket);
+    // from / to are the building's local days (as on the energy pages); buckets are cut in local time.
+    const zone = validZone((await this.prisma.building.findUnique({ where: { id: q.buildingId }, select: { timezone: true } }))?.timezone || 'Asia/Dubai');
+    const F = toUtc(f, zone);
+    const T = toUtc(t, zone);
     const cats = await this.prisma.predictedCategory.findMany({
       where: { buildingId: q.buildingId },
       orderBy: [{ isBaseline: 'desc' }, { sortOrder: 'asc' }, { name: 'asc' }],
@@ -186,11 +191,11 @@ export class PredictedCategoriesService {
       // End-use model (kW per hour = kWh).
       const endUseSeries = await this.prisma.$queryRaw<{ t: Date; kwh: number; peak: number }[]>`
         SELECT date_trunc(${bucket}::text, h.h) AS t, SUM(h.kw)::float AS kwh, MAX(h.kw)::float AS peak FROM (
-          SELECT r."recordedAt" AS h, SUM(r."value") AS kw
+          SELECT ${localOf(Prisma.sql`r."recordedAt"`, zone)} AS h, SUM(r."value") AS kw
           FROM "EnergyScenarioResult" r JOIN "EnergyScenario" s ON s."id" = r."scenarioId",
                (SELECT ${c.id}::text AS "id", ${c.energyScenarioType}::text AS "energyScenarioType") c
           WHERE s."buildingId" = ${q.buildingId} AND s."isActive" = true AND ${SCENARIO_OF('s')}
-            AND r."periodType" = 'HOURLY' AND r."recordedAt" >= ${f} AND r."recordedAt" <= ${t}
+            AND r."periodType" = 'HOURLY' AND r."recordedAt" >= ${F} AND r."recordedAt" <= ${T}
           GROUP BY 1) h
         GROUP BY 1 ORDER BY 1`;
       const endUses = await this.prisma.$queryRaw<{ name: string; kwh: number }[]>`
@@ -199,7 +204,7 @@ export class PredictedCategoriesService {
              JOIN "EnergyEndUse" u ON u."id" = r."endUseId",
              (SELECT ${c.id}::text AS "id", ${c.energyScenarioType}::text AS "energyScenarioType") c
         WHERE s."buildingId" = ${q.buildingId} AND s."isActive" = true AND ${SCENARIO_OF('s')}
-          AND r."periodType" = 'HOURLY' AND r."recordedAt" >= ${f} AND r."recordedAt" <= ${t}
+          AND r."periodType" = 'HOURLY' AND r."recordedAt" >= ${F} AND r."recordedAt" <= ${T}
         GROUP BY 1 ORDER BY 2 DESC`;
       // Meters (electric power kW) and water from device / equipment values.
       // An ECM file usually holds only the meters it changes: every other meter keeps its Baseline values,
@@ -221,34 +226,34 @@ export class PredictedCategoriesService {
       const meterSeries = await this.prisma.$queryRaw<{ t: Date; kwh: number; peak: number }[]>`
         SELECT date_trunc(${bucket}::text, x.h) AS t, SUM(x.kw)::float AS kwh, MAX(x.kw)::float AS peak FROM (
           SELECT hourly.h, SUM(hourly.v) AS kw FROM (
-            SELECT date_trunc('hour', t."recordedAt") AS h, t."entityId", t."parameterId", AVG(t."value") AS v
+            SELECT date_trunc('hour', ${localOf(Prisma.sql`t."recordedAt"`, zone)}) AS h, t."entityId", t."parameterId", AVG(t."value") AS v
             FROM ${table} t
             JOIN "Parameter" p ON p."id" = t."parameterId"
             LEFT JOIN "AssetParameter" ap ON ap."parameterId" = t."parameterId"
                  AND ap."deviceId" IS NOT DISTINCT FROM t."deviceId" AND ap."equipmentId" IS NOT DISTINCT FROM t."equipmentId"
             WHERE t."buildingId" = ${q.buildingId} ${catFilter}
               AND (ap."isEnergyMeter" = true OR (${energyFilter}))
-              AND t."recordedAt" >= ${f} AND t."recordedAt" <= ${t}
+              AND t."recordedAt" >= ${F} AND t."recordedAt" <= ${T}
             GROUP BY 1, 2, 3) hourly
           GROUP BY 1) x
         GROUP BY 1 ORDER BY 1`;
       const waterSeries = await this.prisma.$queryRaw<{ t: Date; m3: number }[]>`
-        SELECT date_trunc(${bucket}::text, t."recordedAt") AS t,
+        SELECT date_trunc(${bucket}::text, ${localOf(Prisma.sql`t."recordedAt"`, zone)}) AS t,
                SUM(CASE WHEN p."unit" ILIKE 'm3' OR p."unit" ILIKE 'm³' THEN t."value" ELSE t."value" / 1000.0 END)::float AS m3
         FROM ${table} t JOIN "Parameter" p ON p."id" = t."parameterId"
         WHERE t."buildingId" = ${q.buildingId} ${catFilter}
           AND p."name" ~* 'water' AND (p."unit" ILIKE 'l' OR p."unit" ILIKE 'm3' OR p."unit" ILIKE 'm³')
-          AND t."recordedAt" >= ${f} AND t."recordedAt" <= ${t}
+          AND t."recordedAt" >= ${F} AND t."recordedAt" <= ${T}
         GROUP BY 1 ORDER BY 1`;
       // Every resource type (Water, Waste, CO2 …): total and series per bucket.
       const resources: Record<string, { total: number | null; series: { t: string; v: number }[] }> = {};
       for (const rt of resourceTypes) {
         const agg = rt.aggregation === 'AVG' ? Prisma.sql`AVG` : Prisma.sql`SUM`;
         const rows = await this.prisma.$queryRaw<{ t: Date; v: number }[]>`
-          SELECT date_trunc(${bucket}::text, t."recordedAt") AS t, ${agg}(t."value" * ${resourceFactor(rt)})::float AS v
+          SELECT date_trunc(${bucket}::text, ${localOf(Prisma.sql`t."recordedAt"`, zone)}) AS t, ${agg}(t."value" * ${resourceFactor(rt)})::float AS v
           FROM ${table} t JOIN "Parameter" p ON p."id" = t."parameterId"
           WHERE t."buildingId" = ${q.buildingId} AND ${resourceFilter(rt)}
-            AND t."recordedAt" >= ${f} AND t."recordedAt" <= ${t}
+            AND t."recordedAt" >= ${F} AND t."recordedAt" <= ${T}
           GROUP BY 1 ORDER BY 1`;
         if (!rows.length) continue;
         const total =

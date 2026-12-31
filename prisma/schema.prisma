@@ -75,6 +75,10 @@ model Organization {
   arabicEnabled  Boolean @default(false)
   /// Name shown next to the logo when useOwnBranding is on (default: organization name).
   brandName      String?
+  /// Browser-tab icon (favicon) as a data URL, used with useOwnBranding.
+  webIcon        String?
+  /// Browser-tab title, used with useOwnBranding (default: AZ Energy Studio title).
+  webTitle       String?
   /// Colour theme "#primary,#accent" (hex). Null = AZ Energy theme.
   theme          String?
   phone   String?

@@ -5,6 +5,23 @@ import {
 } from '../../src/generated/prisma/client';
 
 const permissions = [
+  // ---------------- PAGES GIVEN ONE BY ONE (see migration 20261231120000_page_permissions) ----------------
+  { module: PermissionModule.SETTINGS, name: PermissionsList.ALERT_RULES_READ, description: 'View alert rules (management page)' },
+  { module: PermissionModule.SETTINGS, name: PermissionsList.ALERT_RULES_CREATE, description: 'Add / upload alert rules' },
+  { module: PermissionModule.SETTINGS, name: PermissionsList.ALERT_RULES_UPDATE, description: 'Edit alert rules' },
+  { module: PermissionModule.SETTINGS, name: PermissionsList.ALERT_RULES_DELETE, description: 'Delete alert rules' },
+  { module: PermissionModule.FLOORS, name: PermissionsList.SCHEMATICS_READ, description: 'View schematics in management' },
+  { module: PermissionModule.FLOORS, name: PermissionsList.SCHEMATICS_CREATE, description: 'Add schematics' },
+  { module: PermissionModule.FLOORS, name: PermissionsList.SCHEMATICS_UPDATE, description: 'Edit schematics (shapes, links, labels)' },
+  { module: PermissionModule.FLOORS, name: PermissionsList.SCHEMATICS_DELETE, description: 'Delete schematics' },
+  { module: PermissionModule.FLOORS, name: PermissionsList.FLOOR_PLANS_UPDATE, description: 'Edit floor plans (plan image and room shapes)' },
+  { module: PermissionModule.IMPORTS, name: PermissionsList.CALIBRATED_DATA_CREATE, description: 'Upload calibrated energy performance (Baseline / ECM) data' },
+  { module: PermissionModule.IMPORTS, name: PermissionsList.CALIBRATED_DATA_UPDATE, description: 'Edit calibrated data' },
+  { module: PermissionModule.IMPORTS, name: PermissionsList.LIVE_DATA_CREATE, description: 'Upload live data (API set-up and CSV)' },
+  { module: PermissionModule.IMPORTS, name: PermissionsList.UTILITY_DATA_CREATE, description: 'Upload utility bills / data' },
+  { module: PermissionModule.IMPORTS, name: PermissionsList.SMART_IMPORT_EXECUTE, description: 'Use Smart Import' },
+  { module: PermissionModule.IMPORTS, name: PermissionsList.BULK_IMPORT_EXECUTE, description: 'Use Bulk Import (never organizations)' },
+
   // ---------------- AUTH ----------------
   {
     module: PermissionModule.AUTH,
